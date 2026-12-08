@@ -12,7 +12,7 @@ on:
       cutoff:
         description: Last completed training week
         required: true
-        default: '12'
+        default: '13'
 permissions:
   contents: read
 jobs:
@@ -31,15 +31,19 @@ jobs:
       - run: python scripts/backtest.py --season "$SEASON" --cutoff "$CUTOFF"
         env:
           SEASON: ${{ inputs.season || '2026' }}
-          CUTOFF: ${{ inputs.cutoff || '12' }}
+          CUTOFF: ${{ inputs.cutoff || '13' }}
       - run: python scripts/advanced.py --season "$SEASON" --cutoff "$CUTOFF"
         env:
           SEASON: ${{ inputs.season || '2026' }}
-          CUTOFF: ${{ inputs.cutoff || '12' }}
+          CUTOFF: ${{ inputs.cutoff || '13' }}
+      - run: python scripts/game_script.py --season "$SEASON" --cutoff "$CUTOFF"
+        env:
+          SEASON: ${{ inputs.season || '2026' }}
+          CUTOFF: ${{ inputs.cutoff || '13' }}
       - run: python scripts/report.py --season "$SEASON" --cutoff "$CUTOFF"
         env:
           SEASON: ${{ inputs.season || '2026' }}
-          CUTOFF: ${{ inputs.cutoff || '12' }}
+          CUTOFF: ${{ inputs.cutoff || '13' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
