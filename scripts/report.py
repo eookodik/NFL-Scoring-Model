@@ -52,6 +52,10 @@ def main():
         for title,df in [('Model comparison',pd.read_csv(out/'model_comparison.csv')),('Historical predictions',d),('Next week validation',f),('Threshold audit',t),('Team game features',pd.read_csv(out/'team_game_features.csv')),('Recorded W13',pd.read_csv(out/'week13_audit.csv'))]:
             df.to_excel(w,sheet_name=title,index=False)
             ws=w.sheets[title];ws.freeze_panes='A2';ws.auto_filter.ref=ws.dimensions
+        for title,filename in [('Game script predictions','game_script_predictions.csv'),('Game script comparison','game_script_comparison.csv'),('Game script risk bands','game_script_risk_bands.csv'),('Second half team states','game_script_team_states.csv')]:
+            if (out/filename).exists():
+                pd.read_csv(out/filename).to_excel(w,sheet_name=title,index=False)
+                ws=w.sheets[title];ws.freeze_panes='A2';ws.auto_filter.ref=ws.dimensions
     print('Next week retrospective validation:'); print(m.to_string(index=False))
     print('Excel report generated; empirical frequencies are not calibrated probabilities')
 if __name__=='__main__':main()
