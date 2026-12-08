@@ -50,6 +50,24 @@ def advanced(hist,team,opp,cols):
             out.extend([vals.mean(),vals.tail(3).mean()])
     return out
 
+def matchup_features(hist, team, opp):
+    # Two-way opponent adjustment with ridge-like shrinkage, fit only on earlier weeks.
+    out=[]
+    for col in ['epa','pass_epa','rush_epa','expl_pass','expl_rush','rz_td']:
+        h=hist[['posteam','defteam',col]].dropna()
+        if h.empty:
+            out.extend([np.nan]*3); continue
+        mu=h[col].mean()
+        off={}; defense={}
+        for _ in range(5):
+            z=h[col]-mu-h.defteam.map(defense).fillna(0)
+            off=(z.groupby(h.posteam).sum()/(h.groupby('posteam').size()+4)).to_dict()
+            z=h[col]-mu-h.posteam.map(off).fillna(0)
+            defense=(z.groupby(h.defteam).sum()/(h.groupby('defteam').size()+4)).to_dict()
+        a=off.get(team,0); b=defense.get(opp,0)
+        out.extend([a,b,mu+a+b])
+    return out
+
 def grade(df):
     s=df[df.actual_total.notna()].copy()
     e=s.projection-s.actual_total
@@ -74,7 +92,7 @@ def main():
     raw=pd.read_parquet(f'data/raw/pbp_{a.season}.parquet')
     raw=raw[raw.game_id.isin(done.game_id)]
     ag=aggregate(raw).merge(done[['game_id','week','kickoff']],on='game_id').sort_values('kickoff')
-    versions={'V1_score':[],'V2_efficiency':GROUPS[0],'V3_explosives':GROUPS[0]+GROUPS[1],'V4_drives':sum(GROUPS,[])}
+    versions={'V1_score':[],'V2_efficiency':GROUPS[0],'V3_explosives':GROUPS[0]+GROUPS[1],'V4_drives':sum(GROUPS,[]),'V5_opponent':GROUPS[0]+GROUPS[1]}
     rows=[]; training={k:[] for k in versions}; outcomes=[]; weeks=[]
     for week in sorted(g[g.week.le(a.cutoff+1)].week.unique()):
         hist=done[done.week.lt(week)]
@@ -83,7 +101,7 @@ def main():
         for q in g[g.week.eq(week)].itertuples():
             fs={}
             for k,cols in versions.items():
-                fs[k]=[features(hist,t,o,h)+advanced(ph,t,o,cols) for t,o,h in [(q.away_team,q.home_team,False),(q.home_team,q.away_team,True)]]
+                fs[k]=[features(hist,t,o,h)+advanced(ph,t,o,cols)+(matchup_features(ph,t,o) if k=='V5_opponent' else []) for t,o,h in [(q.away_team,q.home_team,False),(q.home_team,q.away_team,True)]]
             if len(outcomes)>=60:
                 projections=[]
                 for k in versions:
