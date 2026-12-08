@@ -1,0 +1,9 @@
+# Game-script risk (V6 candidate)
+A game can fail to reach its total when the leader becomes conservative and the trailing offense cannot convert possessions. Do not assume every projected mismatch suppresses scoring: a dominant favorite, fast trailing offense, or garbage-time scoring may overcome the risk.
+- Use independent predicted team scores and their absolute difference, not sportsbook spreads.
+- Compute second-half offensive/defensive EPA, success, run rate, elapsed seconds between plays and scrimmage-drive counts by pre-play margin (ahead >=14, behind >=14, or within 14). Shrink sparse samples toward the same-state league average.
+- Use only earlier weeks to estimate state features. Fit a regularized score correction on previously generated out-of-sample baseline errors, not on the game being predicted. Compare with the unadjusted baseline on identical fitted test games.
+- Approximate final-margin risk using paired historical team-score residuals, preserving correlations. This is an empirical final-margin frequency, not a calibrated live or halftime probability. Provisional flags HIGH >=50%, ELEVATED >=35%, LOW otherwise; insufficient sample separately flagged. No automatic blanket points deduction or veto.
+- Review high-risk games for weaker-team scoring floor, leading-team clock control and ability of favorite alone to cover the total. Until validation, treat high-risk overs as needing additional scrutiny; do not automatically upgrade a game on raw projected total.
+- Export per-game risk, score correction, over frequencies, comparison metrics, and risk-band outcomes. Historical market is consensus unless independently verified. Do not confuse empirical frequencies with guarantees.
+- Week 13 is now used to train Week 14 only if completed scores are present. Retrospective tests are not prospective archived selections. Additional half-specific scoring, time-in-state and verified injury/weather inputs remain outstanding.
