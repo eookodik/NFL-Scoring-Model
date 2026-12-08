@@ -1,5 +1,8 @@
 name: NFL data and baseline
 on:
+  push:
+    branches: [main]
+    paths: ['scripts/**', '.github/workflows/collect.yml']
   workflow_dispatch:
     inputs:
       season:
@@ -24,15 +27,15 @@ jobs:
       - run: python scripts/audit.py
       - run: python scripts/collect.py --season "$SEASON"
         env:
-          SEASON: ${{ inputs.season }}
+          SEASON: ${{ inputs.season || '2026' }}
       - run: python scripts/backtest.py --season "$SEASON" --cutoff "$CUTOFF"
         env:
-          SEASON: ${{ inputs.season }}
-          CUTOFF: ${{ inputs.cutoff }}
+          SEASON: ${{ inputs.season || '2026' }}
+          CUTOFF: ${{ inputs.cutoff || '12' }}
       - run: python scripts/advanced.py --season "$SEASON" --cutoff "$CUTOFF"
         env:
-          SEASON: ${{ inputs.season }}
-          CUTOFF: ${{ inputs.cutoff }}
+          SEASON: ${{ inputs.season || '2026' }}
+          CUTOFF: ${{ inputs.cutoff || '12' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
