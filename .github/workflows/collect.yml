@@ -29,8 +29,18 @@ jobs:
         env:
           SEASON: ${{ inputs.season }}
           CUTOFF: ${{ inputs.cutoff }}
+      - run: python scripts/advanced.py --season "$SEASON" --cutoff "$CUTOFF"
+        env:
+          SEASON: ${{ inputs.season }}
+          CUTOFF: ${{ inputs.cutoff }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nfl-reports
           path: reports/generated/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-raw-data
+          path: data/raw/
+          retention-days: 90
