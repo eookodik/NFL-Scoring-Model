@@ -1,0 +1,11 @@
+# Methodology and validation
+- All 32 teams, regular season only. Train chronologically; Week 13 initial test must use Weeks 1–12 only. For historical games build features using games strictly before kickoff; do not use final-season ratings.
+- Predict home and away points separately using offense scoring, opposing defense scoring, recent three/five games, home/away context and shrinkage. Baseline uses ridge regression. Fit on earlier games only.
+- Future features: opponent-adjusted EPA and success rate by pass/rush; explosive passes >=20 yards and rushes >=10 yards generated/allowed; red-zone TD rate; possessions, neutral tempo, field position, giveaways/takeaways and short-field scoring; special teams; roster availability, replacement efficiency, weather/roof and rest.
+- Injury effects must be incremental vs roster represented in training stats, player-specific and matchup-specific. Defensive absences affect opposing offense. No blanket injury penalties; no arbitrary coefficients represented as fitted.
+- Weather should be timestamped pregame forecasts, not observed weather retrospectively. Historical injuries and actual sportsbook alternate lines must be sourced independently.
+- Evaluate MAE, RMSE, signed bias, hit rates at original and adjusted market, pushes, actual odds and ROI only if odds exist. Compare identical samples to naive baselines. Archive every game including passes.
+- Provisional categories by projected total minus available adjusted line: PLAY >=8, STRONG LEAN >=5, LEAN >=3, otherwise PASS; risk overrides logged explicitly. These are not calibrated probabilities. Rank independently from display order.
+- Preserve screenshot order, kickoff ET, strongest individual picks and overall/1pm/4pm parlay groupings in reports when requested. Avoid forced legs and disclose overlap.
+- Alternate totals: target market minus 3; if target whole number, compare neighboring half points; never assume available. Grade exact executed line separately. Example CIN-CLE final 37, theoretical O36.5 won, reported actual O37.5 lost.
+- Source documentation: https://github.com/nflverse/nflverse-data ; historical market lines in schedules may be consensus and not FanDuel.
