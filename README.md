@@ -4,7 +4,7 @@ Private research project for independent NFL team-score and game-total forecasti
 
 ## Run
 Python 3.11+; install with `pip install -r requirements.txt`.
-Run `python scripts/collect.py --season 2026` to retrieve nflverse schedules and play-by-play. Run `python scripts/backtest.py --season 2026 --cutoff 12` for chronological score-based baseline forecasts and grading. Run `python scripts/audit.py` to grade the recorded Week 13 predictions. Outputs go in reports/. The collection workflow is manually triggered.
+Run `python scripts/collect.py --season 2026` to retrieve nflverse schedules and play-by-play. Run `python scripts/backtest.py --season 2026 --cutoff 12` for chronological score-based baseline forecasts and grading. Run `python scripts/audit.py` to grade the recorded Week 13 predictions. Outputs go in reports/. The collection workflow supports manual execution and an initial push-triggered validation. Run `python scripts/advanced.py --season 2026 --cutoff 12` to compare V1–V4 and an equal-weight ensemble on identical week-frozen samples. See docs/advanced_model.md for exact feature definitions and limitations.
 
 ## Rules
 Forecast each offense against opposing defense independently before looking at sportsbook lines. Use only pregame information. Record original forecast, market, target market minus 3, actual available half-point line, and final result separately. No ATS inputs. Do not assume consensus totals are FanDuel. Preserve timestamps and versions. Prefer lower half-point if exact target unavailable; do not claim availability without verification. No calibrated confidence until independently validated.
@@ -13,3 +13,6 @@ Advanced features (EPA, explosive rushing/passing, red zone, drives, tempo, turn
 
 ## Status
 Data ingestion and baseline code are initial implementations; remote execution and source availability must be verified. No historical advanced model, sportsbook feed, or automatic injury/weather adjustment has been validated.
+
+## Advanced implementation
+Advanced models and input schemas have been added; execution and data quality must be verified. Raw data snapshots are retained as workflow artifacts for 90 days, not permanently committed. No verified historical injury, weather, or FanDuel-specific dataset is yet present.
