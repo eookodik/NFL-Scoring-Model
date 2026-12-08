@@ -36,6 +36,10 @@ jobs:
         env:
           SEASON: ${{ inputs.season || '2026' }}
           CUTOFF: ${{ inputs.cutoff || '12' }}
+      - run: python scripts/report.py --season "$SEASON" --cutoff "$CUTOFF"
+        env:
+          SEASON: ${{ inputs.season || '2026' }}
+          CUTOFF: ${{ inputs.cutoff || '12' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
