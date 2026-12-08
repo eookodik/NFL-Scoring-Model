@@ -1,0 +1,36 @@
+name: NFL data and baseline
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: Season
+        required: true
+        default: '2026'
+      cutoff:
+        description: Last completed training week
+        required: true
+        default: '12'
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python scripts/audit.py
+      - run: python scripts/collect.py --season "$SEASON"
+        env:
+          SEASON: ${{ inputs.season }}
+      - run: python scripts/backtest.py --season "$SEASON" --cutoff "$CUTOFF"
+        env:
+          SEASON: ${{ inputs.season }}
+          CUTOFF: ${{ inputs.cutoff }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-reports
+          path: reports/generated/
