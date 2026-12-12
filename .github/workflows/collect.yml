@@ -1,8 +1,16 @@
-name: NFL data and baseline
+name: NFL production slate
 on:
-  push:
-    branches: [main]
-    paths: ['scripts/**', '.github/workflows/collect.yml']
+  schedule:
+    # EST: Thursday 23:30 UTC, Saturday 17:00 UTC, Sunday 16:30 UTC, Monday 23:30 UTC
+    - cron: '30 23 * * 4'
+    - cron: '0 17 * * 6'
+    - cron: '30 16 * * 0'
+    - cron: '30 23 * * 1'
+    # EDT: Thursday 22:30 UTC, Saturday 16:00 UTC, Sunday 15:30 UTC, Monday 22:30 UTC
+    - cron: '30 22 * * 4'
+    - cron: '0 16 * * 6'
+    - cron: '30 15 * * 0'
+    - cron: '30 22 * * 1'
   workflow_dispatch:
     inputs:
       season:
@@ -10,45 +18,72 @@ on:
         required: true
         default: '2026'
       cutoff:
-        description: Last completed training week
+        description: Last completed training week (optional)
         required: true
         default: '13'
 permissions:
-  contents: read
+  contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
-      - run: python scripts/audit.py
-      - run: python scripts/collect.py --season "$SEASON"
+      - name: Detect current slate
+        id: slate
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          from scripts.live_inputs import detect_current_slate
+          season, week, events = detect_current_slate()
+          print(f"season={season}")
+          print(f"week={week}")
+          print(f"cutoff={max(1, week - 1)}")
+          PY
+      - name: Run collection
+        run: python scripts/collect.py --season "$SEASON"
         env:
-          SEASON: ${{ inputs.season || '2026' }}
-      - run: python scripts/backtest.py --season "$SEASON" --cutoff "$CUTOFF"
+          SEASON: ${{ inputs.season || steps.slate.outputs.season || '2026' }}
+      - name: Run baseline and advanced models
+        run: |
+          python scripts/audit.py
+          python scripts/backtest.py --season "$SEASON" --cutoff "$CUTOFF"
+          python scripts/advanced.py --season "$SEASON" --cutoff "$CUTOFF"
+          python scripts/game_script.py --season "$SEASON" --cutoff "$CUTOFF"
+          python scripts/report.py --season "$SEASON" --cutoff "$CUTOFF"
         env:
-          SEASON: ${{ inputs.season || '2026' }}
-          CUTOFF: ${{ inputs.cutoff || '13' }}
-      - run: python scripts/advanced.py --season "$SEASON" --cutoff "$CUTOFF"
+          SEASON: ${{ inputs.season || steps.slate.outputs.season || '2026' }}
+          CUTOFF: ${{ inputs.cutoff || steps.slate.outputs.cutoff || '13' }}
+      - name: Generate production slate
+        run: python scripts/production.py --season "$SEASON" --week "$WEEK"
         env:
-          SEASON: ${{ inputs.season || '2026' }}
-          CUTOFF: ${{ inputs.cutoff || '13' }}
-      - run: python scripts/game_script.py --season "$SEASON" --cutoff "$CUTOFF"
-        env:
-          SEASON: ${{ inputs.season || '2026' }}
-          CUTOFF: ${{ inputs.cutoff || '13' }}
-      - run: python scripts/report.py --season "$SEASON" --cutoff "$CUTOFF"
-        env:
-          SEASON: ${{ inputs.season || '2026' }}
-          CUTOFF: ${{ inputs.cutoff || '13' }}
+          SEASON: ${{ inputs.season || steps.slate.outputs.season || '2026' }}
+          WEEK: ${{ steps.slate.outputs.week || '1' }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      - name: Run tests
+        run: pytest -q
+      - name: Commit and push results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results data/daily_market_log.csv NFL_INSTRUCTIONS.md scripts tests requirements.txt .github/workflows/collect.yml
+          if ! git diff --cached --quiet; then
+            git commit -m "Update NFL production slate"
+            git push origin main
+          else
+            echo "No production slate changes"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nfl-reports
-          path: reports/generated/
+          name: nfl-production-results
+          path: |
+            results/
+            data/daily_market_log.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:

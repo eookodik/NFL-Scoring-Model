@@ -16,3 +16,7 @@ Data ingestion and baseline code are initial implementations; remote execution a
 
 ## Advanced implementation
 Advanced models and input schemas have been added; execution and data quality must be verified. Raw data snapshots are retained as workflow artifacts for 90 days, not permanently committed. No verified historical injury, weather, or FanDuel-specific dataset is yet present.
+
+## Production slate
+
+Run `python scripts/production.py --season 2026 --week 14` to generate `results/README.md` and `results/nfl_slate.json`. The production layer applies guardrails, live FanDuel totals/spreads when `ODDS_API_KEY` is available, ESPN injuries, and Open-Meteo weather. Missing live data is marked as `DATA_MISSING`; no missing-critical-input Over is recommended.

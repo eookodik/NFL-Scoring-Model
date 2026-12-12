@@ -1,0 +1,247 @@
+"""Production NFL totals slate: live inputs, guardrails, and standardized exports."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+from guardrails import classify_slate
+from live_inputs import (
+    detect_current_slate,
+    extract_fanduel_markets,
+    pull_injuries,
+    pull_weather,
+    update_market_log,
+)
+from resolve_slate import match_game
+
+
+def _number(value):
+    try:
+        result = float(value)
+        return result if result == result else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _format_number(value):
+    value = _number(value)
+    return "N/A" if value is None else f"{value:.1f}"
+
+
+def load_predictions(season: int, week: int) -> pd.DataFrame:
+    generated = Path("reports/generated")
+    candidates = [
+        generated / "advanced_predictions.csv",
+        generated / f"baseline_{season}_through_w{max(week - 1, 1)}.csv",
+    ]
+    for path in candidates:
+        if path.exists():
+            frame = pd.read_csv(path)
+            if "version" in frame.columns:
+                frame = frame[frame["version"].eq("ensemble_equal")].copy()
+            frame = frame[frame["week"].eq(week)].copy()
+            if not frame.empty:
+                return frame
+    return pd.DataFrame()
+
+
+def load_context() -> pd.DataFrame:
+    path = Path("data/inputs/pregame_context.csv")
+    if not path.exists():
+        return pd.DataFrame()
+    return pd.read_csv(path)
+
+
+def context_for_game(context: pd.DataFrame, team: str) -> dict:
+    if context.empty:
+        return {}
+    row = context[context["team"].astype(str).str.upper().eq(str(team).upper())]
+    if row.empty:
+        return {}
+    return row.iloc[-1].to_dict()
+
+
+def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
+    live_season, live_week, events = detect_current_slate()
+    season = live_season or season
+    week = live_week or week
+
+    predictions = load_predictions(season, week)
+    live_markets = extract_fanduel_markets(events)
+    market_rows = update_market_log(events, live_markets, "data/daily_market_log.csv")
+    first_totals = {str(row["game_id"]): row["first_observed_total"] for row in market_rows}
+    injuries = pull_injuries()
+    context = load_context()
+
+    games = []
+    for _, prediction in predictions.iterrows():
+        event = match_game(prediction.to_dict(), events)
+        if event is None:
+            continue
+
+        away = str(prediction["away_team"])
+        home = str(prediction["home_team"])
+        live_key = f"{event.get('away_team','')}@{event.get('home_team','')}".lower()
+        market = live_markets.get(live_key, {})
+        fd_main = _number(market.get("fd_main"))
+        buy_down = fd_main - 3.0 if fd_main is not None else None
+        first_total = _number(first_totals.get(str(event["game_id"])))
+        weather = pull_weather(event)
+
+        away_context = context_for_game(context, away)
+        home_context = context_for_game(context, home)
+        injury = injuries.get(str(event.get("away_abbreviation") or "").upper()) or {}
+        injury.update(injuries.get(str(event.get("home_abbreviation") or "").upper()) or {})
+
+        spread = _number(market.get("spread"))
+        projected = _number(prediction.get("projection"))
+        game = {
+            "game_id": str(event["game_id"]),
+            "kickoff": event.get("kickoff"),
+            "away_team": away,
+            "home_team": home,
+            "matchup": f"{away} @ {home}",
+            "ensemble_projection": projected,
+            "fd_main": fd_main,
+            "buy_down_over": buy_down,
+            "first_observed_total": first_total,
+            "spread": spread,
+            "wind_mph": weather.get("wind_mph"),
+            "starting_qb_status": injury.get("starting_qb_status"),
+            "backup_qb": injury.get("backup_qb", False),
+            "opponent_top10_pressure": bool(away_context.get("opponent_top10_pressure") or home_context.get("opponent_top10_pressure")),
+            "away_bottom10_rz": bool(away_context.get("bottom10_rz")),
+            "home_bottom10_rz": bool(home_context.get("bottom10_rz")),
+        }
+        games.append(game)
+
+    audit = {
+        "season": season,
+        "week": week,
+        "status": "OK",
+        "events": len(events),
+        "prediction_rows": len(predictions),
+        "matched_games": len(games),
+        "odds_status": "NO_KEY" if not live_markets and not __import__("os").getenv("ODDS_API_KEY") else "OK",
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    return classify_slate(games), audit
+
+
+def table_rows(games: list[dict]) -> str:
+    header = "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |"
+    align = "|---|---|---:|---:|---:|---:|---|"
+    lines = [header, align]
+    for game in sorted(games, key=lambda g: (g.get("kickoff") or "", g["matchup"])):
+        kickoff = str(game.get("kickoff") or "")
+        try:
+            time = datetime.fromisoformat(kickoff.replace("Z", "+00:00")).strftime("%-I:%M %p")
+        except (ValueError, AttributeError):
+            time = "TBD"
+        edge = "N/A" if game["edge"] is None else f"{game['edge']:.2f}"
+        lines.append(
+            f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
+            f"{_format_number(game['buy_down_over'])} | {_format_number(game['adjusted_projection'])} | "
+            f"{edge} | {game['decision']} |"
+        )
+    return "\n".join(lines)
+
+
+def build_parlays(games: list[dict]) -> list[list[dict]]:
+    eligible = [g for g in games if g["decision"] in ("TOP PRIORITY", "STRONG LEAN", "LEAN")]
+    eligible.sort(key=lambda g: (g["edge"] if g["edge"] is not None else -999), reverse=True)
+    parlays = []
+    remaining = eligible
+    while remaining:
+        size = 3 if len(remaining) >= 3 else len(remaining)
+        if size == 1:
+            size = 2
+        parlays.append(remaining[:size])
+        remaining = remaining[size:]
+    return parlays
+
+
+def write_outputs(games: list[dict], audit: dict) -> None:
+    results = Path("results")
+    results.mkdir(parents=True, exist_ok=True)
+
+    plain = sorted(games, key=lambda g: (g["edge"] if g["edge"] is not None else -999), reverse=True)
+    individuals = [g for g in plain if g["decision"] != "PASS"]
+    priority = [g for g in plain if g["decision"] in ("TOP PRIORITY", "STRONG LEAN")]
+    parlays = build_parlays(games)
+
+    date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    lines = [
+        "# Latest NFL slate",
+        "",
+        f"**Season:** {audit['season']}  |  **Week:** {audit['week']}  |  **Updated:** {audit['generated_at']}",
+        "",
+        "## 1. Best Individual Straight Bets to Play Today",
+        "",
+        "| Rank | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |",
+        "|---:|---|---|---:|---:|---:|---:|---|",
+    ]
+    for rank, game in enumerate(individuals, 1):
+        kickoff = str(game.get("kickoff") or "")
+        try:
+            time = datetime.fromisoformat(kickoff.replace("Z", "+00:00")).strftime("%-I:%M %p")
+        except (ValueError, AttributeError):
+            time = "TBD"
+        lines.append(
+            f"| #{rank} | {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
+            f"{_format_number(game['buy_down_over'])} | {_format_number(game['adjusted_projection'])} | "
+            f"{'N/A' if game['edge'] is None else f'{game['edge']:.2f}'} | {game['decision']} |"
+        )
+    if not individuals:
+        lines.append("| - | - | No actionable overs | N/A | N/A | N/A | N/A | PASS |")
+
+    lines += ["", "## 2. TOP PRIORITY and STRONG LEAN", "", table_rows(priority) if priority else "_No top-tier Overs._"]
+    lines += ["", "## Live odds audit", "", f"- API status: {audit['odds_status']}", f"- events: {audit['events']}", f"- matched games: {audit['matched_games']}"]
+    lines += ["- Live FanDuel totals and spreads are used when available.", "- 3-point buy-down Overs are hypothetical, not verified sportsbook offers.", "- Started games are retained in the ledger and excluded from actionable tables.", ""]
+
+    lines += ["## 3. Ranked zero-overlap parlays", ""]
+    if not parlays:
+        lines += ["_No qualifying parlay legs._", ""]
+    for index, parlay in enumerate(parlays, 1):
+        lines += [f"### Parlay #{index}", "", table_rows(parlay), ""]
+
+    secondary = [g for g in plain if g["decision"] == "LEAN"]
+    lines += ["## 4. Secondary LEANS", "", table_rows(secondary) if secondary else "_No secondary LEANs._", ""]
+    (results / "README.md").write_text("\n".join(lines), encoding="utf-8")
+
+    export = {
+        "season": audit["season"],
+        "week": audit["week"],
+        "generated_at": audit["generated_at"],
+        "games": games,
+        "parlays": parlays,
+        "audit": audit,
+    }
+    (results / "nfl_slate.json").write_text(json.dumps(export, indent=2), encoding="utf-8")
+
+    archive = results / date
+    archive.mkdir(parents=True, exist_ok=True)
+    (archive / "README.md").write_text("\n".join(lines), encoding="utf-8")
+    (archive / "nfl_slate.json").write_text(json.dumps(export, indent=2), encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--season", type=int)
+    parser.add_argument("--week", type=int)
+    args = parser.parse_args()
+    live_season, live_week, _ = detect_current_slate()
+    season = args.season or live_season
+    week = args.week or live_week
+    games, audit = build_slate(season, week)
+    write_outputs(games, audit)
+    print(json.dumps({"season": season, "week": week, "games": len(games), "odds_status": audit["odds_status"]}))
+
+
+if __name__ == "__main__":
+    main()
