@@ -9,15 +9,26 @@ from pathlib import Path
 
 import pandas as pd
 
-from guardrails import classify_slate
-from live_inputs import (
-    detect_current_slate,
-    extract_fanduel_markets,
-    pull_injuries,
-    pull_weather,
-    update_market_log,
-)
-from resolve_slate import match_game, matchup_key
+try:
+    from .guardrails import classify_slate
+    from .live_inputs import (
+        detect_current_slate,
+        extract_fanduel_markets,
+        pull_injuries,
+        pull_weather,
+        update_market_log,
+    )
+    from .resolve_slate import match_game, matchup_key
+except ImportError:
+    from guardrails import classify_slate
+    from live_inputs import (
+        detect_current_slate,
+        extract_fanduel_markets,
+        pull_injuries,
+        pull_weather,
+        update_market_log,
+    )
+    from resolve_slate import match_game, matchup_key
 
 
 def _number(value):
