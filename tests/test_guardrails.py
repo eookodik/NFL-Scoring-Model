@@ -9,6 +9,7 @@ from scripts.guardrails import apply_guardrails
 from scripts import live_inputs
 from scripts.production import (
     actionable_straight_bets,
+    build_parlays,
     format_kickoff_et,
     market_lines_for_event,
     write_outputs,
@@ -151,7 +152,7 @@ def test_straight_bets_are_chronological_without_pass_rows():
     assert [game["matchup"] for game in ordered] == ["SUN EARLY", "SUN AFTERNOON", "SUN NIGHT"]
 
 
-def test_straight_bet_report_has_no_rank_and_uses_chronological_et(tmp_path, monkeypatch):
+def test_straight_bet_report_has_rank_and_uses_chronological_et(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     report_games = []
     for kickoff, matchup in (
@@ -159,13 +160,15 @@ def test_straight_bet_report_has_no_rank_and_uses_chronological_et(tmp_path, mon
         ("2026-12-13T21:25:00Z", "SUN AFTERNOON"),
         ("2026-12-13T18:00:00Z", "SUN EARLY"),
     ):
-        report_games.append(game(
+        row = game(
             kickoff=kickoff,
             matchup=matchup,
             fd_main=45.0,
             buy_down_over=42.0,
             ensemble_projection=47.0,
-        ))
+        )
+        row["edge"] = {"SUN NIGHT": 4.0, "SUN AFTERNOON": 3.0, "SUN EARLY": 2.0}[matchup]
+        report_games.append(row)
     write_outputs(report_games, {
         "season": 2026,
         "week": 14,
@@ -182,9 +185,57 @@ def test_straight_bet_report_has_no_rank_and_uses_chronological_et(tmp_path, mon
 
     report = Path("results/README.md").read_text()
     section = report.split("## 2. TOP PRIORITY", 1)[0]
-    assert "| Rank |" not in section
-    assert section.index("Sun 1:00 PM | SUN EARLY") < section.index("Sun 4:25 PM | SUN AFTERNOON")
-    assert section.index("Sun 4:25 PM | SUN AFTERNOON") < section.index("Sun 8:20 PM | SUN NIGHT")
+    assert "| Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |" in section
+    assert section.index("Sun 1:00 PM | #3 | SUN EARLY") < section.index("Sun 4:25 PM | #2 | SUN AFTERNOON")
+    assert section.index("Sun 4:25 PM | #2 | SUN AFTERNOON") < section.index("Sun 8:20 PM | #1 | SUN NIGHT")
+
+
+def test_parlays_only_use_top_priority_and_strong_lean():
+    games = [
+        {"game_id": "top", "decision": "TOP PRIORITY", "edge": 4.0, "kickoff": "2026-12-13T21:00:00Z", "matchup": "TOP"},
+        {"game_id": "strong", "decision": "STRONG LEAN", "edge": 2.0, "kickoff": "2026-12-13T18:00:00Z", "matchup": "STRONG"},
+        {"game_id": "lean", "decision": "LEAN", "edge": 1.0, "kickoff": "2026-12-13T19:00:00Z", "matchup": "LEAN"},
+        {"game_id": "pass", "decision": "PASS", "edge": 0.1, "kickoff": "2026-12-13T20:00:00Z", "matchup": "PASS"},
+    ]
+
+    parlays = build_parlays(games)
+
+    assert [leg["game_id"] for parlay in parlays for leg in parlay] == ["top", "strong"]
+    assert all(leg["decision"] in {"TOP PRIORITY", "STRONG LEAN"} for parlay in parlays for leg in parlay)
+
+
+def test_parlay_tables_include_kickoff_and_sort_each_ticket_chronologically(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    games = [
+        {
+            **game(game_id="late", kickoff="2026-12-14T01:20:00Z", matchup="LATE"),
+            "decision": "TOP PRIORITY",
+            "edge": 4.0,
+        },
+        {
+            **game(game_id="early", kickoff="2026-12-13T18:00:00Z", matchup="EARLY"),
+            "decision": "STRONG LEAN",
+            "edge": 2.0,
+        },
+    ]
+    write_outputs(games, {
+        "season": 2026,
+        "week": 14,
+        "generated_at": "test",
+        "matched_games": 2,
+        "espn_events": 2,
+        "odds_api_status": "EMPTY",
+        "odds_api_status_code": 200,
+        "odds_events_returned": 0,
+        "odds_key_detected": "missing",
+        "odds_sample_bookmaker_keys": [],
+        "odds_api_message": None,
+    })
+
+    report = Path("results/README.md").read_text()
+    parlay_section = report.split("## 3. Ranked zero-overlap parlays", 1)[1]
+    assert "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |" in parlay_section
+    assert parlay_section.index("Sun 1:00 PM | EARLY") < parlay_section.index("Sun 8:20 PM | LATE")
 
 
 def test_complete_live_market_data_does_not_trigger_data_missing():

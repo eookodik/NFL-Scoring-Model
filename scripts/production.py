@@ -236,8 +236,13 @@ def full_slate_table(games: list[dict]) -> str:
 
 
 def build_parlays(games: list[dict]) -> list[list[dict]]:
-    eligible = [g for g in games if g["decision"] in ("TOP PRIORITY", "STRONG LEAN", "LEAN")]
-    eligible.sort(key=lambda g: (g["edge"] if g["edge"] is not None else -999), reverse=True)
+    eligible = [g for g in games if g["decision"] in ("TOP PRIORITY", "STRONG LEAN")]
+    eligible.sort(
+        key=lambda g: (
+            0 if g["decision"] == "TOP PRIORITY" else 1,
+            -(g["edge"] if g["edge"] is not None else -999),
+        )
+    )
     parlays = []
     remaining = eligible
     while remaining:
@@ -259,6 +264,13 @@ def write_outputs(games: list[dict], audit: dict) -> None:
     parlays = build_parlays(games)
 
     date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    confidence_ranks = {
+        id(game): rank
+        for rank, game in enumerate(
+            sorted(individuals, key=lambda g: (g["edge"] if g["edge"] is not None else -999), reverse=True),
+            1,
+        )
+    }
     lines = [
         "# Latest NFL slate",
         "",
@@ -266,14 +278,14 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         "",
         "## 1. Best Individual Straight Bets to Play Today",
         "",
-        "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |",
-        "|---|---|---:|---:|---:|---:|---|",
+        "| Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |",
+        "|---|---:|---|---:|---:|---:|---:|---|",
     ]
     for game in individuals:
         time = format_kickoff_et(game.get("kickoff"))
         edge_text = "N/A" if game["edge"] is None else f"{game['edge']:.2f}"
         lines.append(
-            f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
+            f"| {time} | #{confidence_ranks[id(game)]} | {game['matchup']} | {_format_number(game['fd_main'])} | "
             f"{_format_number(game['buy_down_over'])} | {_format_number(game['adjusted_projection'])} | "
             f"{edge_text} | {game['decision']} |"
         )
