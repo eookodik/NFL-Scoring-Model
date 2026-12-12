@@ -14,6 +14,7 @@ try:
     from .live_inputs import (
         detect_current_slate,
         extract_fanduel_markets,
+        pull_fanduel_odds,
         pull_injuries,
         pull_weather,
         update_market_log,
@@ -24,6 +25,7 @@ except ImportError:
     from live_inputs import (
         detect_current_slate,
         extract_fanduel_markets,
+        pull_fanduel_odds,
         pull_injuries,
         pull_weather,
         update_market_log,
@@ -99,7 +101,8 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     week = live_week or week
 
     predictions = load_predictions(season, week)
-    live_markets = extract_fanduel_markets(events)
+    odds_events, odds_diagnostics = pull_fanduel_odds()
+    live_markets = extract_fanduel_markets(events, odds_events)
     market_rows = update_market_log(events, live_markets, "data/daily_market_log.csv")
     first_totals = {str(row["game_id"]): row["first_observed_total"] for row in market_rows}
     injuries = pull_injuries()
@@ -146,9 +149,10 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         "week": week,
         "status": "OK",
         "events": len(events),
+        "espn_events": len(events),
+        **odds_diagnostics,
         "prediction_rows": len(predictions),
         "matched_games": len(games),
-        "odds_status": "NO_KEY" if not live_markets and not __import__("os").getenv("ODDS_API_KEY") else "OK",
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     return classify_slate(games), audit
@@ -253,7 +257,19 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         lines.append("| - | - | No actionable overs | N/A | N/A | N/A | N/A | PASS |")
 
     lines += ["", "## 2. TOP PRIORITY and STRONG LEAN", "", table_rows(priority) if priority else "_No top-tier Overs._"]
-    lines += ["", "## Live odds audit", "", f"- API status: {audit['odds_status']}", f"- events: {audit['events']}", f"- matched games: {audit['matched_games']}"]
+    lines += [
+        "",
+        "## Live odds audit",
+        "",
+        f"- Odds API status: {audit.get('odds_api_status', 'UNKNOWN')}",
+        f"- Odds API status code: {audit.get('odds_api_status_code') or 'N/A'}",
+        f"- Odds API events returned: {audit.get('odds_events_returned', 0)}",
+        f"- ESPN events: {audit.get('espn_events', audit.get('events', 0))}",
+        f"- ODDS_API_KEY: {audit.get('odds_key_detected', 'missing')}",
+        f"- Sample bookmaker keys: {', '.join(audit.get('odds_sample_bookmaker_keys', [])) or 'none'}",
+        f"- Matched games: {audit['matched_games']}",
+        f"- Odds API message: {audit.get('odds_api_message') or 'None'}",
+    ]
     lines += [
         "- FanDuel is preferred when available; other US bookmakers supply fallback market lines.",
         "- 3-point buy-down Overs are hypothetical alternate lines, not verified sportsbook offers.",
@@ -298,7 +314,17 @@ def main() -> None:
     week = args.week or live_week
     games, audit = build_slate(season, week)
     write_outputs(games, audit)
-    print(json.dumps({"season": season, "week": week, "games": len(games), "odds_status": audit["odds_status"]}))
+    print(json.dumps({
+        "season": season,
+        "week": week,
+        "games": len(games),
+        "odds_status": audit["odds_api_status"],
+        "odds_api_status_code": audit["odds_api_status_code"],
+        "odds_events": audit["odds_events_returned"],
+        "espn_events": audit["espn_events"],
+        "odds_key_detected": audit["odds_key_detected"],
+        "sample_bookmaker_keys": audit["odds_sample_bookmaker_keys"],
+    }))
 
 
 if __name__ == "__main__":

@@ -20,11 +20,25 @@ ESPN_INJURIES = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/inju
 ODDS_URL = "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds"
 
 
+class HTTPStatusError(RuntimeError):
+    def __init__(self, status_code: int, url: str):
+        super().__init__(f"HTTP {status_code}: {url}")
+        self.status_code = status_code
+
+
 def http_json(url: str, timeout: int = 20):
     with urlopen(url, timeout=timeout) as response:
         if response.status >= 400:
             raise RuntimeError(f"HTTP {response.status}: {url}")
         return json.loads(response.read().decode("utf-8"))
+
+
+def http_json_with_status(url: str, timeout: int = 20) -> tuple[object, int]:
+    with urlopen(url, timeout=timeout) as response:
+        status_code = response.status
+        if status_code >= 400:
+            raise HTTPStatusError(status_code, url)
+        return json.loads(response.read().decode("utf-8")), status_code
 
 
 def detect_current_slate() -> tuple[int, int, list[dict]]:
@@ -94,6 +108,7 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
             "longitude": venue.get("location", {}).get("longitude") or address.get("longitude"),
             "spread": None,
             "status": event.get("status", {}).get("type", {}).get("description"),
+            "espn_odds": competition.get("odds") or [],
         })
     return season, week, events
 
@@ -150,9 +165,18 @@ def pull_weather(event: dict) -> dict:
 
 
 def pull_fanduel_odds() -> tuple[list[dict], dict]:
-    key = os.getenv("ODDS_API_KEY")
+    key = os.environ.get("ODDS_API_KEY", "").strip()
+    diagnostics = {
+        "odds_api_status": "NO_KEY",
+        "odds_api_status_code": None,
+        "odds_events_returned": 0,
+        "odds_sample_bookmaker_keys": [],
+        "odds_key_detected": "present" if key else "missing",
+        "odds_api_message": None,
+    }
     if not key:
-        return [], {"status": "NO_KEY", "message": "ODDS_API_KEY is not configured"}
+        diagnostics["odds_api_message"] = "ODDS_API_KEY is not configured"
+        return [], diagnostics
     params = urlencode({
         "apiKey": key,
         "regions": "us",
@@ -160,18 +184,31 @@ def pull_fanduel_odds() -> tuple[list[dict], dict]:
         "oddsFormat": "american",
     })
     try:
-        data = http_json(f"{ODDS_URL}?{params}")
+        data, status_code = http_json_with_status(f"{ODDS_URL}?{params}")
     except Exception as exc:
-        return [], {"status": "ERROR", "message": str(exc)}
-    headers = {}
-    return data, headers
+        diagnostics["odds_api_status"] = "HTTP_ERROR"
+        diagnostics["odds_api_status_code"] = getattr(exc, "code", getattr(exc, "status_code", None))
+        diagnostics["odds_api_message"] = str(exc)
+        return [], diagnostics
+    diagnostics["odds_api_status_code"] = status_code
+    diagnostics["odds_events_returned"] = len(data) if isinstance(data, list) else 0
+    diagnostics["odds_sample_bookmaker_keys"] = sorted({
+        bookmaker.get("key", "")
+        for event in (data if isinstance(data, list) else [])
+        for bookmaker in event.get("bookmakers", [])
+        if bookmaker.get("key")
+    })[:8]
+    diagnostics["odds_api_status"] = "OK" if data else "EMPTY"
+    return data if isinstance(data, list) else [], diagnostics
 
 
-def extract_fanduel_markets(events: list[dict]) -> dict[str, dict]:
+def extract_fanduel_markets(
+    events: list[dict],
+    odds_events: list[dict] | None = None,
+) -> dict[str, dict]:
     markets = {}
-    odds_events, _status = pull_fanduel_odds()
-    if not odds_events:
-        return markets
+    if odds_events is None:
+        odds_events, _status = pull_fanduel_odds()
     preferred_books = ("fanduel", "draftkings", "betmgm", "caesars")
     for event in odds_events:
         bookmakers = event.get("bookmakers", [])
@@ -225,6 +262,45 @@ def extract_fanduel_markets(events: list[dict]) -> dict[str, dict]:
                 "totals_bookmaker": totals_bookmaker,
                 "spread_bookmaker": spread_bookmaker,
             }
+
+    preferred_espn_providers = ("draftkings", "espn bet", "consensus")
+    for event in events:
+        key = matchup_key(event.get("away_team", ""), event.get("home_team", ""))
+        current = markets.setdefault(key, {
+            "fd_main": None,
+            "spread": None,
+            "totals_bookmaker": None,
+            "spread_bookmaker": None,
+        })
+        if current["fd_main"] is not None and current["spread"] is not None:
+            continue
+        espn_candidates = []
+        for odds in event.get("espn_odds", []):
+            provider = odds.get("provider") or {}
+            name = str(provider.get("name") or odds.get("providerName") or "").strip().lower()
+            over_under = _odds_point({"point": odds.get("overUnder")})
+            spread = _odds_point({"point": odds.get("spread")})
+            if over_under is None and spread is None:
+                continue
+            espn_candidates.append((name, over_under, spread))
+        espn_candidates.sort(
+            key=lambda row: (
+                preferred_espn_providers.index(row[0])
+                if row[0] in preferred_espn_providers
+                else len(preferred_espn_providers)
+            )
+        )
+        for provider, over_under, spread in espn_candidates:
+            if current["fd_main"] is None and over_under is not None:
+                current["fd_main"] = over_under
+                current["totals_bookmaker"] = f"espn:{provider or 'consensus'}"
+            if current["spread"] is None and spread is not None:
+                current["spread"] = spread
+                current["spread_bookmaker"] = f"espn:{provider or 'consensus'}"
+            if current["fd_main"] is not None and current["spread"] is not None:
+                break
+        if current["fd_main"] is None and current["spread"] is None:
+            markets.pop(key)
     return markets
 
 

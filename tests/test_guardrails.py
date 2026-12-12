@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.guardrails import apply_guardrails
 from scripts import live_inputs
-from scripts.production import market_lines_for_event
+from scripts.production import market_lines_for_event, write_outputs
 
 
 def game(**updates):
@@ -191,12 +191,160 @@ def test_odds_request_queries_us_markets_without_bookmaker_restriction(monkeypat
 
     def fake_http_json(url):
         requested["url"] = url
-        return []
+        return [], 200
 
-    monkeypatch.setattr(live_inputs, "http_json", fake_http_json)
-    live_inputs.pull_fanduel_odds()
+    monkeypatch.setattr(live_inputs, "http_json_with_status", fake_http_json)
+    events, diagnostics = live_inputs.pull_fanduel_odds()
     query = parse_qs(urlparse(requested["url"]).query)
 
     assert query["regions"] == ["us"]
     assert query["markets"] == ["totals,spreads"]
     assert "bookmakers" not in query
+    assert events == []
+    assert diagnostics["odds_api_status_code"] == 200
+    assert diagnostics["odds_key_detected"] == "present"
+
+
+def test_odds_key_is_stripped_and_empty_response_is_diagnosed(monkeypatch):
+    monkeypatch.setenv("ODDS_API_KEY", "  test-key \n")
+    requested = {}
+
+    def fake_http_json(url):
+        requested["url"] = url
+        return [], 200
+
+    monkeypatch.setattr(live_inputs, "http_json_with_status", fake_http_json)
+    events, diagnostics = live_inputs.pull_fanduel_odds()
+    query = parse_qs(urlparse(requested["url"]).query)
+
+    assert query["apiKey"] == ["test-key"]
+    assert diagnostics["odds_api_status"] == "EMPTY"
+    assert diagnostics["odds_api_status_code"] == 200
+    assert diagnostics["odds_events_returned"] == 0
+    assert diagnostics["odds_key_detected"] == "present"
+    assert events == []
+
+
+def test_espn_scoreboard_odds_fill_missing_odds_api_markets():
+    scoreboard_events = [{
+        "away_team": "Buffalo Bills",
+        "home_team": "Green Bay Packers",
+        "espn_odds": [
+            {
+                "provider": {"name": "ESPN BET"},
+                "overUnder": "47.5",
+                "spread": "-2.5",
+            },
+        ],
+    }]
+
+    markets = live_inputs.extract_fanduel_markets(scoreboard_events, [])
+
+    assert markets["buf@gb"]["fd_main"] == 47.5
+    assert markets["buf@gb"]["spread"] == -2.5
+    assert markets["buf@gb"]["totals_bookmaker"] == "espn:espn bet"
+    assert markets["buf@gb"]["spread_bookmaker"] == "espn:espn bet"
+
+
+def test_scoreboard_event_retains_competition_odds_for_fallback(monkeypatch):
+    scoreboard = {
+        "season": {"year": 2026},
+        "week": {"number": 14},
+        "events": [{
+            "id": "test-game",
+            "date": "2026-12-13T18:00:00Z",
+            "competitions": [{
+                "date": "2026-12-13T18:00:00Z",
+                "competitors": [
+                    {"homeAway": "away", "team": {"displayName": "Buffalo Bills", "abbreviation": "BUF"}},
+                    {"homeAway": "home", "team": {"displayName": "Green Bay Packers", "abbreviation": "GB"}},
+                ],
+                "odds": [{
+                    "provider": {"name": "DraftKings"},
+                    "overUnder": "47.5",
+                    "spread": "-2.5",
+                }],
+            }],
+        }],
+    }
+    monkeypatch.setattr(live_inputs, "http_json", lambda _url: scoreboard)
+
+    _season, _week, events = live_inputs.detect_current_slate()
+
+    assert events[0]["espn_odds"] == scoreboard["events"][0]["competitions"][0]["odds"]
+    markets = live_inputs.extract_fanduel_markets(events, [])
+    assert markets["buf@gb"]["fd_main"] == 47.5
+    assert markets["buf@gb"]["spread"] == -2.5
+
+
+def test_espn_odds_fallback_fills_only_missing_market_fields():
+    scoreboard_events = [{
+        "away_team": "Buffalo Bills",
+        "home_team": "Green Bay Packers",
+        "espn_odds": [{
+            "provider": {"name": "DraftKings"},
+            "overUnder": 46.5,
+            "spread": 3.5,
+        }],
+    }]
+    odds_api_events = [{
+        "away_team": "Buffalo Bills",
+        "home_team": "Green Bay Packers",
+        "bookmakers": [{
+            "key": "draftkings",
+            "markets": [{
+                "key": "totals",
+                "outcomes": [{"name": "Over", "point": 48}],
+            }],
+        }],
+    }]
+
+    markets = live_inputs.extract_fanduel_markets(scoreboard_events, odds_api_events)
+
+    assert markets["buf@gb"]["fd_main"] == 48.0
+    assert markets["buf@gb"]["spread"] == 3.5
+    assert markets["buf@gb"]["totals_bookmaker"] == "draftkings"
+    assert markets["buf@gb"]["spread_bookmaker"] == "espn:draftkings"
+
+
+def test_readme_odds_audit_includes_status_key_events_and_sample_books(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    audit = {
+        "season": 2026,
+        "week": 14,
+        "generated_at": "test",
+        "matched_games": 0,
+        "espn_events": 15,
+        "odds_api_status": "EMPTY",
+        "odds_api_status_code": 200,
+        "odds_events_returned": 0,
+        "odds_key_detected": "present",
+        "odds_sample_bookmaker_keys": ["draftkings"],
+        "odds_api_message": None,
+    }
+
+    write_outputs([], audit)
+
+    report = Path("results/README.md").read_text()
+    assert "- Odds API status: EMPTY" in report
+    assert "- Odds API status code: 200" in report
+    assert "- Odds API events returned: 0" in report
+    assert "- ESPN events: 15" in report
+    assert "- ODDS_API_KEY: present" in report
+    assert "- Sample bookmaker keys: draftkings" in report
+
+
+def test_missing_odds_key_is_reported_without_request(monkeypatch):
+    monkeypatch.delenv("ODDS_API_KEY", raising=False)
+
+    def fail_request(*_args, **_kwargs):
+        raise AssertionError("unexpected request without API key")
+
+    monkeypatch.setattr(live_inputs, "http_json_with_status", fail_request)
+
+    events, diagnostics = live_inputs.pull_fanduel_odds()
+
+    assert events == []
+    assert diagnostics["odds_key_detected"] == "missing"
+    assert diagnostics["odds_api_status"] == "NO_KEY"
+    assert diagnostics["odds_api_status_code"] is None
