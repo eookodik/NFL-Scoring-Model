@@ -195,10 +195,11 @@ def write_outputs(games: list[dict], audit: dict) -> None:
             time = datetime.fromisoformat(kickoff.replace("Z", "+00:00")).strftime("%-I:%M %p")
         except (ValueError, AttributeError):
             time = "TBD"
+        edge_text = "N/A" if game["edge"] is None else f"{game['edge']:.2f}"
         lines.append(
             f"| #{rank} | {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
             f"{_format_number(game['buy_down_over'])} | {_format_number(game['adjusted_projection'])} | "
-           ('N/A' if game['edge'] is None else f"{game['edge']:.2f}") + f" | {game['decision']} |"
+            f"{edge_text} | {game['decision']} |"
         )
     if not individuals:
         lines.append("| - | - | No actionable overs | N/A | N/A | N/A | N/A | PASS |")
