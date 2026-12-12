@@ -10,6 +10,8 @@ TOP_PRIORITY = "TOP PRIORITY"
 STRONG_LEAN = "STRONG LEAN"
 LEAN = "LEAN"
 PASS = "PASS"
+HARD_GUARDRAILS = {"QB_OUT", "ANTI_STEAM", "BLOWOUT", "DATA_MISSING", "GAME_LOCK"}
+MODERATE_GUARDRAILS = {"QB_PRESSURE", "RED_ZONE", "HIGH_WIND"}
 
 
 def _number(value, default=None):
@@ -73,8 +75,15 @@ def apply_guardrails(game: Mapping) -> dict:
     if spread >= 10.5:
         flags.append("BLOWOUT")
 
-    critical = ("ensemble_projection", "fd_main", "buy_down_over")
-    missing = [name for name in critical if _number(row.get(name)) is None]
+    projection_input = row.get("ensemble_projection")
+    if _number(projection_input) is None:
+        projection_input = row.get("projection")
+    critical = {
+        "ensemble_projection": projection_input,
+        "fd_main": row.get("fd_main"),
+        "buy_down_over": row.get("buy_down_over"),
+    }
+    missing = [name for name, value in critical.items() if _number(value) is None]
     if missing:
         flags.append("DATA_MISSING")
 
@@ -91,31 +100,32 @@ def apply_guardrails(game: Mapping) -> dict:
     if locked:
         flags.append("GAME_LOCK")
 
-    if "ANTI_STEAM" in flags or "DATA_MISSING" in flags or "GAME_LOCK" in flags:
+    if HARD_GUARDRAILS.intersection(flags):
         decision = PASS
-    elif "QB_PRESSURE" in flags or "RED_ZONE" in flags or "HIGH_WIND" in flags:
-        decision = LEAN
-    elif edge is not None and edge >= 5.0:
+    elif edge is not None and edge >= 2.5:
         decision = TOP_PRIORITY
-    elif edge is not None and edge >= 3.5:
+    elif edge is not None and edge >= 1.5:
         decision = STRONG_LEAN
-    elif edge is not None and edge >= 2.0:
+    elif edge is not None and edge >= 0.5:
         decision = LEAN
     else:
         decision = PASS
 
-    if "BLOWOUT" in flags and decision == TOP_PRIORITY:
-        decision = STRONG_LEAN
+    if decision != PASS and MODERATE_GUARDRAILS.intersection(flags):
+        decision = {
+            TOP_PRIORITY: STRONG_LEAN,
+            STRONG_LEAN: LEAN,
+            LEAN: PASS,
+        }[decision]
 
     top_tier = decision in (TOP_PRIORITY, STRONG_LEAN)
-    if "BLOWOUT" in flags:
-        top_tier = False
 
     row.update({
         "qb_deduction": qb_deduction,
         "adjusted_projection": projection,
         "edge": edge,
         "flags": flags,
+        "missing_inputs": missing,
         "decision": decision,
         "top_tier": top_tier,
     })

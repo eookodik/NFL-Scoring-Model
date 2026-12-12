@@ -166,6 +166,33 @@ def table_rows(games: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def full_slate_table(games: list[dict]) -> str:
+    header = "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision | Guardrail / Notes |"
+    align = "|---|---|---:|---:|---:|---:|---|---|"
+    lines = [header, align]
+    for game in sorted(games, key=lambda g: (g.get("kickoff") or "", g["matchup"])):
+        kickoff = str(game.get("kickoff") or "")
+        try:
+            time = datetime.fromisoformat(kickoff.replace("Z", "+00:00")).strftime("%-I:%M %p")
+        except (ValueError, AttributeError):
+            time = "TBD"
+        edge = "N/A" if game["edge"] is None else f"{game['edge']:.2f}"
+        flags = list(game.get("flags") or [])
+        if "DATA_MISSING" in flags and game.get("missing_inputs"):
+            flags = [
+                f"DATA_MISSING ({', '.join(game['missing_inputs'])})"
+                if flag == "DATA_MISSING" else flag
+                for flag in flags
+            ]
+        notes = ", ".join(flags) if flags else "None"
+        lines.append(
+            f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
+            f"{_format_number(game['buy_down_over'])} | {_format_number(game['adjusted_projection'])} | "
+            f"{edge} | {game['decision']} | {notes} |"
+        )
+    return "\n".join(lines)
+
+
 def build_parlays(games: list[dict]) -> list[list[dict]]:
     eligible = [g for g in games if g["decision"] in ("TOP PRIORITY", "STRONG LEAN", "LEAN")]
     eligible.sort(key=lambda g: (g["edge"] if g["edge"] is not None else -999), reverse=True)
@@ -227,6 +254,7 @@ def write_outputs(games: list[dict], audit: dict) -> None:
 
     secondary = [g for g in plain if g["decision"] == "LEAN"]
     lines += ["## 4. Secondary LEANS", "", table_rows(secondary) if secondary else "_No secondary LEANs._", ""]
+    lines += ["## Full Week Slate Breakdown", "", full_slate_table(games), ""]
     (results / "README.md").write_text("\n".join(lines), encoding="utf-8")
 
     export = {
