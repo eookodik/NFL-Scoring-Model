@@ -6,10 +6,40 @@ import re
 from difflib import SequenceMatcher
 
 
-ABBREVIATIONS = {
-    "ARZ": "ARI", "JAC": "JAX", "OAK": "LV", "SD": "LAC", "STL": "LA",
+TEAM_ALIASES = {
+    "ARI": ("Arizona Cardinals", "Arizona", "Cards", "ARZ"),
+    "ATL": ("Atlanta Falcons", "Atlanta"),
+    "BAL": ("Baltimore Ravens", "Baltimore"),
+    "BUF": ("Buffalo Bills", "Buffalo"),
+    "CAR": ("Carolina Panthers", "Carolina"),
+    "CHI": ("Chicago Bears", "Chicago"),
+    "CIN": ("Cincinnati Bengals", "Cincinnati"),
+    "CLE": ("Cleveland Browns", "Cleveland"),
+    "DAL": ("Dallas Cowboys", "Dallas"),
+    "DEN": ("Denver Broncos", "Denver"),
+    "DET": ("Detroit Lions", "Detroit"),
+    "GB": ("Green Bay Packers", "Green Bay", "GNB"),
+    "HOU": ("Houston Texans", "Houston"),
+    "IND": ("Indianapolis Colts", "Indianapolis"),
+    "JAX": ("Jacksonville Jaguars", "Jacksonville", "JAC"),
+    "KC": ("Kansas City Chiefs", "Kansas City", "KAN"),
+    "LAC": ("Los Angeles Chargers", "LA Chargers", "San Diego Chargers", "SD"),
+    "LAR": ("Los Angeles Rams", "LA Rams", "St Louis Rams", "STL", "LA"),
+    "LV": ("Las Vegas Raiders", "Las Vegas", "Oakland Raiders", "OAK", "OAK"),
+    "MIA": ("Miami Dolphins", "Miami"),
+    "MIN": ("Minnesota Vikings", "Minnesota"),
+    "NE": ("New England Patriots", "New England"),
+    "NO": ("New Orleans Saints", "New Orleans", "NOR"),
+    "NYG": ("New York Giants", "NY Giants"),
+    "NYJ": ("New York Jets", "NY Jets"),
+    "PHI": ("Philadelphia Eagles", "Philadelphia"),
+    "PIT": ("Pittsburgh Steelers", "Pittsburgh"),
+    "SEA": ("Seattle Seahawks", "Seattle"),
+    "SF": ("San Francisco 49ers", "San Francisco", "San Francisco Forty Niners", "SFO"),
+    "TB": ("Tampa Bay Buccaneers", "Tampa Bay", "Tampa Bay Bucs", "TAM"),
+    "TEN": ("Tennessee Titans", "Tennessee"),
+    "WAS": ("Washington Commanders", "Washington", "Washington Football Team", "Washington Redskins", "WSH"),
 }
-
 
 def normalize_name(name: str) -> str:
     name = (name or "").upper()
@@ -17,9 +47,29 @@ def normalize_name(name: str) -> str:
     return " ".join(name.split())
 
 
+NAME_TO_ABBREVIATION = {
+    normalize_name(alias): abbreviation
+    for abbreviation, aliases in TEAM_ALIASES.items()
+    for alias in (abbreviation, *aliases)
+}
+
+
+def normalize_team(name: str) -> str:
+    """Return the nflverse team abbreviation for a full name or known alias."""
+    normalized = normalize_name(name)
+    if normalized in NAME_TO_ABBREVIATION:
+        return NAME_TO_ABBREVIATION[normalized]
+    return normalized
+
+
+def matchup_key(away_team: str, home_team: str) -> str:
+    return f"{normalize_team(away_team)}@{normalize_team(home_team)}".lower()
+
+
 def team_aliases(name: str) -> set[str]:
     norm = normalize_name(name)
-    aliases = {norm}
+    canonical = normalize_team(name)
+    aliases = {norm, canonical}
     words = norm.split()
     if words:
         aliases.add(words[-1])
@@ -30,6 +80,10 @@ def team_aliases(name: str) -> set[str]:
 
 
 def resolve_team(model_team: str, live_team: str) -> bool:
+    normalized_model = normalize_team(model_team)
+    normalized_live = normalize_team(live_team)
+    if normalized_model and normalized_model == normalized_live:
+        return True
     a = team_aliases(model_team)
     b = team_aliases(live_team)
     if a & b:

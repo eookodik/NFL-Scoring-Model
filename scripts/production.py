@@ -17,7 +17,7 @@ from live_inputs import (
     pull_weather,
     update_market_log,
 )
-from resolve_slate import match_game
+from resolve_slate import match_game, matchup_key
 
 
 def _number(value):
@@ -86,7 +86,10 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
 
         away = str(prediction["away_team"])
         home = str(prediction["home_team"])
-        live_key = f"{event.get('away_team','')}@{event.get('home_team','')}".lower()
+        live_key = matchup_key(
+            event.get("away_abbreviation") or event.get("away_team", ""),
+            event.get("home_abbreviation") or event.get("home_team", ""),
+        )
         market = live_markets.get(live_key, {})
         fd_main = _number(market.get("fd_main"))
         buy_down = fd_main - 3.0 if fd_main is not None else None

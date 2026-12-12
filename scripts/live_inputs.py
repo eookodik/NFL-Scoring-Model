@@ -9,6 +9,11 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+try:
+    from .resolve_slate import matchup_key, normalize_team
+except ImportError:
+    from resolve_slate import matchup_key, normalize_team
+
 
 ESPN_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
 ESPN_INJURIES = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries"
@@ -169,7 +174,6 @@ def extract_fanduel_markets(events: list[dict]) -> dict[str, dict]:
     if not odds_events:
         return markets
     for event in odds_events:
-        key = f"{event.get('away_team','')}@{event.get('home_team','')}"
         result = {}
         for bookmaker in event.get("bookmakers", []):
             if bookmaker.get("key") != "fanduel":
@@ -180,11 +184,17 @@ def extract_fanduel_markets(events: list[dict]) -> dict[str, dict]:
                     if over:
                         result["fd_main"] = over.get("point")
                 elif market.get("key") == "spreads":
-                    home = next((o for o in market.get("outcomes", []) if o.get("name") == event.get("home_team")), None)
+                    home = next(
+                        (
+                            o for o in market.get("outcomes", [])
+                            if normalize_team(o.get("name", "")) == normalize_team(event.get("home_team", ""))
+                        ),
+                        None,
+                    )
                     if home:
                         result["spread"] = home.get("point")
         if result:
-            markets[key.lower()] = result
+            markets[matchup_key(event.get("away_team", ""), event.get("home_team", ""))] = result
     return markets
 
 
@@ -204,7 +214,7 @@ def update_market_log(events: list[dict], live_markets: dict[str, dict], path: s
     import pandas as pd
     rows = []
     for event in events:
-        key = f"{event.get('away_team','')}@{event.get('home_team','')}".lower()
+        key = matchup_key(event.get("away_team", ""), event.get("home_team", ""))
         market = live_markets.get(key, {})
         game_id = str(event.get("game_id"))
         old = existing.get(game_id, {})
