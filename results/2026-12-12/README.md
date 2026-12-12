@@ -1,6 +1,6 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 14  |  **Updated:** 2026-12-12T19:24:42+00:00
+**Season:** 2026  |  **Week:** 14  |  **Updated:** 2026-12-12T19:33:59+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
@@ -17,8 +17,8 @@ _No top-tier Overs._
 - API status: OK
 - events: 15
 - matched games: 15
-- Live FanDuel totals and spreads are used when available.
-- 3-point buy-down Overs are hypothetical, not verified sportsbook offers.
+- FanDuel is preferred when available; other US bookmakers supply fallback market lines.
+- 3-point buy-down Overs are hypothetical alternate lines, not verified sportsbook offers.
 - Started games are retained in the ledger and excluded from actionable tables.
 
 ## 3. Ranked zero-overlap parlays
