@@ -158,7 +158,6 @@ def pull_fanduel_odds() -> tuple[list[dict], dict]:
         "regions": "us",
         "markets": "totals,spreads",
         "oddsFormat": "american",
-        "bookmakers": "fanduel",
     })
     try:
         data = http_json(f"{ODDS_URL}?{params}")
@@ -170,32 +169,73 @@ def pull_fanduel_odds() -> tuple[list[dict], dict]:
 
 def extract_fanduel_markets(events: list[dict]) -> dict[str, dict]:
     markets = {}
-    odds_events, status = pull_fanduel_odds()
+    odds_events, _status = pull_fanduel_odds()
     if not odds_events:
         return markets
+    preferred_books = ("fanduel", "draftkings", "betmgm", "caesars")
     for event in odds_events:
-        result = {}
-        for bookmaker in event.get("bookmakers", []):
-            if bookmaker.get("key") != "fanduel":
-                continue
+        bookmakers = event.get("bookmakers", [])
+        by_key = {book.get("key", "").lower(): book for book in bookmakers}
+        ordered_books = [by_key[key] for key in preferred_books if key in by_key]
+        ordered_books.extend(book for book in bookmakers if book not in ordered_books)
+
+        totals_line = None
+        totals_bookmaker = None
+        spread_line = None
+        spread_bookmaker = None
+        home_team = normalize_team(event.get("home_team", ""))
+        for bookmaker in ordered_books:
+            bookmaker_key = bookmaker.get("key", "").lower()
             for market in bookmaker.get("markets", []):
                 if market.get("key") == "totals":
-                    over = next((o for o in market.get("outcomes", []) if o.get("name", "").lower() == "over"), None)
-                    if over:
-                        result["fd_main"] = over.get("point")
+                    outcomes = market.get("outcomes", [])
+                    total_outcome = next(
+                        (outcome for outcome in outcomes if str(outcome.get("name", "")).casefold() == "over"),
+                        None,
+                    )
+                    if total_outcome is None:
+                        total_outcome = next(
+                            (outcome for outcome in outcomes if str(outcome.get("name", "")).casefold() == "under"),
+                            None,
+                        )
+                    point = _odds_point(total_outcome)
+                    if totals_line is None and point is not None:
+                        totals_line = point
+                        totals_bookmaker = bookmaker_key
                 elif market.get("key") == "spreads":
-                    home = next(
+                    home_outcome = next(
                         (
-                            o for o in market.get("outcomes", [])
-                            if normalize_team(o.get("name", "")) == normalize_team(event.get("home_team", ""))
+                            outcome for outcome in market.get("outcomes", [])
+                            if normalize_team(outcome.get("name", "")) == home_team
                         ),
                         None,
                     )
-                    if home:
-                        result["spread"] = home.get("point")
-        if result:
-            markets[matchup_key(event.get("away_team", ""), event.get("home_team", ""))] = result
+                    point = _odds_point(home_outcome)
+                    if spread_line is None and point is not None:
+                        spread_line = point
+                        spread_bookmaker = bookmaker_key
+
+            if totals_line is not None and spread_line is not None:
+                break
+
+        if totals_line is not None or spread_line is not None:
+            markets[matchup_key(event.get("away_team", ""), event.get("home_team", ""))] = {
+                "fd_main": totals_line,
+                "spread": spread_line,
+                "totals_bookmaker": totals_bookmaker,
+                "spread_bookmaker": spread_bookmaker,
+            }
     return markets
+
+
+def _odds_point(outcome: dict | None) -> float | None:
+    if not outcome:
+        return None
+    try:
+        point = float(outcome.get("point"))
+    except (TypeError, ValueError):
+        return None
+    return point if point == point else None
 
 
 def update_market_log(events: list[dict], live_markets: dict[str, dict], path: str | Path) -> list[dict]:
@@ -229,7 +269,8 @@ def update_market_log(events: list[dict], live_markets: dict[str, dict], path: s
             "first_observed_total": first,
             "fd_main": market.get("fd_main"),
             "spread": market.get("spread"),
-            "source": "the-odds-api/fanduel",
+            "source": f"the-odds-api/{market.get('totals_bookmaker') or 'unavailable'}",
+            "spread_bookmaker": market.get("spread_bookmaker"),
         }
         existing[game_id] = row
         rows.append(row)

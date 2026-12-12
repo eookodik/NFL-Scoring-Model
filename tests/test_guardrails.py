@@ -1,9 +1,12 @@
 import sys
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.guardrails import apply_guardrails
+from scripts import live_inputs
+from scripts.production import market_lines_for_event
 
 
 def game(**updates):
@@ -110,3 +113,90 @@ def test_only_projection_and_fanduel_totals_are_critical_inputs():
 def test_data_missing_records_exact_missing_fields():
     result = game(fd_main=None, buy_down_over=None)
     assert result["missing_inputs"] == ["fd_main", "buy_down_over"]
+
+
+def test_odds_falls_back_to_draftkings_when_fanduel_absent(monkeypatch):
+    odds_event = {
+        "away_team": "Buffalo Bills",
+        "home_team": "Green Bay Packers",
+        "bookmakers": [
+            {
+                "key": "draftkings",
+                "markets": [
+                    {"key": "totals", "outcomes": [
+                        {"name": "Over", "point": "47.5"},
+                        {"name": "Under", "point": "47.5"},
+                    ]},
+                    {"key": "spreads", "outcomes": [
+                        {"name": "Buffalo Bills", "point": 2.5},
+                        {"name": "Green Bay Packers", "point": "-2.5"},
+                    ]},
+                ],
+            },
+            {
+                "key": "betmgm",
+                "markets": [
+                    {"key": "totals", "outcomes": [{"name": "Over", "point": 48.5}]},
+                    {"key": "spreads", "outcomes": [{"name": "Green Bay Packers", "point": -3.0}]},
+                ],
+            },
+        ],
+    }
+    monkeypatch.setattr(live_inputs, "pull_fanduel_odds", lambda: ([odds_event], {"status": "OK"}))
+
+    markets = live_inputs.extract_fanduel_markets([])
+    lines = market_lines_for_event(markets, {
+        "away_abbreviation": "BUF",
+        "home_abbreviation": "GB",
+    })
+    result = game(
+        ensemble_projection=49.0,
+        fd_main=lines["fd_main"],
+        buy_down_over=lines["buy_down_over"],
+    )
+
+    assert lines["market_bookmaker"] == "draftkings"
+    assert lines["spread_bookmaker"] == "draftkings"
+    assert lines["fd_main"] == 47.5
+    assert lines["buy_down_over"] == 44.5
+    assert "DATA_MISSING" not in result["flags"]
+
+
+def test_odds_prefers_fanduel_over_draftkings(monkeypatch):
+    odds_event = {
+        "away_team": "Buffalo Bills",
+        "home_team": "Green Bay Packers",
+        "bookmakers": [
+            {
+                "key": "draftkings",
+                "markets": [{"key": "totals", "outcomes": [{"name": "Over", "point": 48.5}]}],
+            },
+            {
+                "key": "fanduel",
+                "markets": [{"key": "totals", "outcomes": [{"name": "Over", "point": "47.5"}]}],
+            },
+        ],
+    }
+    monkeypatch.setattr(live_inputs, "pull_fanduel_odds", lambda: ([odds_event], {"status": "OK"}))
+
+    market = live_inputs.extract_fanduel_markets([])["buf@gb"]
+
+    assert market["fd_main"] == 47.5
+    assert market["totals_bookmaker"] == "fanduel"
+
+
+def test_odds_request_queries_us_markets_without_bookmaker_restriction(monkeypatch):
+    requested = {}
+    monkeypatch.setenv("ODDS_API_KEY", "test-key")
+
+    def fake_http_json(url):
+        requested["url"] = url
+        return []
+
+    monkeypatch.setattr(live_inputs, "http_json", fake_http_json)
+    live_inputs.pull_fanduel_odds()
+    query = parse_qs(urlparse(requested["url"]).query)
+
+    assert query["regions"] == ["us"]
+    assert query["markets"] == ["totals,spreads"]
+    assert "bookmakers" not in query

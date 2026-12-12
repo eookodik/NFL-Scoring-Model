@@ -77,6 +77,22 @@ def context_for_game(context: pd.DataFrame, team: str) -> dict:
     return row.iloc[-1].to_dict()
 
 
+def market_lines_for_event(live_markets: dict[str, dict], event: dict) -> dict:
+    key = matchup_key(
+        event.get("away_abbreviation") or event.get("away_team", ""),
+        event.get("home_abbreviation") or event.get("home_team", ""),
+    )
+    market = live_markets.get(key, {})
+    fd_main = _number(market.get("fd_main"))
+    return {
+        "fd_main": fd_main,
+        "buy_down_over": fd_main - 3.0 if fd_main is not None else None,
+        "spread": _number(market.get("spread")),
+        "market_bookmaker": market.get("totals_bookmaker"),
+        "spread_bookmaker": market.get("spread_bookmaker"),
+    }
+
+
 def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     live_season, live_week, events = detect_current_slate()
     season = live_season or season
@@ -97,13 +113,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
 
         away = str(prediction["away_team"])
         home = str(prediction["home_team"])
-        live_key = matchup_key(
-            event.get("away_abbreviation") or event.get("away_team", ""),
-            event.get("home_abbreviation") or event.get("home_team", ""),
-        )
-        market = live_markets.get(live_key, {})
-        fd_main = _number(market.get("fd_main"))
-        buy_down = fd_main - 3.0 if fd_main is not None else None
+        market_lines = market_lines_for_event(live_markets, event)
         first_total = _number(first_totals.get(str(event["game_id"])))
         weather = pull_weather(event)
 
@@ -112,7 +122,6 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         injury = injuries.get(str(event.get("away_abbreviation") or "").upper()) or {}
         injury.update(injuries.get(str(event.get("home_abbreviation") or "").upper()) or {})
 
-        spread = _number(market.get("spread"))
         projected = _number(prediction.get("projection"))
         game = {
             "game_id": str(event["game_id"]),
@@ -121,10 +130,8 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "home_team": home,
             "matchup": f"{away} @ {home}",
             "ensemble_projection": projected,
-            "fd_main": fd_main,
-            "buy_down_over": buy_down,
+            **market_lines,
             "first_observed_total": first_total,
-            "spread": spread,
             "wind_mph": weather.get("wind_mph"),
             "starting_qb_status": injury.get("starting_qb_status"),
             "backup_qb": injury.get("backup_qb", False),
@@ -184,6 +191,9 @@ def full_slate_table(games: list[dict]) -> str:
                 if flag == "DATA_MISSING" else flag
                 for flag in flags
             ]
+        bookmaker = game.get("market_bookmaker")
+        if bookmaker and bookmaker != "fanduel":
+            flags.append(f"MARKET_SOURCE={bookmaker}")
         notes = ", ".join(flags) if flags else "None"
         lines.append(
             f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
@@ -244,7 +254,12 @@ def write_outputs(games: list[dict], audit: dict) -> None:
 
     lines += ["", "## 2. TOP PRIORITY and STRONG LEAN", "", table_rows(priority) if priority else "_No top-tier Overs._"]
     lines += ["", "## Live odds audit", "", f"- API status: {audit['odds_status']}", f"- events: {audit['events']}", f"- matched games: {audit['matched_games']}"]
-    lines += ["- Live FanDuel totals and spreads are used when available.", "- 3-point buy-down Overs are hypothetical, not verified sportsbook offers.", "- Started games are retained in the ledger and excluded from actionable tables.", ""]
+    lines += [
+        "- FanDuel is preferred when available; other US bookmakers supply fallback market lines.",
+        "- 3-point buy-down Overs are hypothetical alternate lines, not verified sportsbook offers.",
+        "- Started games are retained in the ledger and excluded from actionable tables.",
+        "",
+    ]
 
     lines += ["## 3. Ranked zero-overlap parlays", ""]
     if not parlays:

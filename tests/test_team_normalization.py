@@ -111,4 +111,7 @@ def test_fanduel_market_extraction_uses_canonical_matchup_key(monkeypatch):
     }
     monkeypatch.setattr(live_inputs, "pull_fanduel_odds", lambda: ([odds_event], {}))
     result = live_inputs.extract_fanduel_markets([])
-    assert result["buf@gb"] == {"fd_main": 47.5, "spread": -2.5}
+    assert result["buf@gb"]["fd_main"] == 47.5
+    assert result["buf@gb"]["spread"] == -2.5
+    assert result["buf@gb"]["totals_bookmaker"] == "fanduel"
+    assert result["buf@gb"]["spread_bookmaker"] == "fanduel"
