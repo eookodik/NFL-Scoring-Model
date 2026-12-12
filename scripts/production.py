@@ -6,6 +6,7 @@ import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -33,6 +34,9 @@ except ImportError:
     from resolve_slate import match_game, matchup_key
 
 
+EASTERN = ZoneInfo("America/New_York")
+
+
 def _number(value):
     try:
         result = float(value)
@@ -44,6 +48,38 @@ def _number(value):
 def _format_number(value):
     value = _number(value)
     return "N/A" if value is None else f"{value:.1f}"
+
+
+def parse_kickoff(kickoff: str | None) -> datetime | None:
+    if not kickoff:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(EASTERN)
+
+
+def format_kickoff_et(kickoff: str | None) -> str:
+    parsed = parse_kickoff(kickoff)
+    if parsed is None:
+        return "TBD"
+    return f"{parsed.strftime('%a')} {parsed.strftime('%I:%M %p').lstrip('0')}"
+
+
+def kickoff_sort_key(game: dict) -> tuple[bool, datetime, str]:
+    kickoff = parse_kickoff(game.get("kickoff"))
+    return (kickoff is None, kickoff or datetime.max.replace(tzinfo=EASTERN), game["matchup"])
+
+
+def actionable_straight_bets(games: list[dict]) -> list[dict]:
+    decisions = {"TOP PRIORITY", "STRONG LEAN", "LEAN"}
+    return sorted(
+        (game for game in games if game.get("decision") in decisions),
+        key=kickoff_sort_key,
+    )
 
 
 def load_predictions(season: int, week: int) -> pd.DataFrame:
@@ -162,12 +198,8 @@ def table_rows(games: list[dict]) -> str:
     header = "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |"
     align = "|---|---|---:|---:|---:|---:|---|"
     lines = [header, align]
-    for game in sorted(games, key=lambda g: (g.get("kickoff") or "", g["matchup"])):
-        kickoff = str(game.get("kickoff") or "")
-        try:
-            time = datetime.fromisoformat(kickoff.replace("Z", "+00:00")).strftime("%-I:%M %p")
-        except (ValueError, AttributeError):
-            time = "TBD"
+    for game in sorted(games, key=kickoff_sort_key):
+        time = format_kickoff_et(game.get("kickoff"))
         edge = "N/A" if game["edge"] is None else f"{game['edge']:.2f}"
         lines.append(
             f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
@@ -181,12 +213,8 @@ def full_slate_table(games: list[dict]) -> str:
     header = "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision | Guardrail / Notes |"
     align = "|---|---|---:|---:|---:|---:|---|---|"
     lines = [header, align]
-    for game in sorted(games, key=lambda g: (g.get("kickoff") or "", g["matchup"])):
-        kickoff = str(game.get("kickoff") or "")
-        try:
-            time = datetime.fromisoformat(kickoff.replace("Z", "+00:00")).strftime("%-I:%M %p")
-        except (ValueError, AttributeError):
-            time = "TBD"
+    for game in sorted(games, key=kickoff_sort_key):
+        time = format_kickoff_et(game.get("kickoff"))
         edge = "N/A" if game["edge"] is None else f"{game['edge']:.2f}"
         flags = list(game.get("flags") or [])
         if "DATA_MISSING" in flags and game.get("missing_inputs"):
@@ -226,7 +254,7 @@ def write_outputs(games: list[dict], audit: dict) -> None:
     results.mkdir(parents=True, exist_ok=True)
 
     plain = sorted(games, key=lambda g: (g["edge"] if g["edge"] is not None else -999), reverse=True)
-    individuals = [g for g in plain if g["decision"] != "PASS"]
+    individuals = actionable_straight_bets(games)
     priority = [g for g in plain if g["decision"] in ("TOP PRIORITY", "STRONG LEAN")]
     parlays = build_parlays(games)
 
@@ -238,18 +266,14 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         "",
         "## 1. Best Individual Straight Bets to Play Today",
         "",
-        "| Rank | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |",
-        "|---:|---|---|---:|---:|---:|---:|---|",
+        "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |",
+        "|---|---|---:|---:|---:|---:|---|",
     ]
-    for rank, game in enumerate(individuals, 1):
-        kickoff = str(game.get("kickoff") or "")
-        try:
-            time = datetime.fromisoformat(kickoff.replace("Z", "+00:00")).strftime("%-I:%M %p")
-        except (ValueError, AttributeError):
-            time = "TBD"
+    for game in individuals:
+        time = format_kickoff_et(game.get("kickoff"))
         edge_text = "N/A" if game["edge"] is None else f"{game['edge']:.2f}"
         lines.append(
-            f"| #{rank} | {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
+            f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
             f"{_format_number(game['buy_down_over'])} | {_format_number(game['adjusted_projection'])} | "
             f"{edge_text} | {game['decision']} |"
         )

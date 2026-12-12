@@ -1,3 +1,4 @@
+import pytest
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -6,7 +7,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.guardrails import apply_guardrails
 from scripts import live_inputs
-from scripts.production import market_lines_for_event, write_outputs
+from scripts.production import (
+    actionable_straight_bets,
+    format_kickoff_et,
+    market_lines_for_event,
+    write_outputs,
+)
 
 
 def game(**updates):
@@ -25,7 +31,7 @@ def game(**updates):
 def test_qb_out_deducts_six_points():
     result = game(starting_qb_status="OUT")
     assert result["qb_deduction"] == 6.0
-    assert result["adjusted_projection"] == 42.0
+    assert result["adjusted_projection"] == pytest.approx(40.95)
     assert "QB_OUT" in result["flags"]
     assert result["decision"] == "PASS"
 
@@ -82,16 +88,103 @@ def test_game_lock_freezes_action():
 
 
 def test_recalibrated_edge_thresholds():
-    assert game(ensemble_projection=44.5)["decision"] == "TOP PRIORITY"
-    assert game(ensemble_projection=43.5)["decision"] == "STRONG LEAN"
-    assert game(ensemble_projection=42.5)["decision"] == "LEAN"
-    assert game(ensemble_projection=42.49)["decision"] == "PASS"
+    assert game(ensemble_projection=44.23077)["edge"] == pytest.approx(2.5)
+    assert game(ensemble_projection=44.23077)["decision"] == "TOP PRIORITY"
+    assert game(ensemble_projection=42.692308)["decision"] == "STRONG LEAN"
+    assert game(ensemble_projection=41.154)["decision"] == "LEAN"
+    assert game(ensemble_projection=41.13846)["decision"] == "PASS"
 
 
 def test_moderate_guardrail_downgrades_one_tier():
-    assert game(ensemble_projection=44.5, wind_mph=16)["decision"] == "STRONG LEAN"
-    assert game(ensemble_projection=43.5, wind_mph=16)["decision"] == "LEAN"
-    assert game(ensemble_projection=42.5, wind_mph=16)["decision"] == "PASS"
+    assert game(ensemble_projection=45.0, wind_mph=16)["decision"] == "STRONG LEAN"
+    assert game(ensemble_projection=42.692308, wind_mph=16)["decision"] == "LEAN"
+    assert game(ensemble_projection=41.154, wind_mph=16)["decision"] == "PASS"
+
+
+def test_market_anchor_calibrates_and_caps_outlying_projection():
+    nyg_sea = game(
+        ensemble_projection=47.7,
+        fd_main=39.5,
+        buy_down_over=36.5,
+    )
+    atl_cle = game(
+        ensemble_projection=42.79,
+        fd_main=35.5,
+        buy_down_over=32.5,
+    )
+
+    assert nyg_sea["adjusted_projection"] == pytest.approx(41.5)
+    assert nyg_sea["edge"] == pytest.approx(5.0)
+    assert atl_cle["adjusted_projection"] == pytest.approx(37.5)
+    assert atl_cle["edge"] == pytest.approx(5.0)
+
+
+def test_market_anchor_blends_model_and_market_before_edge():
+    result = game(
+        ensemble_projection=44.0,
+        fd_main=45.0,
+        buy_down_over=42.0,
+    )
+
+    assert result["adjusted_projection"] == pytest.approx(44.35)
+    assert result["edge"] == pytest.approx(2.35)
+
+
+def test_kickoff_format_uses_eastern_time_and_day_labels():
+    assert format_kickoff_et("2026-12-13T18:00:00Z") == "Sun 1:00 PM"
+    assert format_kickoff_et("2026-12-13T21:05:00Z") == "Sun 4:05 PM"
+    assert format_kickoff_et("2026-12-13T21:25:00Z") == "Sun 4:25 PM"
+    assert format_kickoff_et("2026-12-14T01:20:00Z") == "Sun 8:20 PM"
+    assert format_kickoff_et("2026-12-15T01:15:00Z") == "Mon 8:15 PM"
+
+
+def test_straight_bets_are_chronological_without_pass_rows():
+    games = [
+        {"kickoff": "2026-12-14T01:20:00Z", "matchup": "SUN NIGHT", "decision": "LEAN"},
+        {"kickoff": "2026-12-13T21:25:00Z", "matchup": "SUN AFTERNOON", "decision": "TOP PRIORITY"},
+        {"kickoff": "2026-12-13T18:00:00Z", "matchup": "SUN EARLY", "decision": "STRONG LEAN"},
+        {"kickoff": "2026-12-13T19:00:00Z", "matchup": "PASS GAME", "decision": "PASS"},
+    ]
+
+    ordered = actionable_straight_bets(games)
+
+    assert [game["matchup"] for game in ordered] == ["SUN EARLY", "SUN AFTERNOON", "SUN NIGHT"]
+
+
+def test_straight_bet_report_has_no_rank_and_uses_chronological_et(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    report_games = []
+    for kickoff, matchup in (
+        ("2026-12-14T01:20:00Z", "SUN NIGHT"),
+        ("2026-12-13T21:25:00Z", "SUN AFTERNOON"),
+        ("2026-12-13T18:00:00Z", "SUN EARLY"),
+    ):
+        report_games.append(game(
+            kickoff=kickoff,
+            matchup=matchup,
+            fd_main=45.0,
+            buy_down_over=42.0,
+            ensemble_projection=47.0,
+        ))
+    write_outputs(report_games, {
+        "season": 2026,
+        "week": 14,
+        "generated_at": "test",
+        "matched_games": 3,
+        "espn_events": 3,
+        "odds_api_status": "EMPTY",
+        "odds_api_status_code": 200,
+        "odds_events_returned": 0,
+        "odds_key_detected": "missing",
+        "odds_sample_bookmaker_keys": [],
+        "odds_api_message": None,
+    })
+
+    report = Path("results/README.md").read_text()
+    section = report.split("## 2. TOP PRIORITY", 1)[0]
+    assert "| Rank |" not in section
+    assert section.index("Sun 1:00 PM | SUN EARLY") < section.index("Sun 4:25 PM | SUN AFTERNOON")
+    assert section.index("Sun 4:25 PM | SUN AFTERNOON") < section.index("Sun 8:20 PM | SUN NIGHT")
 
 
 def test_complete_live_market_data_does_not_trigger_data_missing():
@@ -244,6 +337,18 @@ def test_espn_scoreboard_odds_fill_missing_odds_api_markets():
     assert markets["buf@gb"]["spread"] == -2.5
     assert markets["buf@gb"]["totals_bookmaker"] == "espn:espn bet"
     assert markets["buf@gb"]["spread_bookmaker"] == "espn:espn bet"
+    lines = market_lines_for_event(markets, {
+        "away_abbreviation": "BUF",
+        "home_abbreviation": "GB",
+    })
+    guarded = game(
+        ensemble_projection=49.0,
+        fd_main=lines["fd_main"],
+        buy_down_over=lines["buy_down_over"],
+    )
+    assert lines["fd_main"] == 47.5
+    assert lines["buy_down_over"] == 44.5
+    assert "DATA_MISSING" not in guarded["flags"]
 
 
 def test_scoreboard_event_retains_competition_odds_for_fallback(monkeypatch):

@@ -49,15 +49,19 @@ def apply_guardrails(game: Mapping) -> dict:
 
     projection = _number(row.get("ensemble_projection"), _number(row.get("projection")))
     buy_down = _number(row.get("buy_down_over"))
-    if projection is None:
-        projection = None
-    else:
-        projection = projection - qb_deduction
+    main_total = _number(row.get("fd_main"))
+    if projection is not None and main_total is not None:
+        projection = 0.65 * projection + 0.35 * main_total
+        upper_bound = main_total + 5.0
+        if buy_down is not None:
+            upper_bound = min(upper_bound, buy_down + 5.0)
+        projection = min(max(projection, main_total - 5.0), upper_bound)
+    if projection is not None:
+        projection -= qb_deduction
 
     edge = None if projection is None or buy_down is None else projection - buy_down
 
     first_total = _number(row.get("first_observed_total"))
-    main_total = _number(row.get("fd_main"))
     if first_total is not None and main_total is not None and first_total - main_total >= 1.5:
         flags.append("ANTI_STEAM")
 
