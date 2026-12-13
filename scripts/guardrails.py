@@ -12,6 +12,9 @@ LEAN = "LEAN"
 PASS = "PASS"
 HARD_GUARDRAILS = {"QB_OUT", "ANTI_STEAM", "BLOWOUT", "DATA_MISSING", "GAME_LOCK"}
 MODERATE_GUARDRAILS = {"QB_PRESSURE", "RED_ZONE", "HIGH_WIND"}
+TOP_PRIORITY_EDGE = 4.50
+STRONG_LEAN_EDGE = 3.50
+LEAN_EDGE = 2.50
 
 
 def _number(value, default=None):
@@ -106,11 +109,11 @@ def apply_guardrails(game: Mapping) -> dict:
 
     if HARD_GUARDRAILS.intersection(flags):
         decision = PASS
-    elif edge is not None and edge >= 2.5:
+    elif edge is not None and edge >= TOP_PRIORITY_EDGE:
         decision = TOP_PRIORITY
-    elif edge is not None and edge >= 1.5:
+    elif edge is not None and edge >= STRONG_LEAN_EDGE:
         decision = STRONG_LEAN
-    elif edge is not None and edge >= 0.5:
+    elif edge is not None and edge >= LEAN_EDGE:
         decision = LEAN
     else:
         decision = PASS

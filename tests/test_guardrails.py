@@ -89,17 +89,17 @@ def test_game_lock_freezes_action():
 
 
 def test_recalibrated_edge_thresholds():
-    assert game(ensemble_projection=44.23077)["edge"] == pytest.approx(2.5)
-    assert game(ensemble_projection=44.23077)["decision"] == "TOP PRIORITY"
-    assert game(ensemble_projection=42.692308)["decision"] == "STRONG LEAN"
-    assert game(ensemble_projection=41.154)["decision"] == "LEAN"
-    assert game(ensemble_projection=41.13846)["decision"] == "PASS"
+    assert game(ensemble_projection=47.307693)["edge"] == pytest.approx(4.5)
+    assert game(ensemble_projection=47.307693)["decision"] == "TOP PRIORITY"
+    assert game(ensemble_projection=45.769232)["decision"] == "STRONG LEAN"
+    assert game(ensemble_projection=44.23078)["decision"] == "LEAN"
+    assert game(ensemble_projection=44.215)["decision"] == "PASS"
 
 
 def test_moderate_guardrail_downgrades_one_tier():
-    assert game(ensemble_projection=45.0, wind_mph=16)["decision"] == "STRONG LEAN"
-    assert game(ensemble_projection=42.692308, wind_mph=16)["decision"] == "LEAN"
-    assert game(ensemble_projection=41.154, wind_mph=16)["decision"] == "PASS"
+    assert game(ensemble_projection=48.0, wind_mph=16)["decision"] == "STRONG LEAN"
+    assert game(ensemble_projection=45.769232, wind_mph=16)["decision"] == "LEAN"
+    assert game(ensemble_projection=44.23078, wind_mph=16)["decision"] == "PASS"
 
 
 def test_market_anchor_calibrates_and_caps_outlying_projection():
