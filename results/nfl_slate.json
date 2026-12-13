@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 14,
-  "generated_at": "2026-12-13T17:53:13+00:00",
+  "generated_at": "2026-12-13T21:42:14+00:00",
   "games": [
     {
       "game_id": "401873109",
@@ -34,7 +34,8 @@
         "buy_down_over"
       ],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873112",
@@ -58,10 +59,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 45.5,
       "edge": 5.0,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "TOP PRIORITY",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873113",
@@ -85,10 +89,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 44.62177667845437,
       "edge": 3.121776678454367,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "LEAN",
-      "top_tier": false
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873114",
@@ -112,10 +119,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 43.5,
       "edge": 5.0,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "TOP PRIORITY",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873111",
@@ -140,11 +150,13 @@
       "adjusted_projection": 40.35615370740193,
       "edge": 3.85615370740193,
       "flags": [
-        "BLOWOUT"
+        "BLOWOUT",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873119",
@@ -168,10 +180,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 44.5,
       "edge": -2.0,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873110",
@@ -195,10 +210,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 39.5,
       "edge": 5.0,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "TOP PRIORITY",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873115",
@@ -222,10 +240,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 47.471202553842765,
       "edge": 4.971202553842765,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "TOP PRIORITY",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873116",
@@ -249,10 +270,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 44.907355888482314,
       "edge": 4.407355888482314,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "STRONG LEAN",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873117",
@@ -276,10 +300,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 52.5109321738243,
       "edge": 2.010932173824301,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873118",
@@ -303,10 +330,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 42.86262447137079,
       "edge": 2.3626244713707933,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873121",
@@ -330,10 +360,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 42.5,
       "edge": 5.0,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "TOP PRIORITY",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873120",
@@ -357,10 +390,13 @@
       "qb_deduction": 0.0,
       "adjusted_projection": 44.49077359961893,
       "edge": 0.9907735996189331,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873122",
@@ -395,7 +431,7 @@
       "away_team": "PIT",
       "home_team": "JAX",
       "matchup": "PIT @ JAX",
-      "ensemble_projection": 38.51964829338958,
+      "ensemble_projection": 38.51964829338959,
       "fd_main": 37.5,
       "buy_down_over": 34.5,
       "spread": -6.5,
@@ -420,178 +456,12 @@
   "parlays": [
     [
       {
-        "game_id": "401873112",
-        "kickoff": "2026-12-13T18:00Z",
-        "away_team": "DEN",
-        "home_team": "NYJ",
-        "matchup": "DEN @ NYJ",
-        "ensemble_projection": 46.82923597232667,
-        "fd_main": 43.5,
-        "buy_down_over": 40.5,
-        "spread": 3.0,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": null,
-        "wind_mph": null,
-        "starting_qb_status": null,
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 45.5,
-        "edge": 5.0,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "TOP PRIORITY",
-        "top_tier": true
-      },
-      {
-        "game_id": "401873114",
-        "kickoff": "2026-12-13T18:00Z",
-        "away_team": "IND",
-        "home_team": "PHI",
-        "matchup": "IND @ PHI",
-        "ensemble_projection": 46.734616886267375,
-        "fd_main": 41.5,
-        "buy_down_over": 38.5,
-        "spread": -2.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": null,
-        "wind_mph": null,
-        "starting_qb_status": null,
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 43.5,
-        "edge": 5.0,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "TOP PRIORITY",
-        "top_tier": true
-      },
-      {
-        "game_id": "401873110",
-        "kickoff": "2026-12-13T18:00Z",
-        "away_team": "ATL",
-        "home_team": "CLE",
-        "matchup": "ATL @ CLE",
-        "ensemble_projection": 42.791773155520914,
-        "fd_main": 37.5,
-        "buy_down_over": 34.5,
-        "spread": -3.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": null,
-        "wind_mph": null,
-        "starting_qb_status": null,
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 39.5,
-        "edge": 5.0,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "TOP PRIORITY",
-        "top_tier": true
-      }
-    ],
-    [
-      {
-        "game_id": "401873121",
-        "kickoff": "2026-12-13T21:25Z",
-        "away_team": "NYG",
-        "home_team": "SEA",
-        "matchup": "NYG @ SEA",
-        "ensemble_projection": 47.69053940707748,
-        "fd_main": 40.5,
-        "buy_down_over": 37.5,
-        "spread": -8.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": null,
-        "wind_mph": null,
-        "starting_qb_status": null,
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 42.5,
-        "edge": 5.0,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "TOP PRIORITY",
-        "top_tier": true
-      },
-      {
-        "game_id": "401873115",
-        "kickoff": "2026-12-13T18:00Z",
-        "away_team": "NO",
-        "home_team": "CAR",
-        "matchup": "NO @ CAR",
-        "ensemble_projection": 48.53261931360426,
-        "fd_main": 45.5,
-        "buy_down_over": 42.5,
-        "spread": -6.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": null,
-        "wind_mph": null,
-        "starting_qb_status": null,
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 47.471202553842765,
-        "edge": 4.971202553842765,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "TOP PRIORITY",
-        "top_tier": true
-      },
-      {
-        "game_id": "401873116",
-        "kickoff": "2026-12-13T18:00Z",
-        "away_team": "TB",
-        "home_team": "BAL",
-        "matchup": "TB @ BAL",
-        "ensemble_projection": 45.665162905357406,
-        "fd_main": 43.5,
-        "buy_down_over": 40.5,
-        "spread": -2.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": null,
-        "wind_mph": null,
-        "starting_qb_status": null,
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 44.907355888482314,
-        "edge": 4.407355888482314,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "STRONG LEAN",
-        "top_tier": true
-      }
-    ],
-    [
-      {
         "game_id": "401873123",
         "kickoff": "2026-12-15T01:15Z",
         "away_team": "PIT",
         "home_team": "JAX",
         "matchup": "PIT @ JAX",
-        "ensemble_projection": 38.51964829338958,
+        "ensemble_projection": 38.51964829338959,
         "fd_main": 37.5,
         "buy_down_over": 34.5,
         "spread": -6.5,
@@ -622,7 +492,7 @@
     "espn_events": 15,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 29,
+    "odds_events_returned": 5,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -637,6 +507,6 @@
     "odds_api_message": null,
     "prediction_rows": 15,
     "matched_games": 15,
-    "generated_at": "2026-12-13T17:53:13+00:00"
+    "generated_at": "2026-12-13T21:42:14+00:00"
   }
 }
