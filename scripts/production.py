@@ -131,6 +131,34 @@ def market_lines_for_event(live_markets: dict[str, dict], event: dict) -> dict:
     }
 
 
+def preserve_started_games(
+    games: list[dict],
+    previous_games: list[dict],
+    now: datetime | None = None,
+) -> list[dict]:
+    now_utc = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    previous_by_id = {str(game.get("game_id")): game for game in previous_games}
+    preserved = []
+    for game in games:
+        kickoff = parse_kickoff(game.get("kickoff"))
+        prior = previous_by_id.get(str(game.get("game_id")))
+        if kickoff is not None and kickoff <= now_utc and prior is not None:
+            frozen = dict(prior)
+            frozen["game_locked"] = True
+            preserved.append(frozen)
+        else:
+            preserved.append(game)
+    return preserved
+
+
+def load_previous_games(path: str | Path = "results/nfl_slate.json") -> list[dict]:
+    path = Path(path)
+    if not path.exists():
+        return []
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    return payload.get("games", [])
+
+
 def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     live_season, live_week, events = detect_current_slate()
     season = live_season or season
@@ -191,6 +219,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         "matched_games": len(games),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+    games = preserve_started_games(games, load_previous_games())
     return classify_slate(games), audit
 
 

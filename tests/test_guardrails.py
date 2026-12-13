@@ -1,5 +1,6 @@
 import pytest
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -12,6 +13,7 @@ from scripts.production import (
     build_parlays,
     format_kickoff_et,
     market_lines_for_event,
+    preserve_started_games,
     write_outputs,
 )
 
@@ -156,9 +158,9 @@ def test_straight_bet_report_has_rank_and_uses_chronological_et(tmp_path, monkey
     monkeypatch.chdir(tmp_path)
     report_games = []
     for kickoff, matchup in (
-        ("2026-12-14T01:20:00Z", "SUN NIGHT"),
-        ("2026-12-13T21:25:00Z", "SUN AFTERNOON"),
-        ("2026-12-13T18:00:00Z", "SUN EARLY"),
+        ("2099-12-14T01:20:00Z", "SUN NIGHT"),
+        ("2099-12-13T21:25:00Z", "SUN AFTERNOON"),
+        ("2099-12-13T18:00:00Z", "SUN EARLY"),
     ):
         row = game(
             kickoff=kickoff,
@@ -236,6 +238,37 @@ def test_parlay_tables_include_kickoff_and_sort_each_ticket_chronologically(tmp_
     parlay_section = report.split("## 3. Ranked zero-overlap parlays", 1)[1]
     assert "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |" in parlay_section
     assert parlay_section.index("Sun 1:00 PM | EARLY") < parlay_section.index("Sun 8:20 PM | LATE")
+
+
+def test_started_game_preserves_previous_prediction_and_locks_it():
+    current = {
+        "game_id": "game-1",
+        "kickoff": "2026-12-13T18:00:00Z",
+        "ensemble_projection": 40.0,
+        "fd_main": 45.0,
+        "buy_down_over": 42.0,
+    }
+    previous = {
+        "game_id": "game-1",
+        "kickoff": "2026-12-13T18:00:00Z",
+        "ensemble_projection": 47.0,
+        "adjusted_projection": 46.3,
+        "fd_main": 44.5,
+        "buy_down_over": 41.5,
+        "decision": "TOP PRIORITY",
+    }
+
+    frozen = preserve_started_games(
+        [current],
+        [previous],
+        now=datetime(2026, 12, 13, 19, 0, tzinfo=timezone.utc),
+    )[0]
+    classified = apply_guardrails({**frozen, "game_locked": True})
+
+    assert frozen["ensemble_projection"] == 47.0
+    assert frozen["fd_main"] == 44.5
+    assert classified["decision"] == "PASS"
+    assert "GAME_LOCK" in classified["flags"]
 
 
 def test_complete_live_market_data_does_not_trigger_data_missing():

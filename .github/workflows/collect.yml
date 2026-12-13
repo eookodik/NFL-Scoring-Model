@@ -6,11 +6,19 @@ on:
     - cron: '0 17 * * 6'
     - cron: '30 16 * * 0'
     - cron: '30 23 * * 1'
+    # Additional Sunday refreshes (EST): 3:15 PM, 3:45 PM ET, and SNF 7:15 PM ET
+    - cron: '15 20 * * 0'
+    - cron: '45 20 * * 0'
+    - cron: '15 0 * * 1'
     # EDT: Thursday 22:30 UTC, Saturday 16:00 UTC, Sunday 15:30 UTC, Monday 22:30 UTC
     - cron: '30 22 * * 4'
     - cron: '0 16 * * 6'
     - cron: '30 15 * * 0'
     - cron: '30 22 * * 1'
+    # Additional Sunday refreshes (EDT): 3:15 PM, 3:45 PM ET, and SNF 7:15 PM ET
+    - cron: '15 19 * * 0'
+    - cron: '45 19 * * 0'
+    - cron: '15 23 * * 0'
   workflow_dispatch:
     inputs:
       season:
@@ -23,6 +31,9 @@ on:
         default: '13'
 permissions:
   contents: write
+concurrency:
+  group: nfl-production-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -70,12 +81,26 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          stashed_changes=false
+          if [ -n "$(git status --porcelain)" ]; then
+            git stash push --include-untracked -m "NFL workflow generated changes"
+            stashed_changes=true
+          fi
+          git pull --rebase origin main
+          if [ "$stashed_changes" = true ] && ! git stash pop; then
+            echo "Concurrent run updated the generated slate; keeping the latest main version."
+            git restore --source=HEAD --staged --worktree results data/daily_market_log.csv
+          fi
           git add results data/daily_market_log.csv NFL_INSTRUCTIONS.md scripts tests requirements.txt .github/workflows/collect.yml
-          if ! git diff --cached --quiet; then
+          if [ -n "$(git status --porcelain)" ] && ! git diff --cached --quiet; then
             git commit -m "Update NFL production slate"
-            git push origin main
+            if ! git push origin main; then
+              git pull --rebase origin main
+              git push origin main
+            fi
           else
             echo "No production slate changes"
+            exit 0
           fi
       - uses: actions/upload-artifact@v4
         if: always()
