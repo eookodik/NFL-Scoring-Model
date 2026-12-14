@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 14,
-  "generated_at": "2026-12-14T12:12:34+00:00",
+  "generated_at": "2026-12-14T23:46:01+00:00",
   "games": [
     {
       "game_id": "401873109",
@@ -436,13 +436,13 @@
       "matchup": "PIT @ JAX",
       "ensemble_projection": 38.51964829338958,
       "model_projection": 38.51964829338958,
-      "away_projection": 18.54681386581852,
+      "away_projection": 18.546813865818525,
       "home_projection": 19.97283442757106,
       "away_defense_injury_nudge": 0.0,
       "home_defense_injury_nudge": 0.0,
       "fd_main": 37.5,
       "buy_down_over": 34.5,
-      "spread": -6.5,
+      "spread": -5.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": null,
@@ -485,6 +485,6 @@
     "odds_api_message": null,
     "prediction_rows": 15,
     "matched_games": 15,
-    "generated_at": "2026-12-14T12:12:34+00:00"
+    "generated_at": "2026-12-14T23:46:01+00:00"
   }
 }
