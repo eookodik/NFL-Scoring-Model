@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 14,
-  "generated_at": "2026-12-14T01:46:11+00:00",
+  "generated_at": "2026-12-14T12:12:34+00:00",
   "games": [
     {
       "game_id": "401873109",
@@ -434,7 +434,12 @@
       "away_team": "PIT",
       "home_team": "JAX",
       "matchup": "PIT @ JAX",
-      "ensemble_projection": 38.51964829338959,
+      "ensemble_projection": 38.51964829338958,
+      "model_projection": 38.51964829338958,
+      "away_projection": 18.54681386581852,
+      "home_projection": 19.97283442757106,
+      "away_defense_injury_nudge": 0.0,
+      "home_defense_injury_nudge": 0.0,
       "fd_main": 37.5,
       "buy_down_over": 34.5,
       "spread": -6.5,
@@ -456,37 +461,7 @@
       "top_tier": true
     }
   ],
-  "parlays": [
-    [
-      {
-        "game_id": "401873123",
-        "kickoff": "2026-12-15T01:15Z",
-        "away_team": "PIT",
-        "home_team": "JAX",
-        "matchup": "PIT @ JAX",
-        "ensemble_projection": 38.51964829338959,
-        "fd_main": 37.5,
-        "buy_down_over": 34.5,
-        "spread": -6.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": null,
-        "wind_mph": null,
-        "starting_qb_status": null,
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 38.16277139070323,
-        "edge": 3.6627713907032273,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "STRONG LEAN",
-        "top_tier": true
-      }
-    ]
-  ],
+  "parlays": [],
   "audit": {
     "season": 2026,
     "week": 14,
@@ -495,7 +470,7 @@
     "espn_events": 15,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 16,
+    "odds_events_returned": 17,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -510,6 +485,6 @@
     "odds_api_message": null,
     "prediction_rows": 15,
     "matched_games": 15,
-    "generated_at": "2026-12-14T01:46:11+00:00"
+    "generated_at": "2026-12-14T12:12:34+00:00"
   }
 }

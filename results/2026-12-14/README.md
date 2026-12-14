@@ -1,6 +1,6 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 14  |  **Updated:** 2026-12-14T01:46:11+00:00
+**Season:** 2026  |  **Week:** 14  |  **Updated:** 2026-12-14T12:12:34+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
@@ -18,7 +18,7 @@
 
 - Odds API status: OK
 - Odds API status code: 200
-- Odds API events returned: 16
+- Odds API events returned: 17
 - ESPN events: 15
 - ODDS_API_KEY: present
 - Sample bookmaker keys: betmgm, betonlineag, betrivers, betus, bovada, draftkings, fanduel, lowvig
@@ -30,11 +30,7 @@
 
 ## 3. Ranked zero-overlap parlays
 
-### Parlay #1
-
-| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
-|---|---|---:|---:|---:|---:|---|
-| Mon 8:15 PM | PIT @ JAX | 37.5 | 34.5 | 38.2 | 3.66 | STRONG LEAN |
+No valid remaining NFL parlays (fewer than 2 qualifying games).
 
 ## 4. Secondary LEANS
 
