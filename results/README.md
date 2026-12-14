@@ -1,6 +1,6 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 14  |  **Updated:** 2026-12-14T00:06:57+00:00
+**Season:** 2026  |  **Week:** 14  |  **Updated:** 2026-12-14T01:46:11+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
@@ -18,7 +18,7 @@
 
 - Odds API status: OK
 - Odds API status code: 200
-- Odds API events returned: 21
+- Odds API events returned: 16
 - ESPN events: 15
 - ODDS_API_KEY: present
 - Sample bookmaker keys: betmgm, betonlineag, betrivers, betus, bovada, draftkings, fanduel, lowvig
@@ -57,5 +57,5 @@ _No secondary LEANs._
 | Sun 4:05 PM | LAC @ LV | 43.5 | 40.5 | 42.9 | 2.36 | PASS | GAME_LOCK |
 | Sun 4:25 PM | LA @ SF | 46.5 | 43.5 | 44.5 | 0.99 | PASS | GAME_LOCK |
 | Sun 4:25 PM | NYG @ SEA | 40.5 | 37.5 | 42.5 | 5.00 | PASS | GAME_LOCK |
-| Sun 8:20 PM | BUF @ GB | 51.5 | 48.5 | 46.7 | -1.80 | PASS | None |
+| Sun 8:20 PM | BUF @ GB | 51.5 | 48.5 | 46.7 | -1.80 | PASS | GAME_LOCK |
 | Mon 8:15 PM | PIT @ JAX | 37.5 | 34.5 | 38.2 | 3.66 | STRONG LEAN | None |
