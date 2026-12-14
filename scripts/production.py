@@ -151,6 +151,76 @@ def preserve_started_games(
     return preserved
 
 
+def _rank_number(value) -> int | None:
+    if value is None:
+        return None
+    try:
+        return int(str(value).strip().lstrip("#"))
+    except (TypeError, ValueError):
+        return None
+
+
+def defensive_injury_nudge(defenders: list[dict]) -> float:
+    """Return +0.75 per confirmed, high-impact #1 defensive starter, capped at +1.50."""
+    eligible_positions = {"DE", "EDGE", "DT", "CB1", "FS", "SS"}
+    qualifying = 0
+    for defender in defenders:
+        status = str(defender.get("availability") or defender.get("status") or "").strip().upper()
+        if status not in {"OUT", "INACTIVE"}:
+            continue
+
+        position = str(defender.get("position") or defender.get("player_role") or "").strip().upper()
+        depth_position = str(
+            defender.get("depth_chart_position") or defender.get("depth_position") or ""
+        ).strip().upper()
+        if position == "CB" and depth_position == "CB1":
+            position = "CB1"
+        if position not in eligible_positions:
+            continue
+        if _rank_number(defender.get("depth_chart_rank")) != 1:
+            continue
+
+        high_usage = False
+        try:
+            high_usage = float(defender.get("defensive_snap_share") or 0) >= 0.65
+        except (TypeError, ValueError):
+            pass
+        if not high_usage:
+            high_usage = any(
+                (_rank_number(defender.get(f"{stat}_rank")) or 99) <= 2
+                for stat in ("sacks", "pressures", "interceptions", "passes_defended")
+            )
+        if high_usage:
+            qualifying += 1
+    return min(0.75 * qualifying, 1.50)
+
+
+def apply_defensive_injury_nudges(
+    away_projection: float | None,
+    home_projection: float | None,
+    away_defenders: list[dict],
+    home_defenders: list[dict],
+) -> tuple[float | None, float | None, float, float]:
+    """Nudge each offense for high-impact starters out on the opposing defense."""
+    away_nudge = defensive_injury_nudge(home_defenders)
+    home_nudge = defensive_injury_nudge(away_defenders)
+    adjusted_away = None if away_projection is None else away_projection + away_nudge
+    adjusted_home = None if home_projection is None else home_projection + home_nudge
+    return adjusted_away, adjusted_home, away_nudge, home_nudge
+
+
+def context_defenders(context: pd.DataFrame, team: str, game_id: str) -> list[dict]:
+    if context.empty or "team" not in context:
+        return []
+    rows = context[context["team"].astype(str).str.upper().eq(str(team).upper())]
+    if "game_id" in rows:
+        game_rows = rows[rows["game_id"].astype(str).eq(str(game_id))]
+        if game_rows.empty:
+            return []
+        rows = game_rows
+    return rows.to_dict("records")
+
+
 def load_previous_games(path: str | Path = "results/nfl_slate.json") -> list[dict]:
     path = Path(path)
     if not path.exists():
@@ -186,10 +256,30 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
 
         away_context = context_for_game(context, away)
         home_context = context_for_game(context, home)
+        away_defenders = context_defenders(
+            context,
+            str(event.get("away_abbreviation") or away),
+            str(event.get("game_id")),
+        )
+        home_defenders = context_defenders(
+            context,
+            str(event.get("home_abbreviation") or home),
+            str(event.get("game_id")),
+        )
         injury = injuries.get(str(event.get("away_abbreviation") or "").upper()) or {}
         injury.update(injuries.get(str(event.get("home_abbreviation") or "").upper()) or {})
 
         projected = _number(prediction.get("projection"))
+        raw_away_projection = _number(prediction.get("away_projection"))
+        raw_home_projection = _number(prediction.get("home_projection"))
+        adjusted_away, adjusted_home, away_nudge, home_nudge = apply_defensive_injury_nudges(
+            raw_away_projection,
+            raw_home_projection,
+            away_defenders,
+            home_defenders,
+        )
+        if projected is not None and raw_away_projection is not None and raw_home_projection is not None:
+            projected += away_nudge + home_nudge
         game = {
             "game_id": str(event["game_id"]),
             "kickoff": event.get("kickoff"),
@@ -197,6 +287,11 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "home_team": home,
             "matchup": f"{away} @ {home}",
             "ensemble_projection": projected,
+            "model_projection": _number(prediction.get("projection")),
+            "away_projection": adjusted_away,
+            "home_projection": adjusted_home,
+            "away_defense_injury_nudge": away_nudge,
+            "home_defense_injury_nudge": home_nudge,
             **market_lines,
             "first_observed_total": first_total,
             "wind_mph": weather.get("wind_mph"),
@@ -266,6 +361,8 @@ def full_slate_table(games: list[dict]) -> str:
 
 def build_parlays(games: list[dict]) -> list[list[dict]]:
     eligible = [g for g in games if g["decision"] in ("TOP PRIORITY", "STRONG LEAN")]
+    if len(eligible) < 2:
+        return []
     eligible.sort(
         key=lambda g: (
             0 if g["decision"] == "TOP PRIORITY" else 1,
@@ -275,9 +372,9 @@ def build_parlays(games: list[dict]) -> list[list[dict]]:
     parlays = []
     remaining = eligible
     while remaining:
-        size = 3 if len(remaining) >= 3 else len(remaining)
-        if size == 1:
-            size = 2
+        if len(remaining) < 2:
+            break
+        size = 2 if len(remaining) == 4 else min(3, len(remaining))
         parlays.append(remaining[:size])
         remaining = remaining[size:]
     return parlays
@@ -344,7 +441,7 @@ def write_outputs(games: list[dict], audit: dict) -> None:
 
     lines += ["## 3. Ranked zero-overlap parlays", ""]
     if not parlays:
-        lines += ["_No qualifying parlay legs._", ""]
+        lines += ["No valid remaining NFL parlays (fewer than 2 qualifying games).", ""]
     for index, parlay in enumerate(parlays, 1):
         lines += [f"### Parlay #{index}", "", table_rows(parlay), ""]
 

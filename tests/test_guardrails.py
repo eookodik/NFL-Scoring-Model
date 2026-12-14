@@ -10,7 +10,9 @@ from scripts.guardrails import apply_guardrails
 from scripts import live_inputs
 from scripts.production import (
     actionable_straight_bets,
+    apply_defensive_injury_nudges,
     build_parlays,
+    defensive_injury_nudge,
     format_kickoff_et,
     market_lines_for_event,
     preserve_started_games,
@@ -204,6 +206,132 @@ def test_parlays_only_use_top_priority_and_strong_lean():
 
     assert [leg["game_id"] for parlay in parlays for leg in parlay] == ["top", "strong"]
     assert all(leg["decision"] in {"TOP PRIORITY", "STRONG LEAN"} for parlay in parlays for leg in parlay)
+
+
+@pytest.mark.parametrize("decision", ["TOP PRIORITY", "STRONG LEAN", "LEAN", "PASS"])
+def test_fewer_than_two_eligible_games_produces_no_parlays(decision):
+    eligible = {"TOP PRIORITY", "STRONG LEAN"}
+    games = [
+        {"decision": decision, "edge": 4.5, "matchup": "ONLY LEG"},
+        {"decision": "PASS" if decision in eligible else "LEAN", "edge": 1.0, "matchup": "NOT ELIGIBLE"},
+    ]
+
+    assert build_parlays(games) == []
+
+
+def test_no_parlay_report_shows_fewer_than_two_message(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    write_outputs([], {
+        "season": 2026,
+        "week": 15,
+        "generated_at": "test",
+        "matched_games": 0,
+        "espn_events": 0,
+        "odds_api_status": "EMPTY",
+        "odds_api_status_code": 200,
+        "odds_events_returned": 0,
+        "odds_key_detected": "missing",
+        "odds_sample_bookmaker_keys": [],
+        "odds_api_message": None,
+    })
+
+    report = Path("results/README.md").read_text()
+
+    assert "No valid remaining NFL parlays (fewer than 2 qualifying games)." in report
+
+
+def test_rotational_defender_out_has_no_opponent_nudge():
+    rotational = [{
+        "availability": "Out",
+        "position": "DE",
+        "depth_chart_rank": 2,
+        "defensive_snap_share": 0.45,
+        "sacks_rank": 4,
+        "pressures_rank": 3,
+    }]
+
+    away, home, away_nudge, home_nudge = apply_defensive_injury_nudges(
+        20.0,
+        21.0,
+        rotational,
+        [],
+    )
+
+    assert defensive_injury_nudge(rotational) == 0.0
+    assert away == 20.0
+    assert home == 21.0
+    assert away_nudge == 0.0
+    assert home_nudge == 0.0
+
+
+def test_second_depth_chart_player_is_not_a_crucial_starter():
+    second_string = [{
+        "availability": "OUT",
+        "position": "DE",
+        "depth_chart_rank": "#2",
+        "defensive_snap_share": 0.90,
+        "sacks_rank": 1,
+    }]
+
+    assert defensive_injury_nudge(second_string) == 0.0
+
+
+def test_confirmed_crucial_defender_out_adds_point_seventy_five():
+    crucial_starter = [{
+        "availability": "Inactive",
+        "position": "EDGE",
+        "depth_chart_rank": 1,
+        "defensive_snap_share": 0.70,
+    }]
+
+    away, home, away_nudge, home_nudge = apply_defensive_injury_nudges(
+        20.0,
+        21.0,
+        [],
+        crucial_starter,
+    )
+
+    assert away_nudge == 0.75
+    assert home_nudge == 0.0
+    assert away == 20.75
+    assert home == 21.0
+
+
+def test_multiple_crucial_defenders_are_capped_at_one_point_fifty_per_defense():
+    crucial_starters = [
+        {
+            "availability": "OUT",
+            "position": "CB",
+            "depth_chart_position": "CB1",
+            "depth_chart_rank": "#1",
+            "defensive_snap_share": 0.80,
+        },
+        {
+            "availability": "INACTIVE",
+            "position": "DT",
+            "depth_chart_rank": 1,
+            "pressures_rank": 2,
+        },
+        {
+            "availability": "OUT",
+            "position": "SS",
+            "depth_chart_rank": 1,
+            "interceptions_rank": 1,
+        },
+    ]
+
+    away, home, away_nudge, home_nudge = apply_defensive_injury_nudges(
+        20.0,
+        21.0,
+        crucial_starters,
+        [],
+    )
+
+    assert defensive_injury_nudge(crucial_starters) == 1.50
+    assert home_nudge == 1.50
+    assert away_nudge == 0.0
+    assert away == 20.0
+    assert home == 22.5
 
 
 def test_parlay_tables_include_kickoff_and_sort_each_ticket_chronologically(tmp_path, monkeypatch):
