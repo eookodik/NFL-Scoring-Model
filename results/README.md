@@ -1,6 +1,6 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 14  |  **Updated:** 2026-12-13T21:42:14+00:00
+**Season:** 2026  |  **Week:** 14  |  **Updated:** 2026-12-14T00:06:57+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
@@ -18,7 +18,7 @@
 
 - Odds API status: OK
 - Odds API status code: 200
-- Odds API events returned: 5
+- Odds API events returned: 21
 - ESPN events: 15
 - ODDS_API_KEY: present
 - Sample bookmaker keys: betmgm, betonlineag, betrivers, betus, bovada, draftkings, fanduel, lowvig

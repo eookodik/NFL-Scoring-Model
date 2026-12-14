@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 14,
-  "generated_at": "2026-12-13T21:42:14+00:00",
+  "generated_at": "2026-12-14T00:06:57+00:00",
   "games": [
     {
       "game_id": "401873109",
@@ -492,7 +492,7 @@
     "espn_events": 15,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 5,
+    "odds_events_returned": 21,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -507,6 +507,6 @@
     "odds_api_message": null,
     "prediction_rows": 15,
     "matched_games": 15,
-    "generated_at": "2026-12-13T21:42:14+00:00"
+    "generated_at": "2026-12-14T00:06:57+00:00"
   }
 }
