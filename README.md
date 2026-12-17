@@ -20,3 +20,7 @@ Advanced models and input schemas have been added; execution and data quality mu
 ## Production slate
 
 Run `python scripts/production.py --season 2026 --week 14` to generate `results/README.md` and `results/nfl_slate.json`. The production layer applies guardrails, live FanDuel totals/spreads when `ODDS_API_KEY` is available, ESPN injuries, and Open-Meteo weather. Missing live data is marked as `DATA_MISSING`; no missing-critical-input Over is recommended.
+
+## Performance grading
+
+Run `python grade_nfl.py` from a full Git checkout to reconstruct the final published pre-kickoff decisions and grade completed games using ESPN's public scoreboard. The deduplicated ledger is `data/nfl_settled_log.csv`; the tier breakdown is `results/NFL_PERFORMANCE.md`. A pre-kickoff PASS withdraws an earlier pick, while post-kickoff game locks do not. Week 13's CSV is a retrospective transcription, so only rows published before kickoff are eligible; its grading line follows the audit's market-minus-three target. Other market-only CSVs contain no decisions and cannot establish picks. Percentages exclude pushes and pending games. The grading workflow runs at 8:25 AM Eastern, adjusting for daylight saving time, and can also be started manually.
