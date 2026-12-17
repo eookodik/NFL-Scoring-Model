@@ -115,12 +115,10 @@ def slate_decisions(text: str, markdown: str, published: datetime, source: str):
 
 
 def recorded_csv(text: str, published: datetime, source: str):
-    """Week 13 is a retrospective transcription; only records published before kickoff qualify."""
+    """Include the Week 13 transcription without implying it was published pregame."""
     for row in csv.DictReader(io.StringIO(text)):
         away, home = (normalize_team(team) for team in row["matchup"].split("-", 1))
         kickoff = timestamp(row["kickoff_et"], ET)
-        if published >= kickoff:
-            continue
         tier = row["rating"].strip().upper()
         line = Decimal(row["market_total"]) - Decimal("3") if tier in TIERS else None
         yield Decision(kickoff, kickoff.year, 13, away, home, tier, "OVER",
@@ -136,7 +134,9 @@ def ledger_csv(text: str):
         decision = Decision(timestamp(row["kickoff_et"], ET), int(row["season"]),
                             int(row["week"]), away, home, row["tier"], row["side"],
                             Decimal(row["line"]), timestamp(row["observed_at_utc"]), row["source"])
-        if decision.observed >= decision.kickoff or decision.tier not in TIERS:
+        retrospective = (decision.season == 2026 and decision.week == 13
+                         and decision.source.endswith(":predictions/week13_recorded.csv"))
+        if (decision.observed >= decision.kickoff and not retrospective) or decision.tier not in TIERS:
             raise ValueError(f"Invalid settled ledger provenance: {row}")
         yield decision
 
@@ -154,7 +154,8 @@ def reconstruct():
     def include(decisions):
         for decision in decisions:
             old = best.get(decision.key)
-            if old is None or decision.observed > old.observed:
+            priority = (decision.observed < decision.kickoff, decision.observed)
+            if old is None or priority > (old.observed < old.kickoff, old.observed):
                 best[decision.key] = decision
 
     def process():
@@ -254,7 +255,8 @@ def table(rows):
 
 
 def render(rows, season, week, now):
-    current = [r for r in rows if r["season"] == season]
+    current = [r for r in rows if r["season"] == season and r["week"] >= 13]
+    historical = [r for r in current if r["week"] in (13, 14)]
     finished = [r for r in current if r["result"] != "PENDING"]
     last = max((r["date"] for r in finished), default=None)
     slate = [r for r in current if r["date"] == last]
@@ -263,7 +265,8 @@ def render(rows, season, week, now):
              f"ESPN current season: **{season}** | Current NFL week: **{week}**", "",
              "Win % excludes pushes and pending games. Scores are away–home; only ESPN completed games are graded.",
              "Lines are model-recommended totals, not verified sportsbook offers.",
-             "The historical Week 13 CSV is a retrospective transcription; only entries published before kickoff are included.",
+             "Week 13 picks are a retrospective transcription, not independently verified as pre-kickoff.",
+             "Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS withdraws a pick.",
              "", f"## Last Slate ({last or 'no completed picks'})", ""]
     lines += table(slate)
     if slate:
@@ -271,7 +274,12 @@ def render(rows, season, week, now):
                   "|---|---|---|---:|---:|---|"]
         lines += [f"| {r['matchup']} | {r['side']} {r['line']} | {r['tier']} | {r['score']} | {r['total']} | {r['result']} |" for r in slate]
     lines += ["", f"## Current NFL Week ({week})", ""] + table(week_rows)
-    lines += ["", f"## Season-to-Date ({season})", ""] + table(current)
+    lines += ["", "## Week 13–14 Historical", ""] + table(historical)
+    if historical:
+        lines += ["", "| Week | Date (ET) | Matchup | Pick | Tier | Score | Total | Result |",
+                  "|---:|---|---|---|---|---:|---:|---|"]
+        lines += [f"| {r['week']} | {r['date']} | {r['matchup']} | {r['side']} {r['line']} | {r['tier']} | {r['score'] or '—'} | {r['total'] if r['total'] != '' else '—'} | {r['result']} |" for r in historical]
+    lines += ["", f"## Season-to-Date (Week 13+, {season})", ""] + table(current)
     unresolved = [r for r in current if r["result"] == "PENDING" and r["date"] <= now.astimezone(ET).date().isoformat()]
     if unresolved:
         lines += ["", f"**Pending verification:** {len(unresolved)} pick(s) have no matching completed ESPN score."]
