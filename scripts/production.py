@@ -106,6 +106,45 @@ def load_context() -> pd.DataFrame:
     return pd.read_csv(path)
 
 
+def scoring_ppg(schedule: pd.DataFrame, through_week: int) -> dict[str, float]:
+    required = {"week", "away_team", "home_team", "away_score", "home_score"}
+    if schedule.empty or not required.issubset(schedule.columns):
+        return {}
+    schedule = (
+        schedule[schedule["game_type"].eq("REG")]
+        if "game_type" in schedule
+        else schedule
+    )
+    completed = schedule[
+        schedule["week"].lt(through_week)
+        & schedule["away_score"].notna()
+        & schedule["home_score"].notna()
+    ]
+    team_scores = pd.concat([
+        completed[["away_team", "away_score"]].rename(
+            columns={"away_team": "team", "away_score": "points"}
+        ),
+        completed[["home_team", "home_score"]].rename(
+            columns={"home_team": "team", "home_score": "points"}
+        ),
+    ])
+    if team_scores.empty:
+        return {}
+    return (
+        team_scores.groupby(team_scores["team"].astype(str).str.upper())["points"]
+        .mean()
+        .to_dict()
+    )
+
+
+def load_scoring_ppg(season: int, week: int) -> dict[str, float]:
+    path = Path(f"data/raw/schedule_{season}.csv")
+    if not path.exists():
+        return {}
+    schedule = pd.read_csv(path)
+    return scoring_ppg(schedule, week)
+
+
 def context_for_game(context: pd.DataFrame, team: str) -> dict:
     if context.empty:
         return {}
@@ -241,6 +280,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     first_totals = {str(row["game_id"]): row["first_observed_total"] for row in market_rows}
     injuries = pull_injuries()
     context = load_context()
+    offense_ppg = load_scoring_ppg(season, week)
 
     games = []
     for _, prediction in predictions.iterrows():
@@ -300,6 +340,8 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "opponent_top10_pressure": bool(away_context.get("opponent_top10_pressure") or home_context.get("opponent_top10_pressure")),
             "away_bottom10_rz": bool(away_context.get("bottom10_rz")),
             "home_bottom10_rz": bool(home_context.get("bottom10_rz")),
+            "away_ppg": offense_ppg.get(away.upper()),
+            "home_ppg": offense_ppg.get(home.upper()),
         }
         games.append(game)
 

@@ -1,5 +1,6 @@
 import pytest
 import sys
+import pandas as pd
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -16,6 +17,7 @@ from scripts.production import (
     format_kickoff_et,
     market_lines_for_event,
     preserve_started_games,
+    scoring_ppg,
     write_outputs,
 )
 
@@ -59,6 +61,58 @@ def test_blowout_excludes_top_tier():
     assert "BLOWOUT" in result["flags"]
     assert result["decision"] == "PASS"
     assert result["top_tier"] is False
+
+
+@pytest.mark.parametrize(
+    ("spread", "ppg"),
+    [(-11.0, {"home_ppg": 27.0}), (11.0, {"away_ppg": 28.5})],
+)
+def test_elite_favorite_offense_recovers_mild_negative_edge(spread, ppg):
+    result = game(
+        ensemble_projection=41.0,
+        fd_main=41.0,
+        buy_down_over=42.0,
+        spread=spread,
+        first_observed_total=41.0,
+        **ppg,
+    )
+
+    assert result["edge"] == pytest.approx(-1.0)
+    assert "BLOWOUT" in result["flags"]
+    assert result["elite_blowout_override"] is True
+    assert result["decision"] == "STRONG LEAN"
+    assert result["top_tier"] is True
+
+
+@pytest.mark.parametrize(
+    "updates",
+    [
+        {"home_ppg": 26.9},
+        {"home_ppg": 27.0, "ensemble_projection": 40.99, "fd_main": 41.0},
+        {"home_ppg": 27.0, "starting_qb_status": "OUT"},
+    ],
+)
+def test_elite_blowout_exception_has_narrow_bounds(updates):
+    inputs = {
+        "ensemble_projection": 41.0,
+        "fd_main": 41.0,
+        "buy_down_over": 42.0,
+        "spread": -11.0,
+        "first_observed_total": 41.0,
+    }
+    inputs.update(updates)
+    result = game(**inputs)
+    assert result["decision"] == "PASS"
+
+
+def test_scoring_ppg_uses_completed_games_before_current_week():
+    schedule = pd.DataFrame([
+        {"week": 1, "away_team": "A", "home_team": "B", "away_score": 30, "home_score": 20},
+        {"week": 2, "away_team": "B", "home_team": "A", "away_score": 24, "home_score": 28},
+        {"week": 3, "away_team": "A", "home_team": "B", "away_score": None, "home_score": None},
+    ])
+
+    assert scoring_ppg(schedule, 3) == pytest.approx({"A": 29.0, "B": 22.0})
 
 
 def test_missing_market_data_blocks_recommendation():

@@ -15,6 +15,8 @@ MODERATE_GUARDRAILS = {"QB_PRESSURE", "RED_ZONE", "HIGH_WIND"}
 TOP_PRIORITY_EDGE = 4.50
 STRONG_LEAN_EDGE = 3.50
 LEAN_EDGE = 2.50
+ELITE_OFFENSE_PPG = 27.0
+BLOWOUT_RECOVERY_EDGE = -1.0
 
 
 def _number(value, default=None):
@@ -32,6 +34,40 @@ def starting_qb_status(game: Mapping) -> str:
 
 def is_backup_qb(game: Mapping) -> bool:
     return bool(game.get("backup_qb") or game.get("is_backup_qb"))
+
+
+def _first_number(row: Mapping, names: tuple[str, ...]):
+    for name in names:
+        value = _number(row.get(name))
+        if value is not None:
+            return value
+    return None
+
+
+def favorite_offense_ppg(game: Mapping, spread: float | None) -> float | None:
+    explicit = _first_number(
+        game,
+        (
+            "favorite_ppg",
+            "favorite_offense_ppg",
+            "heavy_favorite_ppg",
+            "opponent_offense_ppg",
+            "opponent_ppg",
+        ),
+    )
+    if explicit is not None:
+        return explicit
+    if spread is None:
+        return None
+
+    side = "home" if spread <= 0 else "away"
+    aliases = (
+        f"{side}_ppg",
+        f"{side}_offense_ppg",
+        f"{side}_scoring_ppg",
+        f"{side}_points_per_game",
+    )
+    return _first_number(game, aliases)
 
 
 def apply_qb_out(game: Mapping) -> tuple[float, list[str]]:
@@ -78,7 +114,9 @@ def apply_guardrails(game: Mapping) -> dict:
     if wind is not None and wind >= 15:
         flags.append("HIGH_WIND")
 
-    spread = abs(_number(row.get("spread"), 0.0))
+    signed_spread = _number(row.get("spread"), 0.0)
+    spread = abs(signed_spread)
+    favorite_ppg = favorite_offense_ppg(row, signed_spread)
     if spread >= 10.5:
         flags.append("BLOWOUT")
 
@@ -107,7 +145,20 @@ def apply_guardrails(game: Mapping) -> dict:
     if locked:
         flags.append("GAME_LOCK")
 
-    if HARD_GUARDRAILS.intersection(flags):
+    hard_guardrails = HARD_GUARDRAILS.intersection(flags)
+    elite_blowout = (
+        "BLOWOUT" in flags
+        and favorite_ppg is not None
+        and favorite_ppg >= ELITE_OFFENSE_PPG
+        and edge is not None
+        and edge >= BLOWOUT_RECOVERY_EDGE
+        and not hard_guardrails.difference({"BLOWOUT"})
+    )
+    blocking_hard_guardrails = hard_guardrails
+    if "BLOWOUT" in blocking_hard_guardrails and elite_blowout:
+        blocking_hard_guardrails.remove("BLOWOUT")
+
+    if blocking_hard_guardrails:
         decision = PASS
     elif edge is not None and edge >= TOP_PRIORITY_EDGE:
         decision = TOP_PRIORITY
@@ -115,6 +166,8 @@ def apply_guardrails(game: Mapping) -> dict:
         decision = STRONG_LEAN
     elif edge is not None and edge >= LEAN_EDGE:
         decision = LEAN
+    elif elite_blowout:
+        decision = STRONG_LEAN
     else:
         decision = PASS
 
@@ -131,6 +184,8 @@ def apply_guardrails(game: Mapping) -> dict:
         "qb_deduction": qb_deduction,
         "adjusted_projection": projection,
         "edge": edge,
+        "favorite_offense_ppg": favorite_ppg,
+        "elite_blowout_override": elite_blowout,
         "flags": flags,
         "missing_inputs": missing,
         "decision": decision,
