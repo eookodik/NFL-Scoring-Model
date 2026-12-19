@@ -992,7 +992,7 @@ def test_slate_detection_uses_collected_schedule_when_espn_unavailable(tmp_path,
     monkeypatch.setattr(live_inputs, "http_json", lambda _: None)
     Path("data/raw").mkdir(parents=True)
     pd.DataFrame([
-        {"game_id": "2026_15_SEA_PHI", "game_type": "REG", "week": 15,
+        {"game_id": "2026_15_SEA_PHI", "espn": "401873125", "game_type": "REG", "week": 15,
          "gameday": "2026-12-19", "gametime": "17:00", "away_team": "SEA", "home_team": "PHI"},
         {"game_id": "2026_16_A_B", "game_type": "REG", "week": 16,
          "gameday": "2026-12-26", "gametime": "13:00", "away_team": "CHI", "home_team": "BUF"},
@@ -1002,6 +1002,16 @@ def test_slate_detection_uses_collected_schedule_when_espn_unavailable(tmp_path,
     assert len(events) == 1
     assert events[0]["kickoff"] == "2026-12-19T17:00:00-05:00"
     assert events[0]["source"] == "schedule"
+    assert events[0]["game_id"] == "401873125"
+    path = Path("data/daily_market_log.csv")
+    pd.DataFrame([{
+        "game_id": "401873125", "away_team": "Seattle Seahawks",
+        "home_team": "Philadelphia Eagles", "first_observed_total": 42.0,
+    }]).to_csv(path, index=False)
+    rows = live_inputs.update_market_log(
+        events, {"sea@phi": {"fd_main": 39.5}}, path,
+    )
+    assert rows[0]["first_observed_total"] == 42.0
 
 
 def test_week_15_generated_predictions_match_live_slate(tmp_path, monkeypatch):
