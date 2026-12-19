@@ -1,14 +1,15 @@
+import json
 import pytest
 import sys
 import pandas as pd
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.guardrails import apply_guardrails
-from scripts import live_inputs
+from scripts import guardrails, live_inputs, production
 from scripts.production import (
     actionable_straight_bets,
     apply_defensive_injury_nudges,
@@ -451,6 +452,90 @@ def test_started_game_preserves_previous_prediction_and_locks_it():
     assert frozen["fd_main"] == 44.5
     assert classified["decision"] == "PASS"
     assert "GAME_LOCK" in classified["flags"]
+
+
+@pytest.mark.parametrize(
+    ("week", "saturday"),
+    [(15, "2026-12-19"), (16, "2026-12-26"), (17, "2027-01-02")],
+)
+def test_saturday_doubleheader_is_published_and_preserved_on_refresh(
+    tmp_path, monkeypatch, week, saturday
+):
+    monkeypatch.chdir(tmp_path)
+    sat = datetime.fromisoformat(saturday).replace(tzinfo=timezone.utc)
+    clock = [sat + timedelta(hours=15)]
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return clock[0].astimezone(tz) if tz else clock[0].replace(tzinfo=None)
+
+    monkeypatch.setattr(production, "datetime", FrozenDatetime)
+    monkeypatch.setattr(guardrails, "datetime", FrozenDatetime)
+    fixtures = [
+        ("thu", "BUF", "MIA", sat - timedelta(days=2) + timedelta(hours=23)),
+        ("sat-early", "BAL", "CIN", sat + timedelta(hours=18)),
+        ("sat-late", "DAL", "PHI", sat + timedelta(hours=22)),
+        ("sun", "GB", "CHI", sat + timedelta(days=1, hours=18)),
+        ("mon", "SEA", "SF", sat + timedelta(days=2, hours=23)),
+    ]
+    events = [
+        {
+            "game_id": game_id,
+            "away_team": away,
+            "home_team": home,
+            "away_abbreviation": away,
+            "home_abbreviation": home,
+            "kickoff": kickoff.isoformat(),
+        }
+        for game_id, away, home, kickoff in fixtures
+    ]
+    predictions = pd.DataFrame([
+        {"away_team": away, "home_team": home, "projection": 47.0}
+        for _, away, home, _ in fixtures
+    ])
+    monkeypatch.setattr(production, "detect_current_slate", lambda: (2026, week, events))
+    monkeypatch.setattr(production, "load_predictions", lambda *_: predictions.copy())
+    monkeypatch.setattr(production, "pull_fanduel_odds", lambda: ([], {}))
+    monkeypatch.setattr(production, "extract_fanduel_markets", lambda *_: {
+        production.matchup_key(event["away_team"], event["home_team"]): {
+            "fd_main": 44.0, "spread": 3.0,
+        }
+        for event in events
+    })
+    monkeypatch.setattr(production, "update_market_log", lambda *_: [])
+    monkeypatch.setattr(production, "pull_injuries", lambda: {})
+    monkeypatch.setattr(production, "load_context", pd.DataFrame)
+    monkeypatch.setattr(production, "load_scoring_ppg", lambda *_: {})
+    monkeypatch.setattr(production, "pull_weather", lambda _: {})
+
+    games, audit = production.build_slate(2026, week)
+    production.write_outputs(games, audit)
+    assert {game["game_id"] for game in games} == {item[0] for item in fixtures}
+    assert all(game["decision"] != "PASS" for game in games if game["game_id"].startswith("sat"))
+    assert "Sat 1:00 PM |" in Path("results/README.md").read_text()
+
+    predictions.loc[predictions["away_team"].eq("BAL"), "projection"] = 40.0
+    predictions.loc[predictions["away_team"].eq("DAL"), "projection"] = 50.0
+    clock[0] = sat + timedelta(hours=20, minutes=30)
+    games, audit = production.build_slate(2026, week)
+    production.write_outputs(games, audit)
+    published = {game["game_id"]: game for game in json.loads(
+        Path("results/nfl_slate.json").read_text()
+    )["games"]}
+    assert published["sat-early"]["ensemble_projection"] == 47.0
+    assert published["sat-early"]["decision"] == "PASS"
+    assert "GAME_LOCK" in published["sat-early"]["flags"]
+    assert published["sat-late"]["ensemble_projection"] == 50.0
+    assert published["sat-late"]["decision"] != "PASS"
+
+    predictions.loc[predictions["away_team"].eq("DAL"), "projection"] = 35.0
+    clock[0] = sat + timedelta(days=1, hours=16)
+    games, _ = production.build_slate(2026, week)
+    late = next(game for game in games if game["game_id"] == "sat-late")
+    assert late["ensemble_projection"] == 50.0
+    assert late["decision"] == "PASS"
+    assert "GAME_LOCK" in late["flags"]
 
 
 def test_complete_live_market_data_does_not_trigger_data_missing():
