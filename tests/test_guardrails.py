@@ -39,7 +39,7 @@ def game(**updates):
 def test_qb_out_deducts_six_points():
     result = game(starting_qb_status="OUT")
     assert result["qb_deduction"] == 6.0
-    assert result["adjusted_projection"] == pytest.approx(40.95)
+    assert result["adjusted_projection"] == pytest.approx(39.75)
     assert "QB_OUT" in result["flags"]
     assert result["decision"] == "PASS"
 
@@ -68,18 +68,19 @@ def test_blowout_excludes_top_tier():
     ("spread", "ppg"),
     [(-11.0, {"home_ppg": 27.0}), (11.0, {"away_ppg": 28.5})],
 )
-def test_elite_favorite_offense_recovers_mild_negative_edge(spread, ppg):
+def test_elite_favorite_offense_downgrades_one_tier(spread, ppg):
     result = game(
-        ensemble_projection=41.0,
-        fd_main=41.0,
-        buy_down_over=42.0,
+        ensemble_projection=54.0,
+        fd_main=45.5,
+        buy_down_over=42.5,
         spread=spread,
-        first_observed_total=41.0,
+        first_observed_total=45.5,
         **ppg,
     )
 
-    assert result["edge"] == pytest.approx(-1.0)
+    assert result["edge"] == pytest.approx(5.0)
     assert "BLOWOUT" in result["flags"]
+    assert "BLOWOUT_HIGH_OFFENSE" in result["flags"]
     assert result["elite_blowout_override"] is True
     assert result["decision"] == "STRONG LEAN"
     assert result["top_tier"] is True
@@ -88,22 +89,37 @@ def test_elite_favorite_offense_recovers_mild_negative_edge(spread, ppg):
 @pytest.mark.parametrize(
     "updates",
     [
-        {"home_ppg": 26.9},
-        {"home_ppg": 27.0, "ensemble_projection": 40.99, "fd_main": 41.0},
+        {"home_ppg": 20.0, "league_ppg": 22.0},
+        {"home_ppg": 27.0, "buy_down_over": 42.51},
         {"home_ppg": 27.0, "starting_qb_status": "OUT"},
+        {},
     ],
 )
 def test_elite_blowout_exception_has_narrow_bounds(updates):
     inputs = {
-        "ensemble_projection": 41.0,
-        "fd_main": 41.0,
+        "ensemble_projection": 54.0,
+        "fd_main": 45.0,
         "buy_down_over": 42.0,
         "spread": -11.0,
-        "first_observed_total": 41.0,
+        "first_observed_total": 45.0,
     }
     inputs.update(updates)
     result = game(**inputs)
     assert result["decision"] == "PASS"
+
+
+def test_blowout_exception_does_not_promote_weak_edges_and_stacks_with_moderate_flags():
+    assert game(spread=-11, home_ppg=27, ensemble_projection=41)["decision"] == "PASS"
+    result = game(spread=-11, home_ppg=27, ensemble_projection=53, wind_mph=16)
+    assert result["decision"] == "LEAN"
+    assert "BLOWOUT_HIGH_OFFENSE" in result["flags"]
+
+
+def test_above_average_non_elite_favorite_is_not_hard_blocked():
+    result = game(spread=-11, home_ppg=24, league_ppg=22, ensemble_projection=53)
+    assert result["decision"] == "TOP PRIORITY"
+    assert "BLOWOUT" in result["flags"]
+    assert "BLOWOUT_HIGH_OFFENSE" not in result["flags"]
 
 
 def test_scoring_ppg_uses_completed_games_before_current_week():
@@ -114,6 +130,104 @@ def test_scoring_ppg_uses_completed_games_before_current_week():
     ])
 
     assert scoring_ppg(schedule, 3) == pytest.approx({"A": 29.0, "B": 22.0})
+
+
+def test_matchup_projection_uses_scoring_efficiency_and_opposing_defense():
+    league = {"ppg": 22, "epa": 0, "yards_per_play": 5, "rz_td": 0.5}
+    offense = {"ppg": 30, "epa": 0, "yards_per_play": 5, "rz_td": 0.5, "plays": 60}
+    defense = {"points_allowed": 22, "yards_allowed": 5}
+    baseline = production.matchup_projection(offense, defense, league)
+    assert baseline == pytest.approx(30)
+    for key, value in [("ppg", 31), ("epa", 0.1), ("yards_per_play", 6), ("rz_td", 0.6)]:
+        assert production.matchup_projection({**offense, key: value}, defense, league) > baseline
+    for key, value in [("points_allowed", 24), ("yards_allowed", 6)]:
+        assert production.matchup_projection(offense, {**defense, key: value}, league) > baseline
+    assert production.matchup_projection({**offense, "epa": None}, defense, league) is None
+    assert production.matchup_projection(offense, defense, {**league, "rz_td": 0}) is None
+
+
+def test_league_scoring_available_without_play_by_play(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    Path("data/raw").mkdir(parents=True)
+    pd.DataFrame([
+        {"game_id": "g1", "week": 1, "away_team": "A", "home_team": "B",
+         "away_score": 30, "home_score": 20},
+    ]).to_csv("data/raw/schedule_2026.csv", index=False)
+    teams, league = production.load_matchup_abilities(2026, 2)
+    assert teams == {}
+    assert league == {"ppg": 25}
+
+
+def test_advanced_features_export_yards_per_play(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from scripts.advanced import aggregate
+
+    plays = pd.DataFrame([
+        {"game_id": "g1", "play_id": i, "posteam": "CHI", "defteam": "BUF",
+         "play_type": play_type, "epa": 0.1, "yards_gained": yards, "yardline_100": 15,
+         "touchdown": int(i == 2), "td_team": "CHI", "drive": 1,
+         "interception": 0, "fumble_lost": 0, "game_seconds_remaining": 3600 - i * 25}
+        for i, play_type, yards in [(1, "run", 4), (2, "pass", 10)]
+    ])
+    row = aggregate(plays).iloc[0]
+    assert row["yards_per_play"] == 7
+    assert row["rz_td"] == 1
+
+
+def test_production_uses_prior_week_matchup_abilities(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    raw = Path("data/raw")
+    generated = Path("reports/generated")
+    raw.mkdir(parents=True)
+    generated.mkdir(parents=True)
+    pd.DataFrame([
+        {"game_id": "g1", "week": 1, "game_type": "REG", "away_team": "CHI",
+         "home_team": "BUF", "away_score": 30, "home_score": 34},
+        {"game_id": "g2", "week": 1, "game_type": "REG", "away_team": "CIN",
+         "home_team": "CAR", "away_score": 31, "home_score": 20},
+        {"game_id": "current", "week": 2, "game_type": "REG", "away_team": "CHI",
+         "home_team": "BUF", "away_score": 100, "home_score": 100},
+    ]).to_csv(raw / "schedule_2026.csv", index=False)
+    pd.DataFrame([
+        {"game_id": game_id, "posteam": team, "defteam": opponent, "epa": epa,
+         "yards_per_play": yards, "rz_td": rz, "plays": 60}
+        for game_id, team, opponent, epa, yards, rz in [
+            ("g1", "CHI", "BUF", 0.15, 6, 0.65),
+            ("g1", "BUF", "CHI", 0.20, 6.5, 0.70),
+            ("g2", "CIN", "CAR", 0.05, 5, 0.50),
+            ("g2", "CAR", "CIN", -0.05, 4.5, 0.40),
+            ("current", "CHI", "BUF", 5, 20, 1),
+        ]
+    ]).to_csv(generated / "team_game_features.csv", index=False)
+    events = [{"game_id": "event", "away_team": "CHI", "home_team": "BUF",
+               "away_abbreviation": "CHI", "home_abbreviation": "BUF",
+               "kickoff": "2099-12-20T01:20:00Z"}]
+    monkeypatch.setattr(production, "detect_current_slate", lambda: (2026, 2, events))
+    monkeypatch.setattr(production, "load_predictions", lambda *_: pd.DataFrame([{
+        "away_team": "CHI", "home_team": "BUF", "projection": 40,
+        "away_projection": 20, "home_projection": 20,
+    }]))
+    monkeypatch.setattr(production, "pull_fanduel_odds", lambda: ([], {}))
+    monkeypatch.setattr(production, "extract_fanduel_markets", lambda *_: {
+        "chi@buf": {"fd_main": 50, "spread": -3},
+    })
+    monkeypatch.setattr(production, "update_market_log", lambda *_: [])
+    monkeypatch.setattr(production, "pull_injuries", lambda: {})
+    monkeypatch.setattr(production, "pull_weather", lambda _: {})
+
+    teams, league = production.load_matchup_abilities(2026, 2)
+    assert teams["CHI"]["ppg"] == 30
+    assert teams["CHI"]["epa"] == pytest.approx(0.15)
+    assert league["ppg"] == pytest.approx(28.75)
+    games, _ = production.build_slate(2026, 2)
+    row = games[0]
+    assert row["projection_source"] == "matchup_ability"
+    assert row["away_projection"] == pytest.approx(production.matchup_projection(teams["CHI"], teams["BUF"], league))
+    assert row["home_projection"] == pytest.approx(production.matchup_projection(teams["BUF"], teams["CHI"], league))
+    assert row["ensemble_projection"] == pytest.approx(row["away_projection"] + row["home_projection"])
+    assert row["ensemble_projection"] > 60
+    assert row["model_projection"] == 40
+    assert row["adjusted_projection"] == pytest.approx(min(0.75 * 50 + 0.25 * row["ensemble_projection"], 52))
 
 
 def test_missing_market_data_blocks_recommendation():
@@ -148,17 +262,17 @@ def test_game_lock_freezes_action():
 
 
 def test_recalibrated_edge_thresholds():
-    assert game(ensemble_projection=47.307693)["edge"] == pytest.approx(4.5)
-    assert game(ensemble_projection=47.307693)["decision"] == "TOP PRIORITY"
-    assert game(ensemble_projection=45.769232)["decision"] == "STRONG LEAN"
-    assert game(ensemble_projection=44.23078)["decision"] == "LEAN"
-    assert game(ensemble_projection=44.215)["decision"] == "PASS"
+    assert game(ensemble_projection=51)["edge"] == pytest.approx(4.5)
+    assert game(ensemble_projection=51)["decision"] == "TOP PRIORITY"
+    assert game(ensemble_projection=47)["decision"] == "STRONG LEAN"
+    assert game(ensemble_projection=43)["decision"] == "LEAN"
+    assert game(ensemble_projection=42.9)["decision"] == "PASS"
 
 
 def test_moderate_guardrail_downgrades_one_tier():
-    assert game(ensemble_projection=48.0, wind_mph=16)["decision"] == "STRONG LEAN"
-    assert game(ensemble_projection=45.769232, wind_mph=16)["decision"] == "LEAN"
-    assert game(ensemble_projection=44.23078, wind_mph=16)["decision"] == "PASS"
+    assert game(ensemble_projection=51, wind_mph=16)["decision"] == "STRONG LEAN"
+    assert game(ensemble_projection=47, wind_mph=16)["decision"] == "LEAN"
+    assert game(ensemble_projection=43, wind_mph=16)["decision"] == "PASS"
 
 
 def test_market_anchor_calibrates_and_caps_outlying_projection():
@@ -168,7 +282,7 @@ def test_market_anchor_calibrates_and_caps_outlying_projection():
         buy_down_over=36.5,
     )
     atl_cle = game(
-        ensemble_projection=42.79,
+        ensemble_projection=44.0,
         fd_main=35.5,
         buy_down_over=32.5,
     )
@@ -186,8 +300,8 @@ def test_market_anchor_blends_model_and_market_before_edge():
         buy_down_over=42.0,
     )
 
-    assert result["adjusted_projection"] == pytest.approx(44.35)
-    assert result["edge"] == pytest.approx(2.35)
+    assert result["adjusted_projection"] == pytest.approx(44.75)
+    assert result["edge"] == pytest.approx(2.75)
 
 
 def test_kickoff_format_uses_eastern_time_and_day_labels():

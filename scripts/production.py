@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -40,7 +41,7 @@ EASTERN = ZoneInfo("America/New_York")
 def _number(value):
     try:
         result = float(value)
-        return result if result == result else None
+        return result if math.isfinite(result) else None
     except (TypeError, ValueError):
         return None
 
@@ -143,6 +144,80 @@ def load_scoring_ppg(season: int, week: int) -> dict[str, float]:
         return {}
     schedule = pd.read_csv(path)
     return scoring_ppg(schedule, week)
+
+
+def load_matchup_abilities(season: int, week: int) -> tuple[dict, dict]:
+    """Load prior-week scoring and play-by-play summaries for direct matchups."""
+    schedule_path = Path(f"data/raw/schedule_{season}.csv")
+    features_path = Path("reports/generated/team_game_features.csv")
+    if not schedule_path.exists():
+        return {}, {}
+    schedule = pd.read_csv(schedule_path)
+    schedule_columns = {"game_id", "week", "away_team", "home_team", "away_score", "home_score"}
+    if not schedule_columns.issubset(schedule.columns):
+        return {}, {}
+    if "game_type" in schedule:
+        schedule = schedule[schedule["game_type"].eq("REG")]
+    completed = schedule[
+        schedule["week"].lt(week) & schedule["away_score"].notna() & schedule["home_score"].notna()
+    ]
+    scores = pd.concat([
+        completed[["away_team", "away_score", "home_score"]].set_axis(["team", "pf", "pa"], axis=1),
+        completed[["home_team", "home_score", "away_score"]].set_axis(["team", "pf", "pa"], axis=1),
+    ])
+    if scores.empty:
+        return {}, {}
+    league = {"ppg": _number(scores["pf"].mean())}
+    if not features_path.exists():
+        return {}, league
+    features = pd.read_csv(features_path)
+    feature_columns = {"game_id", "posteam", "defteam", "epa", "yards_per_play", "rz_td", "plays"}
+    if not feature_columns.issubset(features.columns):
+        return {}, league
+    history = features[features["game_id"].isin(completed["game_id"])]
+    if history.empty:
+        return {}, league
+    scoring = scores.groupby("team")[["pf", "pa"]].mean()
+    offense = history.groupby("posteam")[["epa", "yards_per_play", "rz_td", "plays"]].mean()
+    defense = history.groupby("defteam")["yards_per_play"].mean()
+    teams = {}
+    for team in scoring.index.intersection(offense.index).intersection(defense.index):
+        teams[str(team).upper()] = {
+            "ppg": _number(scoring.loc[team, "pf"]),
+            "points_allowed": _number(scoring.loc[team, "pa"]),
+            "epa": _number(offense.loc[team, "epa"]),
+            "yards_per_play": _number(offense.loc[team, "yards_per_play"]),
+            "rz_td": _number(offense.loc[team, "rz_td"]),
+            "plays": _number(offense.loc[team, "plays"]),
+            "yards_allowed": _number(defense.loc[team]),
+        }
+    league.update({
+        "epa": _number(history["epa"].mean()),
+        "yards_per_play": _number(history["yards_per_play"].mean()),
+        "rz_td": _number(history["rz_td"].mean()),
+    })
+    return teams, league
+
+
+def matchup_projection(offense: dict, defense: dict, league: dict) -> float | None:
+    """Apply observed efficiency and opposing defense to scoring, without a league prior."""
+    values = [
+        offense.get("ppg"), offense.get("epa"), offense.get("yards_per_play"),
+        offense.get("rz_td"), offense.get("plays"), defense.get("points_allowed"),
+        defense.get("yards_allowed"), league.get("ppg"), league.get("epa"),
+        league.get("yards_per_play"), league.get("rz_td"),
+    ]
+    if any(_number(value) is None for value in values):
+        return None
+    ppg, epa, yards, rz, plays, allowed, yards_allowed, league_ppg, league_epa, league_yards, league_rz = map(float, values)
+    if min(league_ppg, league_yards, league_rz) <= 0:
+        return None
+    efficiency = (
+        max(0.0, 1 + (epa - league_epa) * plays / league_ppg)
+        + yards / league_yards + rz / league_rz
+    ) / 3
+    defense_factor = (allowed / league_ppg + yards_allowed / league_yards) / 2
+    return max(0.0, ppg * efficiency * defense_factor)
 
 
 def load_week_matchup_keys(season: int, week: int) -> set[str] | None:
@@ -343,6 +418,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     injuries = pull_injuries()
     context = load_context()
     offense_ppg = load_scoring_ppg(season, week)
+    abilities, league = load_matchup_abilities(season, week)
 
     games = []
     for prediction in prediction_rows:
@@ -374,6 +450,12 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         projected = _number(prediction.get("projection"))
         raw_away_projection = _number(prediction.get("away_projection"))
         raw_home_projection = _number(prediction.get("home_projection"))
+        away_ability = matchup_projection(abilities.get(away.upper(), {}), abilities.get(home.upper(), {}), league)
+        home_ability = matchup_projection(abilities.get(home.upper(), {}), abilities.get(away.upper(), {}), league)
+        ability_available = projected is not None and away_ability is not None and home_ability is not None
+        if ability_available:
+            raw_away_projection, raw_home_projection = away_ability, home_ability
+            projected = raw_away_projection + raw_home_projection
         adjusted_away, adjusted_home, away_nudge, home_nudge = apply_defensive_injury_nudges(
             raw_away_projection,
             raw_home_projection,
@@ -390,6 +472,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "matchup": f"{away} @ {home}",
             "ensemble_projection": projected,
             "model_projection": _number(prediction.get("projection")),
+            "projection_source": "matchup_ability" if ability_available else "upstream_model",
             "away_projection": adjusted_away,
             "home_projection": adjusted_home,
             "away_defense_injury_nudge": away_nudge,
@@ -404,6 +487,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "home_bottom10_rz": bool(home_context.get("bottom10_rz")),
             "away_ppg": offense_ppg.get(away.upper()),
             "home_ppg": offense_ppg.get(home.upper()),
+            "league_ppg": league.get("ppg"),
         }
         games.append(game)
 
@@ -470,6 +554,8 @@ def full_slate_table(games: list[dict]) -> str:
         bookmaker = game.get("market_bookmaker")
         if bookmaker and bookmaker != "fanduel":
             flags.append(f"MARKET_SOURCE={bookmaker}")
+        if game.get("projection_source") == "upstream_model":
+            flags.append("PROJECTION_SOURCE=upstream_model")
         notes = ", ".join(flags) if flags else "None"
         lines.append(
             f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "

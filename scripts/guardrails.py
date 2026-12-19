@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import math
 from typing import Iterable, Mapping
 
 
@@ -16,13 +17,12 @@ TOP_PRIORITY_EDGE = 4.50
 STRONG_LEAN_EDGE = 3.50
 LEAN_EDGE = 2.50
 ELITE_OFFENSE_PPG = 27.0
-BLOWOUT_RECOVERY_EDGE = -1.0
 
 
 def _number(value, default=None):
     try:
         result = float(value)
-        return result if result == result else default
+        return result if math.isfinite(result) else default
     except (TypeError, ValueError):
         return default
 
@@ -90,7 +90,7 @@ def apply_guardrails(game: Mapping) -> dict:
     buy_down = _number(row.get("buy_down_over"))
     main_total = _number(row.get("fd_main"))
     if projection is not None and main_total is not None:
-        projection = 0.65 * projection + 0.35 * main_total
+        projection = 0.25 * projection + 0.75 * main_total
         upper_bound = main_total + 5.0
         if buy_down is not None:
             upper_bound = min(upper_bound, buy_down + 5.0)
@@ -146,17 +146,24 @@ def apply_guardrails(game: Mapping) -> dict:
         flags.append("GAME_LOCK")
 
     hard_guardrails = HARD_GUARDRAILS.intersection(flags)
-    elite_blowout = (
+    league_ppg = _number(row.get("league_ppg"))
+    high_offense_blowout = (
         "BLOWOUT" in flags
         and favorite_ppg is not None
         and favorite_ppg >= ELITE_OFFENSE_PPG
-        and edge is not None
-        and edge >= BLOWOUT_RECOVERY_EDGE
-        and not hard_guardrails.difference({"BLOWOUT"})
+        and (league_ppg is None or favorite_ppg >= league_ppg)
+        and buy_down is not None
+        and buy_down <= 42.5
     )
-    blocking_hard_guardrails = hard_guardrails
-    if "BLOWOUT" in blocking_hard_guardrails and elite_blowout:
+    above_average_blowout = (
+        "BLOWOUT" in flags and buy_down is not None and buy_down <= 42.5
+        and favorite_ppg is not None and league_ppg is not None and favorite_ppg >= league_ppg
+    )
+    blocking_hard_guardrails = set(hard_guardrails)
+    if high_offense_blowout or above_average_blowout:
         blocking_hard_guardrails.remove("BLOWOUT")
+    if high_offense_blowout:
+        flags.append("BLOWOUT_HIGH_OFFENSE")
 
     if blocking_hard_guardrails:
         decision = PASS
@@ -166,10 +173,11 @@ def apply_guardrails(game: Mapping) -> dict:
         decision = STRONG_LEAN
     elif edge is not None and edge >= LEAN_EDGE:
         decision = LEAN
-    elif elite_blowout:
-        decision = STRONG_LEAN
     else:
         decision = PASS
+
+    if high_offense_blowout and decision != PASS:
+        decision = {TOP_PRIORITY: STRONG_LEAN, STRONG_LEAN: LEAN, LEAN: PASS}[decision]
 
     if decision != PASS and MODERATE_GUARDRAILS.intersection(flags):
         decision = {
@@ -185,7 +193,7 @@ def apply_guardrails(game: Mapping) -> dict:
         "adjusted_projection": projection,
         "edge": edge,
         "favorite_offense_ppg": favorite_ppg,
-        "elite_blowout_override": elite_blowout,
+        "elite_blowout_override": high_offense_blowout,
         "flags": flags,
         "missing_inputs": missing,
         "decision": decision,

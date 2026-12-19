@@ -36,7 +36,7 @@ def aggregate(p):
     if 'td_team' in p: p['off_td']=p.touchdown.eq(1)&p.td_team.eq(p.posteam)
     else: p['off_td']=np.nan
     keys=['game_id','posteam','defteam']
-    a=p.groupby(keys).agg(epa=('epa','mean'),success=('success','mean'),pass_epa=('pass_epa','mean'),rush_epa=('rush_epa','mean'),expl_pass=('expl_pass','mean'),expl_rush=('expl_rush','mean'),plays=('epa','size'),turnovers=('turnovers','sum'),pace=('pace_play','mean')).reset_index()
+    a=p.groupby(keys).agg(epa=('epa','mean'),yards_per_play=('yards_gained','mean'),success=('success','mean'),pass_epa=('pass_epa','mean'),rush_epa=('rush_epa','mean'),expl_pass=('expl_pass','mean'),expl_rush=('expl_rush','mean'),plays=('epa','size'),turnovers=('turnovers','sum'),pace=('pace_play','mean')).reset_index()
     d=p[p.drive.notna()].groupby(keys+['drive']).agg(rz=('rz','max'),td=('off_td','max'),field_position=('yardline_100','first')).reset_index()
     d['rz_td']=d.td.astype(float).where(d.rz)
     b=d.groupby(keys).agg(drives=('drive','size'),drive_td=('td','mean'),rz_td=('rz_td','mean'),field_position=('field_position','mean')).reset_index()
