@@ -305,9 +305,7 @@ def include_upcoming_odds_games(
 
 def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     """Build the whole active week, including Friday, Saturday, and started games."""
-    live_season, live_week, events = detect_current_slate()
-    season = live_season or season
-    week = live_week or week
+    _, _, events = detect_current_slate()
 
     predictions = load_predictions(season, week)
     odds_events, odds_diagnostics = pull_fanduel_odds()
@@ -406,6 +404,20 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         **odds_diagnostics,
         "prediction_rows": len(predictions),
         "matched_games": len(games),
+        "sample_event_matchups": [
+            f"{event.get('away_team')} @ {event.get('home_team')} "
+            f"({matchup_key(event.get('away_team') or '', event.get('home_team') or '')})"
+            for event in events[:3]
+        ],
+        "sample_odds_matchups": [
+            f"{event.get('away_team')} @ {event.get('home_team')} "
+            f"({matchup_key(event.get('away_team') or '', event.get('home_team') or '')})"
+            for event in odds_events[:3]
+        ],
+        "sample_prediction_keys": [
+            matchup_key(row.get("away_team") or "", row.get("home_team") or "")
+            for row in predictions.to_dict("records")[:3]
+        ],
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     games = preserve_started_games(games, load_previous_games())
@@ -526,6 +538,13 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         f"- Matched games: {audit['matched_games']}",
         f"- Odds API message: {audit.get('odds_api_message') or 'None'}",
     ]
+    if audit["matched_games"] == 0:
+        lines.append(
+            "- Unmatched sample: events "
+            f"{'; '.join(audit.get('sample_event_matchups', [])) or 'none'}; "
+            f"odds {'; '.join(audit.get('sample_odds_matchups', [])) or 'none'}; "
+            f"prediction keys {', '.join(audit.get('sample_prediction_keys', [])) or 'none'}"
+        )
     lines += [
         "- FanDuel is preferred when available; other US bookmakers supply fallback market lines.",
         "- 3-point buy-down Overs are hypothetical alternate lines, not verified sportsbook offers.",
@@ -581,6 +600,10 @@ def main() -> None:
         "odds_key_detected": audit["odds_key_detected"],
         "sample_bookmaker_keys": audit["odds_sample_bookmaker_keys"],
     }))
+    if not audit["prediction_rows"] or not audit["matched_games"]:
+        raise SystemExit(
+            "Production slate has no prediction rows or matched games; see the live odds audit."
+        )
 
 
 if __name__ == "__main__":
