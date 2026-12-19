@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -20,7 +20,7 @@ try:
         pull_weather,
         update_market_log,
     )
-    from .resolve_slate import match_game, matchup_key
+    from .resolve_slate import TEAM_ALIASES, match_game, matchup_key, normalize_team
 except ImportError:
     from guardrails import classify_slate
     from live_inputs import (
@@ -31,7 +31,7 @@ except ImportError:
         pull_weather,
         update_market_log,
     )
-    from resolve_slate import match_game, matchup_key
+    from resolve_slate import TEAM_ALIASES, match_game, matchup_key, normalize_team
 
 
 EASTERN = ZoneInfo("America/New_York")
@@ -268,6 +268,41 @@ def load_previous_games(path: str | Path = "results/nfl_slate.json") -> list[dic
     return payload.get("games", [])
 
 
+def include_upcoming_odds_games(
+    events: list[dict], odds_events: list[dict], now: datetime | None = None,
+) -> list[dict]:
+    """Supplement ESPN with valid NFL matchups kicking off in the next seven days."""
+    now_utc = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    merged = list(events)
+    keys = {matchup_key(event.get("away_team", ""), event.get("home_team", "")) for event in events}
+    for event in odds_events:
+        if not isinstance(event.get("away_team"), str) or not isinstance(event.get("home_team"), str):
+            continue
+        away = normalize_team(event.get("away_team", ""))
+        home = normalize_team(event.get("home_team", ""))
+        kickoff = parse_kickoff(event.get("commence_time"))
+        if (
+            away not in TEAM_ALIASES or home not in TEAM_ALIASES or away == home
+            or kickoff is None
+            or not now_utc <= kickoff.astimezone(timezone.utc) <= now_utc + timedelta(days=7)
+        ):
+            continue
+        key = matchup_key(away, home)
+        if key in keys:
+            continue
+        merged.append({
+            "game_id": event.get("id") or f"odds:{key}:{event['commence_time']}",
+            "kickoff": event["commence_time"],
+            "away_team": event["away_team"],
+            "home_team": event["home_team"],
+            "away_abbreviation": away,
+            "home_abbreviation": home,
+            "status": "SCHEDULED",
+        })
+        keys.add(key)
+    return merged
+
+
 def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     """Build the whole active week, including Friday, Saturday, and started games."""
     live_season, live_week, events = detect_current_slate()
@@ -276,6 +311,21 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
 
     predictions = load_predictions(season, week)
     odds_events, odds_diagnostics = pull_fanduel_odds()
+    espn_events = len(events)
+    now = datetime.now(timezone.utc)
+    events = include_upcoming_odds_games(events, odds_events, now)
+    upcoming_odds_games = include_upcoming_odds_games([], odds_events, now)
+    prediction_rows = predictions.to_dict("records")
+    # Keep upcoming Odds games visible even when the model week lacks a prediction.
+    prediction_rows.extend(
+        {
+            "away_team": event["away_abbreviation"],
+            "home_team": event["home_abbreviation"],
+            "projection": None,
+        }
+        for event in upcoming_odds_games
+        if match_game(event, prediction_rows) is None
+    )
     live_markets = extract_fanduel_markets(events, odds_events)
     market_rows = update_market_log(events, live_markets, "data/daily_market_log.csv")
     first_totals = {str(row["game_id"]): row["first_observed_total"] for row in market_rows}
@@ -284,8 +334,8 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     offense_ppg = load_scoring_ppg(season, week)
 
     games = []
-    for _, prediction in predictions.iterrows():
-        event = match_game(prediction.to_dict(), events)
+    for prediction in prediction_rows:
+        event = match_game(prediction, events)
         if event is None:
             continue
 
@@ -351,7 +401,8 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         "week": week,
         "status": "OK",
         "events": len(events),
-        "espn_events": len(events),
+        "espn_events": espn_events,
+        "odds_fallback_events": len(events) - espn_events,
         **odds_diagnostics,
         "prediction_rows": len(predictions),
         "matched_games": len(games),

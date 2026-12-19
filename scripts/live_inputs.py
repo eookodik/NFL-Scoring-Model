@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
+from zoneinfo import ZoneInfo
 
 try:
     from .resolve_slate import matchup_key, normalize_team
@@ -42,8 +43,12 @@ def http_json_with_status(url: str, timeout: int = 20) -> tuple[object, int]:
 
 
 def detect_current_slate() -> tuple[int, int, list[dict]]:
+    today = datetime.now(ZoneInfo("America/New_York")).date()
+    params = urlencode({
+        "dates": f"{today - timedelta(days=2):%Y%m%d}-{today + timedelta(days=7):%Y%m%d}",
+    })
     try:
-        data = http_json(ESPN_SCOREBOARD)
+        data = http_json(f"{ESPN_SCOREBOARD}?{params}")
     except Exception:
         data = None
     if data:

@@ -750,6 +750,171 @@ def test_scoreboard_event_retains_competition_odds_for_fallback(monkeypatch):
     assert markets["buf@gb"]["spread"] == -2.5
 
 
+@pytest.mark.parametrize("mode", ["expanded", "rolled_forward", "no_predictions", "expanded_no_predictions"])
+def test_friday_and_saturday_odds_games_match_active_espn_window(
+    tmp_path, monkeypatch, mode,
+):
+    monkeypatch.chdir(tmp_path)
+    now = datetime(2026, 12, 18, 2, tzinfo=timezone.utc)  # Still Thursday in New York.
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+    for module in (production, live_inputs, guardrails):
+        monkeypatch.setattr(module, "datetime", FrozenDatetime)
+
+    odds_games = [
+        {
+            "id": "odds-fri", "away_team": "Kansas City Chiefs",
+            "home_team": "Denver Broncos", "commence_time": "2026-12-18T18:00:00Z",
+        },
+        {
+            "id": "odds-sat", "away_team": "Baltimore Ravens",
+            "home_team": "Cincinnati Bengals", "commence_time": "2026-12-19T18:00:00Z",
+        },
+    ]
+    for event in odds_games:
+        event["bookmakers"] = [{
+            "key": "fanduel",
+            "markets": [
+                {"key": "totals", "outcomes": [{"name": "Over", "point": 44.0}]},
+                {"key": "spreads", "outcomes": [{"name": event["home_team"], "point": -3.0}]},
+            ],
+        }]
+    scoreboard_games = [
+        {
+            "id": event["id"].replace("odds", "espn"),
+            "competitions": [{
+                "date": event["commence_time"],
+                "competitors": [
+                    {"homeAway": side, "team": {
+                        "displayName": event[f"{side}_team"],
+                        "abbreviation": live_inputs.normalize_team(event[f"{side}_team"]),
+                    }}
+                    for side in ("away", "home")
+                ],
+            }],
+        }
+        for event in odds_games
+    ]
+    unrelated = {
+        "id": "next-week",
+        "competitions": [{
+            "date": "2026-12-27T18:00:00Z",
+            "competitors": [
+                {"homeAway": "away", "team": {"displayName": "Buffalo Bills", "abbreviation": "BUF"}},
+                {"homeAway": "home", "team": {"displayName": "Miami Dolphins", "abbreviation": "MIA"}},
+            ],
+        }],
+    }
+
+    def scoreboard(url):
+        assert urlparse(url).path.endswith("/scoreboard")
+        assert parse_qs(urlparse(url).query)["dates"] == ["20261215-20261224"]
+        events = scoreboard_games + [unrelated] * 14 if mode.startswith("expanded") else [unrelated] * 16
+        return {"season": {"year": 2026}, "week": {"number": 16}, "events": events}
+
+    monkeypatch.setattr(live_inputs, "http_json", scoreboard)
+    odds_events = odds_games + [
+        {**odds_games[0], "id": f"future-{i}", "commence_time": "2027-01-01T18:00:00Z"}
+        for i in range(29)
+    ]
+    monkeypatch.setattr(production, "pull_fanduel_odds", lambda: (
+        odds_events, {"odds_api_status": "OK", "odds_events_returned": 31},
+    ))
+    predictions = pd.DataFrame([
+        {"away_team": "KC", "home_team": "DEN", "projection": 47.0},
+        {"away_team": "BAL", "home_team": "CIN", "projection": 48.0},
+    ]) if "no_predictions" not in mode else pd.DataFrame()
+    monkeypatch.setattr(production, "load_predictions", lambda *_: predictions)
+    monkeypatch.setattr(production, "pull_injuries", lambda: {})
+    monkeypatch.setattr(production, "load_context", pd.DataFrame)
+    monkeypatch.setattr(production, "load_scoring_ppg", lambda *_: {})
+    monkeypatch.setattr(production, "pull_weather", lambda _: {})
+
+    games, audit = production.build_slate(2026, 15)
+    production.write_outputs(games, audit)
+
+    assert audit["odds_events_returned"] == 31
+    assert audit["espn_events"] == 16
+    assert audit["matched_games"] == len(games) == 2
+    assert audit["odds_fallback_events"] == (0 if mode.startswith("expanded") else 2)
+    assert {game["matchup"] for game in games} == {"KC @ DEN", "BAL @ CIN"}
+    assert {game["game_id"] for game in games} == {
+        f"{'espn' if mode.startswith('expanded') else 'odds'}-fri",
+        f"{'espn' if mode.startswith('expanded') else 'odds'}-sat",
+    }
+    assert all(game["fd_main"] == 44.0 and game["spread"] == -3.0 for game in games)
+    report = Path("results/README.md").read_text()
+    assert "- Matched games: 2" in report
+    assert "Fri 1:00 PM" in report and "Sat 1:00 PM" in report
+    if "no_predictions" in mode:
+        assert all(game["decision"] == "PASS" and "DATA_MISSING" in game["flags"] for game in games)
+    else:
+        assert all("DATA_MISSING" not in game["flags"] for game in games)
+        assert [game["model_projection"] for game in games] == [47.0, 48.0]
+
+
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [
+        (datetime(2027, 1, 1, 2, tzinfo=timezone.utc), "20261229-20270107"),
+        (datetime(2026, 3, 8, 7, tzinfo=timezone.utc), "20260306-20260315"),
+    ],
+)
+def test_scoreboard_date_window_uses_eastern_calendar(monkeypatch, now, expected):
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+    monkeypatch.setattr(live_inputs, "datetime", FrozenDatetime)
+    requested = []
+
+    def scoreboard(url):
+        requested.append(url)
+        return {"season": {"year": 2026}, "week": {"number": 16}, "events": []}
+
+    monkeypatch.setattr(live_inputs, "http_json", scoreboard)
+    assert live_inputs.detect_current_slate()[2] == []
+    assert len(requested) == 1
+    assert parse_qs(urlparse(requested[0]).query)["dates"] == [expected]
+
+
+@pytest.mark.parametrize(
+    ("updates", "eligible"),
+    [
+        ({}, True),
+        ({"commence_time": "2026-12-25T02:00:00Z"}, True),
+        ({"commence_time": "2026-12-25T02:00:01Z"}, False),
+        ({"commence_time": "2026-12-18T01:59:59Z"}, False),
+        ({"commence_time": "invalid"}, False),
+        ({"commence_time": None}, False),
+        ({"away_team": ""}, False),
+        ({"away_team": None}, False),
+        ({"home_team": 123}, False),
+        ({"away_team": "Unknown Team"}, False),
+        ({"home_team": "KC"}, False),
+    ],
+)
+def test_upcoming_odds_fallback_requires_valid_teams_and_seven_day_kickoff(updates, eligible):
+    event = {
+        "id": "odds-game", "away_team": "Kansas City Chiefs",
+        "home_team": "Denver Broncos", "commence_time": "2026-12-19T18:00:00Z",
+        **updates,
+    }
+    now = datetime(2026, 12, 18, 2, tzinfo=timezone.utc)
+    merged = production.include_upcoming_odds_games([], [event, event], now)
+    assert len(merged) == int(eligible)
+    if eligible:
+        assert merged[0]["game_id"] == "odds-game"
+        assert merged[0]["away_abbreviation"] == "KC"
+        assert merged[0]["home_abbreviation"] == "DEN"
+        assert "latitude" not in merged[0] and "roof_status" not in merged[0]
+
+
 def test_espn_odds_fallback_fills_only_missing_market_fields():
     scoreboard_events = [{
         "away_team": "Buffalo Bills",
