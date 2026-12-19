@@ -45,3 +45,19 @@ game_id,as_of_utc,away_team,home_team,first_observed_total,fd_main,spread,source
 401873136,2026-12-19T17:41:26+00:00,Dallas Cowboys,Los Angeles Rams,51.5,51.5,-3.5,the-odds-api/fanduel,fanduel
 401873138,2026-12-19T17:41:26+00:00,Detroit Lions,Minnesota Vikings,45.5,44.5,-4.5,the-odds-api/fanduel,fanduel
 401873139,2026-12-19T17:41:26+00:00,New England Patriots,Kansas City Chiefs,37.5,37.5,-10.5,the-odds-api/fanduel,fanduel
+2026_15_SF_LAC,2026-12-19T18:07:59+00:00,SF,LAC,,,,the-odds-api/unavailable,
+2026_15_SEA_PHI,2026-12-19T18:07:59+00:00,SEA,PHI,39.5,39.5,11.5,the-odds-api/fanduel,fanduel
+2026_15_CHI_BUF,2026-12-19T18:07:59+00:00,CHI,BUF,55.5,55.5,-3.5,the-odds-api/fanduel,fanduel
+2026_15_CIN_CAR,2026-12-19T18:07:59+00:00,CIN,CAR,55.5,55.5,3.5,the-odds-api/fanduel,fanduel
+2026_15_MIA_GB,2026-12-19T18:07:59+00:00,MIA,GB,42.5,42.5,-13.5,the-odds-api/fanduel,fanduel
+2026_15_JAX_HOU,2026-12-19T18:07:59+00:00,JAX,HOU,40.5,40.5,-3.5,the-odds-api/fanduel,fanduel
+2026_15_CLE_NYG,2026-12-19T18:07:59+00:00,CLE,NYG,41.5,41.5,-3.0,the-odds-api/fanduel,fanduel
+2026_15_BAL_PIT,2026-12-19T18:07:59+00:00,BAL,PIT,39.5,39.5,-2.5,the-odds-api/fanduel,fanduel
+2026_15_NO_TB,2026-12-19T18:07:59+00:00,NO,TB,42.5,42.5,-6.5,the-odds-api/fanduel,fanduel
+2026_15_IND_TEN,2026-12-19T18:07:59+00:00,IND,TEN,47.5,47.5,1.5,the-odds-api/fanduel,fanduel
+2026_15_ATL_WAS,2026-12-19T18:07:59+00:00,ATL,WAS,41.5,41.5,-5.5,the-odds-api/fanduel,fanduel
+2026_15_NYJ_ARI,2026-12-19T18:07:59+00:00,NYJ,ARI,42.5,42.5,4.5,the-odds-api/fanduel,fanduel
+2026_15_DAL_LA,2026-12-19T18:07:59+00:00,DAL,LA,51.5,51.5,-3.5,the-odds-api/fanduel,fanduel
+2026_15_DEN_LV,2026-12-19T18:07:59+00:00,DEN,LV,44.5,44.5,6.5,the-odds-api/fanduel,fanduel
+2026_15_DET_MIN,2026-12-19T18:07:59+00:00,DET,MIN,44.5,44.5,-4.5,the-odds-api/fanduel,fanduel
+2026_15_NE_KC,2026-12-19T18:07:59+00:00,NE,KC,37.5,37.5,-10.5,the-odds-api/fanduel,fanduel
