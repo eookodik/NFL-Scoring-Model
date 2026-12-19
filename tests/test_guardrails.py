@@ -1001,6 +1001,7 @@ def test_slate_detection_uses_collected_schedule_when_espn_unavailable(tmp_path,
     assert (season, week, resolve_slate.production_cutoff(week)) == (2026, 15, 14)
     assert len(events) == 1
     assert events[0]["kickoff"] == "2026-12-19T17:00:00-05:00"
+    assert events[0]["source"] == "schedule"
 
 
 def test_week_15_generated_predictions_match_live_slate(tmp_path, monkeypatch):
@@ -1031,6 +1032,12 @@ def test_week_15_generated_predictions_match_live_slate(tmp_path, monkeypatch):
             ("ensemble_equal", 14, 35),
         ]
     ]).to_csv(generated / "advanced_predictions.csv", index=False)
+    Path("data/raw").mkdir(parents=True)
+    pd.DataFrame([
+        {"week": 15, "game_type": "REG", "away_team": away, "home_team": home}
+        for away, home, _, _, _ in fixtures
+    ] + [{"week": 16, "game_type": "REG", "away_team": "HOU", "home_team": "PHI"}]
+    ).to_csv("data/raw/schedule_2026.csv", index=False)
     events = [
         {"game_id": str(i), "away_team": away_name, "home_team": home_name,
          "away_abbreviation": away, "home_abbreviation": home, "kickoff": kickoff}
@@ -1044,6 +1051,8 @@ def test_week_15_generated_predictions_match_live_slate(tmp_path, monkeypatch):
          ]}]}
         for _, _, away_name, home_name, kickoff in fixtures
     ]
+    odds.append({"away_team": "Houston Texans", "home_team": "Philadelphia Eagles",
+                 "commence_time": "2026-12-25T01:15:00Z"})
     monkeypatch.setattr(production, "detect_current_slate", lambda: (2026, 16, events))
     monkeypatch.setattr(production, "pull_fanduel_odds", lambda: (odds, {}))
     monkeypatch.setattr(production, "pull_injuries", lambda: {})
@@ -1057,6 +1066,7 @@ def test_week_15_generated_predictions_match_live_slate(tmp_path, monkeypatch):
     assert all(g["model_projection"] == 48 and g["fd_main"] == 44.5 for g in games)
     report = Path("results/README.md").read_text()
     assert all(matchup in report for matchup in ("SEA @ PHI", "CHI @ BUF", "DAL @ LA", "NE @ KC"))
+    assert "HOU @ PHI" not in report
     assert "Sat 5:00 PM" in report and "Mon 8:15 PM" in report
 
 
@@ -1075,6 +1085,25 @@ def test_zero_match_audit_includes_team_names_and_prediction_keys(tmp_path, monk
     assert audit["matched_games"] == 0
     assert "Chicago Bears @ Buffalo Bills (chi@buf)" in Path("results/README.md").read_text()
     assert "prediction keys sea@phi" in Path("results/README.md").read_text()
+
+
+@pytest.mark.parametrize(("prediction_rows", "matched_games"), [(0, 2), (1, 0)])
+def test_production_exits_after_writing_an_unusable_slate(
+    tmp_path, monkeypatch, prediction_rows, matched_games
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["production.py", "--season", "2026", "--week", "15"])
+    monkeypatch.setattr(production, "detect_current_slate", lambda: (2026, 15, []))
+    audit = {
+        "season": 2026, "week": 15, "generated_at": "test",
+        "prediction_rows": prediction_rows, "matched_games": matched_games,
+        "odds_api_status": "OK", "odds_api_status_code": 200, "odds_events_returned": 0,
+        "espn_events": 0, "odds_key_detected": "present", "odds_sample_bookmaker_keys": [],
+    }
+    monkeypatch.setattr(production, "build_slate", lambda *_: ([], audit))
+    with pytest.raises(SystemExit, match="no prediction rows or matched games"):
+        production.main()
+    assert Path("results/README.md").exists()
 
 
 def test_missing_odds_key_is_reported_without_request(monkeypatch):

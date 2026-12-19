@@ -83,6 +83,7 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
                 )
                 events.append({
                     "game_id": str(game.get("game_id")),
+                    "source": "schedule",
                     "kickoff": kickoff.isoformat(),
                     "away_team": str(game.get("away_team")),
                     "home_team": str(game.get("home_team")),
@@ -105,6 +106,7 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
         address = venue.get("address") or {}
         events.append({
             "game_id": event.get("id"),
+            "source": "espn",
             "kickoff": competition.get("date") or event.get("date"),
             "away_team": away.get("team", {}).get("displayName") or away.get("team", {}).get("name"),
             "home_team": home.get("team", {}).get("displayName") or home.get("team", {}).get("name"),
