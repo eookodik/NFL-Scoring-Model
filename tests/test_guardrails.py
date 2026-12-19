@@ -980,6 +980,29 @@ def test_production_cutoff_tracks_active_week_and_rejects_stale_manual_value():
         resolve_slate.production_cutoff(15, "13")
 
 
+def test_slate_detection_uses_collected_schedule_when_espn_unavailable(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            now = datetime(2026, 12, 19, 17, 41, tzinfo=timezone.utc)
+            return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+    monkeypatch.setattr(live_inputs, "datetime", FrozenDatetime)
+    monkeypatch.setattr(live_inputs, "http_json", lambda _: None)
+    Path("data/raw").mkdir(parents=True)
+    pd.DataFrame([
+        {"game_id": "2026_15_SEA_PHI", "game_type": "REG", "week": 15,
+         "gameday": "2026-12-19", "gametime": "17:00", "away_team": "SEA", "home_team": "PHI"},
+        {"game_id": "2026_16_A_B", "game_type": "REG", "week": 16,
+         "gameday": "2026-12-26", "gametime": "13:00", "away_team": "CHI", "home_team": "BUF"},
+    ]).to_csv("data/raw/schedule_2026.csv", index=False)
+    season, week, events = live_inputs.detect_current_slate()
+    assert (season, week, resolve_slate.production_cutoff(week)) == (2026, 15, 14)
+    assert len(events) == 1
+    assert events[0]["kickoff"] == "2026-12-19T17:00:00-05:00"
+
+
 def test_week_15_generated_predictions_match_live_slate(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     now = datetime(2026, 12, 19, 17, 41, 27, tzinfo=timezone.utc)

@@ -78,9 +78,12 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
             for _, game in games.iterrows():
                 gameday = str(game.get("gameday") or "")
                 gametime = str(game.get("gametime") or "12:00")
+                kickoff = datetime.fromisoformat(f"{gameday}T{gametime}").replace(
+                    tzinfo=ZoneInfo("America/New_York")
+                )
                 events.append({
                     "game_id": str(game.get("game_id")),
-                    "kickoff": f"{gameday}T{gametime}:00",
+                    "kickoff": kickoff.isoformat(),
                     "away_team": str(game.get("away_team")),
                     "home_team": str(game.get("home_team")),
                     "away_abbreviation": str(game.get("away_team")),

@@ -54,6 +54,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
+      - name: Detect season
+        id: season
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          from scripts.live_inputs import detect_current_slate
+          season, _, _ = detect_current_slate()
+          print(f"season={season}")
+          PY
+      - name: Run collection
+        run: python scripts/collect.py --season "$SEASON"
+        env:
+          SEASON: ${{ inputs.season || steps.season.outputs.season }}
       - name: Detect current slate
         id: slate
         env:
@@ -68,10 +80,6 @@ jobs:
           print(f"week={week}")
           print(f"cutoff={production_cutoff(week, os.environ.get('REQUESTED_CUTOFF', ''))}")
           PY
-      - name: Run collection
-        run: python scripts/collect.py --season "$SEASON"
-        env:
-          SEASON: ${{ inputs.season || steps.slate.outputs.season || '2026' }}
       - name: Run baseline and advanced models
         run: |
           python scripts/audit.py

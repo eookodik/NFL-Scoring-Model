@@ -23,6 +23,8 @@ Run `python scripts/production.py --season 2026 --week 14` to generate `results/
 
 Production reads the generated `reports/generated/advanced_predictions.csv` (equal-weight ensemble), falling back to `baseline_<season>_through_w<week-1>.csv`. Files in `predictions/` are historical grading records, not production forecasts. The workflow trains through the week before the active slate; its optional manual cutoff must match that week. A run with no prediction rows or no matched games fails after writing its audit rather than publishing an empty slate.
 
+The workflow collects the schedule before its final week detection, so an unavailable ESPN scoreboard can fall back to the collected schedule. Manual runs on a non-main branch upload results as artifacts without committing them to main.
+
 The collection workflow includes Friday and Saturday refreshes at 15:00 and 20:30 UTC (10:00 AM and 3:30 PM EST), alongside its existing game-day runs. The active week's slate includes Friday and Saturday games, and started games retain their earlier predictions and are locked. These fixed UTC refreshes run one hour later in Eastern daylight time.
 
 ESPN's scoreboard is queried with an explicit date range from two days ago through seven days ahead in `America/New_York`, including Friday and Saturday games even when the default scoreboard rolls forward. Valid NFL Odds API matchups kicking off within the next seven days supplement missing ESPN events without duplicating ESPN games. Games without a model prediction are still evaluated but marked `DATA_MISSING` and passed; no projection or venue/weather data is invented. The audit keeps the original ESPN count and reports `odds_fallback_events` separately.
