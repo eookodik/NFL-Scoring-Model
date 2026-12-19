@@ -73,14 +73,20 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
         schedule = Path("data/raw/schedule_" + str(season) + ".csv")
         if schedule.exists():
             import pandas as pd
-            games = pd.read_csv(schedule)
+            games = pd.read_csv(schedule, dtype={"espn": "string"})
             games = games[(games["week"].eq(week)) & (games["game_type"].eq("REG"))].copy()
             for _, game in games.iterrows():
                 gameday = str(game.get("gameday") or "")
                 gametime = str(game.get("gametime") or "12:00")
+                kickoff = datetime.fromisoformat(f"{gameday}T{gametime}").replace(
+                    tzinfo=ZoneInfo("America/New_York")
+                )
+                espn_id = game.get("espn")
+                game_id = str(espn_id).removesuffix(".0") if pd.notna(espn_id) else str(game.get("game_id"))
                 events.append({
-                    "game_id": str(game.get("game_id")),
-                    "kickoff": f"{gameday}T{gametime}:00",
+                    "game_id": game_id,
+                    "source": "schedule",
+                    "kickoff": kickoff.isoformat(),
                     "away_team": str(game.get("away_team")),
                     "home_team": str(game.get("home_team")),
                     "away_abbreviation": str(game.get("away_team")),
@@ -102,6 +108,7 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
         address = venue.get("address") or {}
         events.append({
             "game_id": event.get("id"),
+            "source": "espn",
             "kickoff": competition.get("date") or event.get("date"),
             "away_team": away.get("team", {}).get("displayName") or away.get("team", {}).get("name"),
             "home_team": home.get("team", {}).get("displayName") or home.get("team", {}).get("name"),

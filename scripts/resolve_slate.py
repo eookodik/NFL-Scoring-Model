@@ -54,6 +54,15 @@ NAME_TO_ABBREVIATION = {
 }
 
 
+def production_cutoff(week: int, requested: str = "") -> int:
+    cutoff = max(1, week - 1)
+    if requested and int(requested) != cutoff:
+        raise ValueError(
+            f"Week {week} requires training cutoff {cutoff}; got {requested}"
+        )
+    return cutoff
+
+
 def normalize_team(name: str) -> str:
     """Return the nflverse team abbreviation for a full name or known alias."""
     normalized = normalize_name(name)

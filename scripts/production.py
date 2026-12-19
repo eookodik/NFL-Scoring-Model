@@ -145,6 +145,15 @@ def load_scoring_ppg(season: int, week: int) -> dict[str, float]:
     return scoring_ppg(schedule, week)
 
 
+def load_week_matchup_keys(season: int, week: int) -> set[str] | None:
+    path = Path(f"data/raw/schedule_{season}.csv")
+    if not path.exists():
+        return None
+    schedule = pd.read_csv(path)
+    active = schedule[schedule["week"].eq(week) & schedule["game_type"].eq("REG")]
+    return {matchup_key(row.away_team, row.home_team) for row in active.itertuples()}
+
+
 def context_for_game(context: pd.DataFrame, team: str) -> dict:
     if context.empty:
         return {}
@@ -270,6 +279,7 @@ def load_previous_games(path: str | Path = "results/nfl_slate.json") -> list[dic
 
 def include_upcoming_odds_games(
     events: list[dict], odds_events: list[dict], now: datetime | None = None,
+    active_keys: set[str] | None = None,
 ) -> list[dict]:
     """Supplement ESPN with valid NFL matchups kicking off in the next seven days."""
     now_utc = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
@@ -288,7 +298,7 @@ def include_upcoming_odds_games(
         ):
             continue
         key = matchup_key(away, home)
-        if key in keys:
+        if key in keys or (active_keys is not None and key not in active_keys):
             continue
         merged.append({
             "game_id": event.get("id") or f"odds:{key}:{event['commence_time']}",
@@ -305,16 +315,17 @@ def include_upcoming_odds_games(
 
 def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     """Build the whole active week, including Friday, Saturday, and started games."""
-    live_season, live_week, events = detect_current_slate()
-    season = live_season or season
-    week = live_week or week
+    _, _, events = detect_current_slate()
 
     predictions = load_predictions(season, week)
     odds_events, odds_diagnostics = pull_fanduel_odds()
-    espn_events = len(events)
+    espn_events = sum(event.get("source") != "schedule" for event in events)
+    schedule_events = len(events) - espn_events
+    original_events = len(events)
+    active_keys = load_week_matchup_keys(season, week)
     now = datetime.now(timezone.utc)
-    events = include_upcoming_odds_games(events, odds_events, now)
-    upcoming_odds_games = include_upcoming_odds_games([], odds_events, now)
+    events = include_upcoming_odds_games(events, odds_events, now, active_keys)
+    upcoming_odds_games = include_upcoming_odds_games([], odds_events, now, active_keys)
     prediction_rows = predictions.to_dict("records")
     # Keep upcoming Odds games visible even when the model week lacks a prediction.
     prediction_rows.extend(
@@ -402,10 +413,25 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         "status": "OK",
         "events": len(events),
         "espn_events": espn_events,
-        "odds_fallback_events": len(events) - espn_events,
+        "schedule_events": schedule_events,
+        "odds_fallback_events": len(events) - original_events,
         **odds_diagnostics,
         "prediction_rows": len(predictions),
         "matched_games": len(games),
+        "sample_event_matchups": [
+            f"{event.get('away_team')} @ {event.get('home_team')} "
+            f"({matchup_key(event.get('away_team') or '', event.get('home_team') or '')})"
+            for event in events[:3]
+        ],
+        "sample_odds_matchups": [
+            f"{event.get('away_team')} @ {event.get('home_team')} "
+            f"({matchup_key(event.get('away_team') or '', event.get('home_team') or '')})"
+            for event in odds_events[:3]
+        ],
+        "sample_prediction_keys": [
+            matchup_key(row.get("away_team") or "", row.get("home_team") or "")
+            for row in predictions.to_dict("records")[:3]
+        ],
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     games = preserve_started_games(games, load_previous_games())
@@ -521,11 +547,19 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         f"- Odds API status code: {audit.get('odds_api_status_code') or 'N/A'}",
         f"- Odds API events returned: {audit.get('odds_events_returned', 0)}",
         f"- ESPN events: {audit.get('espn_events', audit.get('events', 0))}",
+        f"- Schedule fallback events: {audit.get('schedule_events', 0)}",
         f"- ODDS_API_KEY: {audit.get('odds_key_detected', 'missing')}",
         f"- Sample bookmaker keys: {', '.join(audit.get('odds_sample_bookmaker_keys', [])) or 'none'}",
         f"- Matched games: {audit['matched_games']}",
         f"- Odds API message: {audit.get('odds_api_message') or 'None'}",
     ]
+    if audit["matched_games"] == 0:
+        lines.append(
+            "- Unmatched sample: events "
+            f"{'; '.join(audit.get('sample_event_matchups', [])) or 'none'}; "
+            f"odds {'; '.join(audit.get('sample_odds_matchups', [])) or 'none'}; "
+            f"prediction keys {', '.join(audit.get('sample_prediction_keys', [])) or 'none'}"
+        )
     lines += [
         "- FanDuel is preferred when available; other US bookmakers supply fallback market lines.",
         "- 3-point buy-down Overs are hypothetical alternate lines, not verified sportsbook offers.",
@@ -581,6 +615,10 @@ def main() -> None:
         "odds_key_detected": audit["odds_key_detected"],
         "sample_bookmaker_keys": audit["odds_sample_bookmaker_keys"],
     }))
+    if not audit["prediction_rows"] or not audit["matched_games"]:
+        raise SystemExit(
+            "Production slate has no prediction rows or matched games; see the live odds audit."
+        )
 
 
 if __name__ == "__main__":
