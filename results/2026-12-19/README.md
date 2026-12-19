@@ -1,6 +1,6 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 15  |  **Updated:** 2026-12-19T18:08:00+00:00
+**Season:** 2026  |  **Week:** 15  |  **Updated:** 2026-12-19T18:14:12+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 

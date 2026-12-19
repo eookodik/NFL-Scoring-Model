@@ -1,10 +1,10 @@
 {
   "season": 2026,
   "week": 15,
-  "generated_at": "2026-12-19T18:08:00+00:00",
+  "generated_at": "2026-12-19T18:14:12+00:00",
   "games": [
     {
-      "game_id": "2026_15_SF_LAC",
+      "game_id": "401873124",
       "kickoff": "2026-12-17T20:15:00-05:00",
       "away_team": "SF",
       "home_team": "LAC",
@@ -20,7 +20,7 @@
       "spread": null,
       "market_bookmaker": null,
       "spread_bookmaker": null,
-      "first_observed_total": null,
+      "first_observed_total": 50.5,
       "wind_mph": null,
       "starting_qb_status": null,
       "backup_qb": false,
@@ -46,7 +46,7 @@
       "top_tier": false
     },
     {
-      "game_id": "2026_15_SEA_PHI",
+      "game_id": "401873125",
       "kickoff": "2026-12-19T17:00:00-05:00",
       "away_team": "SEA",
       "home_team": "PHI",
@@ -84,7 +84,7 @@
       "top_tier": false
     },
     {
-      "game_id": "2026_15_CHI_BUF",
+      "game_id": "401873126",
       "kickoff": "2026-12-19T20:20:00-05:00",
       "away_team": "CHI",
       "home_team": "BUF",
@@ -100,7 +100,7 @@
       "spread": -3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
-      "first_observed_total": 55.5,
+      "first_observed_total": 56.5,
       "wind_mph": null,
       "starting_qb_status": null,
       "backup_qb": false,
@@ -120,7 +120,7 @@
       "top_tier": false
     },
     {
-      "game_id": "2026_15_ATL_WAS",
+      "game_id": "401873127",
       "kickoff": "2026-12-20T13:00:00-05:00",
       "away_team": "ATL",
       "home_team": "WAS",
@@ -156,7 +156,7 @@
       "top_tier": true
     },
     {
-      "game_id": "2026_15_IND_TEN",
+      "game_id": "401873131",
       "kickoff": "2026-12-20T13:00:00-05:00",
       "away_team": "IND",
       "home_team": "TEN",
@@ -192,7 +192,7 @@
       "top_tier": false
     },
     {
-      "game_id": "2026_15_NO_TB",
+      "game_id": "401873134",
       "kickoff": "2026-12-20T13:00:00-05:00",
       "away_team": "NO",
       "home_team": "TB",
@@ -228,7 +228,7 @@
       "top_tier": true
     },
     {
-      "game_id": "2026_15_BAL_PIT",
+      "game_id": "401873128",
       "kickoff": "2026-12-20T13:00:00-05:00",
       "away_team": "BAL",
       "home_team": "PIT",
@@ -264,7 +264,7 @@
       "top_tier": true
     },
     {
-      "game_id": "2026_15_JAX_HOU",
+      "game_id": "401873132",
       "kickoff": "2026-12-20T13:00:00-05:00",
       "away_team": "JAX",
       "home_team": "HOU",
@@ -280,7 +280,7 @@
       "spread": -3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
-      "first_observed_total": 40.5,
+      "first_observed_total": 41.5,
       "wind_mph": null,
       "starting_qb_status": null,
       "backup_qb": false,
@@ -300,7 +300,7 @@
       "top_tier": true
     },
     {
-      "game_id": "2026_15_MIA_GB",
+      "game_id": "401873133",
       "kickoff": "2026-12-20T13:00:00-05:00",
       "away_team": "MIA",
       "home_team": "GB",
@@ -338,7 +338,7 @@
       "top_tier": false
     },
     {
-      "game_id": "2026_15_CIN_CAR",
+      "game_id": "401873129",
       "kickoff": "2026-12-20T13:00:00-05:00",
       "away_team": "CIN",
       "home_team": "CAR",
@@ -374,7 +374,7 @@
       "top_tier": false
     },
     {
-      "game_id": "2026_15_CLE_NYG",
+      "game_id": "401873130",
       "kickoff": "2026-12-20T13:00:00-05:00",
       "away_team": "CLE",
       "home_team": "NYG",
@@ -410,7 +410,7 @@
       "top_tier": true
     },
     {
-      "game_id": "2026_15_NYJ_ARI",
+      "game_id": "401873135",
       "kickoff": "2026-12-20T16:05:00-05:00",
       "away_team": "NYJ",
       "home_team": "ARI",
@@ -446,7 +446,7 @@
       "top_tier": true
     },
     {
-      "game_id": "2026_15_DAL_LA",
+      "game_id": "401873136",
       "kickoff": "2026-12-20T16:25:00-05:00",
       "away_team": "DAL",
       "home_team": "LA",
@@ -482,7 +482,7 @@
       "top_tier": false
     },
     {
-      "game_id": "2026_15_DEN_LV",
+      "game_id": "401873137",
       "kickoff": "2026-12-20T16:25:00-05:00",
       "away_team": "DEN",
       "home_team": "LV",
@@ -518,7 +518,7 @@
       "top_tier": false
     },
     {
-      "game_id": "2026_15_DET_MIN",
+      "game_id": "401873138",
       "kickoff": "2026-12-20T20:20:00-05:00",
       "away_team": "DET",
       "home_team": "MIN",
@@ -534,7 +534,7 @@
       "spread": -4.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
-      "first_observed_total": 44.5,
+      "first_observed_total": 45.5,
       "wind_mph": null,
       "starting_qb_status": null,
       "backup_qb": false,
@@ -554,7 +554,7 @@
       "top_tier": false
     },
     {
-      "game_id": "2026_15_NE_KC",
+      "game_id": "401873139",
       "kickoff": "2026-12-21T20:15:00-05:00",
       "away_team": "NE",
       "home_team": "KC",
@@ -595,7 +595,7 @@
   "parlays": [
     [
       {
-        "game_id": "2026_15_ATL_WAS",
+        "game_id": "401873127",
         "kickoff": "2026-12-20T13:00:00-05:00",
         "away_team": "ATL",
         "home_team": "WAS",
@@ -631,7 +631,7 @@
         "top_tier": true
       },
       {
-        "game_id": "2026_15_NO_TB",
+        "game_id": "401873134",
         "kickoff": "2026-12-20T13:00:00-05:00",
         "away_team": "NO",
         "home_team": "TB",
@@ -667,7 +667,7 @@
         "top_tier": true
       },
       {
-        "game_id": "2026_15_BAL_PIT",
+        "game_id": "401873128",
         "kickoff": "2026-12-20T13:00:00-05:00",
         "away_team": "BAL",
         "home_team": "PIT",
@@ -705,7 +705,7 @@
     ],
     [
       {
-        "game_id": "2026_15_JAX_HOU",
+        "game_id": "401873132",
         "kickoff": "2026-12-20T13:00:00-05:00",
         "away_team": "JAX",
         "home_team": "HOU",
@@ -721,7 +721,7 @@
         "spread": -3.5,
         "market_bookmaker": "fanduel",
         "spread_bookmaker": "fanduel",
-        "first_observed_total": 40.5,
+        "first_observed_total": 41.5,
         "wind_mph": null,
         "starting_qb_status": null,
         "backup_qb": false,
@@ -741,7 +741,7 @@
         "top_tier": true
       },
       {
-        "game_id": "2026_15_CLE_NYG",
+        "game_id": "401873130",
         "kickoff": "2026-12-20T13:00:00-05:00",
         "away_team": "CLE",
         "home_team": "NYG",
@@ -777,7 +777,7 @@
         "top_tier": true
       },
       {
-        "game_id": "2026_15_NYJ_ARI",
+        "game_id": "401873135",
         "kickoff": "2026-12-20T16:05:00-05:00",
         "away_team": "NYJ",
         "home_team": "ARI",
@@ -854,6 +854,6 @@
       "sea@phi",
       "chi@buf"
     ],
-    "generated_at": "2026-12-19T18:08:00+00:00"
+    "generated_at": "2026-12-19T18:14:12+00:00"
   }
 }
