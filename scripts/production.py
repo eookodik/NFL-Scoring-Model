@@ -269,7 +269,7 @@ def load_previous_games(path: str | Path = "results/nfl_slate.json") -> list[dic
 
 
 def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
-    """Build the whole active week, including Saturday and already-started games."""
+    """Build the whole active week, including Friday, Saturday, and started games."""
     live_season, live_week, events = detect_current_slate()
     season = live_season or season
     week = live_week or week
