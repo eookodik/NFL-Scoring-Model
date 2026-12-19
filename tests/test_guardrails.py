@@ -458,12 +458,12 @@ def test_started_game_preserves_previous_prediction_and_locks_it():
     ("week", "saturday"),
     [(15, "2026-12-19"), (16, "2026-12-26"), (17, "2027-01-02")],
 )
-def test_saturday_doubleheader_is_published_and_preserved_on_refresh(
+def test_friday_and_saturday_games_are_published_and_preserved_on_refresh(
     tmp_path, monkeypatch, week, saturday
 ):
     monkeypatch.chdir(tmp_path)
     sat = datetime.fromisoformat(saturday).replace(tzinfo=timezone.utc)
-    clock = [sat + timedelta(hours=15)]
+    clock = [sat - timedelta(days=1) + timedelta(hours=15)]
 
     class FrozenDatetime(datetime):
         @classmethod
@@ -474,6 +474,7 @@ def test_saturday_doubleheader_is_published_and_preserved_on_refresh(
     monkeypatch.setattr(guardrails, "datetime", FrozenDatetime)
     fixtures = [
         ("thu", "BUF", "MIA", sat - timedelta(days=2) + timedelta(hours=23)),
+        ("fri", "KC", "DEN", sat - timedelta(days=1) + timedelta(hours=18)),
         ("sat-early", "BAL", "CIN", sat + timedelta(hours=18)),
         ("sat-late", "DAL", "PHI", sat + timedelta(hours=22)),
         ("sun", "GB", "CHI", sat + timedelta(days=1, hours=18)),
@@ -512,8 +513,19 @@ def test_saturday_doubleheader_is_published_and_preserved_on_refresh(
     games, audit = production.build_slate(2026, week)
     production.write_outputs(games, audit)
     assert {game["game_id"] for game in games} == {item[0] for item in fixtures}
+    assert next(game for game in games if game["game_id"] == "fri")["decision"] != "PASS"
     assert all(game["decision"] != "PASS" for game in games if game["game_id"].startswith("sat"))
+    assert "Fri 1:00 PM |" in Path("results/README.md").read_text()
     assert "Sat 1:00 PM |" in Path("results/README.md").read_text()
+
+    predictions.loc[predictions["away_team"].eq("KC"), "projection"] = 40.0
+    clock[0] = sat - timedelta(days=1) + timedelta(hours=20, minutes=30)
+    games, audit = production.build_slate(2026, week)
+    production.write_outputs(games, audit)
+    friday = next(game for game in games if game["game_id"] == "fri")
+    assert friday["ensemble_projection"] == 47.0
+    assert friday["decision"] == "PASS"
+    assert "GAME_LOCK" in friday["flags"]
 
     predictions.loc[predictions["away_team"].eq("BAL"), "projection"] = 40.0
     predictions.loc[predictions["away_team"].eq("DAL"), "projection"] = 50.0
@@ -523,6 +535,8 @@ def test_saturday_doubleheader_is_published_and_preserved_on_refresh(
     published = {game["game_id"]: game for game in json.loads(
         Path("results/nfl_slate.json").read_text()
     )["games"]}
+    assert published["fri"]["ensemble_projection"] == 47.0
+    assert "GAME_LOCK" in published["fri"]["flags"]
     assert published["sat-early"]["ensemble_projection"] == 47.0
     assert published["sat-early"]["decision"] == "PASS"
     assert "GAME_LOCK" in published["sat-early"]["flags"]
@@ -532,6 +546,9 @@ def test_saturday_doubleheader_is_published_and_preserved_on_refresh(
     predictions.loc[predictions["away_team"].eq("DAL"), "projection"] = 35.0
     clock[0] = sat + timedelta(days=1, hours=16)
     games, _ = production.build_slate(2026, week)
+    friday = next(game for game in games if game["game_id"] == "fri")
+    assert friday["ensemble_projection"] == 47.0
+    assert "GAME_LOCK" in friday["flags"]
     late = next(game for game in games if game["game_id"] == "sat-late")
     assert late["ensemble_projection"] == 50.0
     assert late["decision"] == "PASS"

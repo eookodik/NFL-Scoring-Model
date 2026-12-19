@@ -21,7 +21,7 @@ Advanced models and input schemas have been added; execution and data quality mu
 
 Run `python scripts/production.py --season 2026 --week 14` to generate `results/README.md` and `results/nfl_slate.json`. The production layer applies guardrails, live FanDuel totals/spreads when `ODDS_API_KEY` is available, ESPN injuries, and Open-Meteo weather. Missing live data is marked as `DATA_MISSING`; no missing-critical-input Over is recommended.
 
-The collection workflow includes Saturday refreshes at 15:00 and 20:30 UTC (10:00 AM and 3:30 PM EST), alongside its existing game-day runs. The active week's slate includes Saturday games, and started games retain their earlier predictions and are locked.
+The collection workflow includes Friday and Saturday refreshes at 15:00 and 20:30 UTC (10:00 AM and 3:30 PM EST), alongside its existing game-day runs. The active week's slate includes Friday and Saturday games, and started games retain their earlier predictions and are locked. These fixed UTC refreshes run one hour later in Eastern daylight time.
 
 ## Performance grading
 
