@@ -1,6 +1,6 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 15  |  **Updated:** 2026-12-20T14:07:38+00:00
+**Season:** 2026  |  **Week:** 15  |  **Updated:** 2026-12-20T16:01:22+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
@@ -60,10 +60,10 @@
 | Sun 1:00 PM | ATL @ WAS | 43.5 | 40.5 | 43.0 | 2.47 | PASS | STYLE=+0.00 |
 | Sun 1:00 PM | BAL @ PIT | 39.5 | 36.5 | 39.2 | 2.71 | LEAN | STYLE=+0.00 |
 | Sun 1:00 PM | CIN @ CAR | 55.5 | 52.5 | 57.5 | 5.00 | TOP PRIORITY | STYLE=+0.61 |
-| Sun 1:00 PM | CLE @ NYG | 41.5 | 38.5 | 40.7 | 2.24 | PASS | STYLE=+0.00 |
+| Sun 1:00 PM | CLE @ NYG | 40.5 | 37.5 | 40.0 | 2.49 | PASS | STYLE=+0.00 |
 | Sun 1:00 PM | IND @ TEN | 46.5 | 43.5 | 45.2 | 1.74 | PASS | STYLE=+0.00 |
 | Sun 1:00 PM | JAX @ HOU | 40.5 | 37.5 | 36.5 | -1.00 | PASS | QB_OUT, STYLE=-0.45, AWAY_QB_UNAVAILABLE |
-| Sun 1:00 PM | MIA @ GB | 43.5 | 40.5 | 42.5 | 2.02 | PASS | BLOWOUT, STYLE=+0.22, AWAY_QB_UNAVAILABLE |
+| Sun 1:00 PM | MIA @ GB | 44.5 | 41.5 | 43.3 | 1.77 | PASS | BLOWOUT, STYLE=+0.22, AWAY_QB_UNAVAILABLE |
 | Sun 1:00 PM | NO @ TB | 43.5 | 40.5 | 38.2 | -2.25 | PASS | QB_OUT, STYLE=+0.19, AWAY_QB_UNAVAILABLE |
 | Sun 4:05 PM | NYJ @ ARI | 43.5 | 40.5 | 40.6 | 0.10 | PASS | STYLE=-1.16, HOME_QB_UNAVAILABLE |
 | Sun 4:25 PM | DAL @ LA | 51.5 | 48.5 | 53.5 | 5.00 | TOP PRIORITY | STYLE=+0.00 |
