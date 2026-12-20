@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -114,6 +116,8 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
             "home_team": home.get("team", {}).get("displayName") or home.get("team", {}).get("name"),
             "away_abbreviation": away.get("team", {}).get("abbreviation"),
             "home_abbreviation": home.get("team", {}).get("abbreviation"),
+            "away_espn_team_id": away.get("team", {}).get("id"),
+            "home_espn_team_id": home.get("team", {}).get("id"),
             "venue": venue.get("fullName"),
             "roof_status": venue.get("indoor") and "DOME" or "OUTDOOR",
             "latitude": venue.get("location", {}).get("latitude") or address.get("latitude"),
@@ -128,23 +132,116 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
 def pull_injuries() -> dict[str, dict]:
     try:
         data = http_json(ESPN_INJURIES)
-    except Exception:
+    except Exception as exc:
+        warnings.warn(f"ESPN injury feed unavailable: {exc}")
         return {}
     injuries = {}
-    for team in data.get("teams", data if isinstance(data, list) else []):
-        team_name = team.get("displayName") or team.get("name")
-        abbreviation = team.get("abbreviation")
+    groups = data if isinstance(data, list) else data.get("injuries", data.get("teams", []))
+    for team in groups:
+        team_info = team.get("team") or team
+        team_name = team_info.get("displayName") or team_info.get("name")
+        abbreviation = team_info.get("abbreviation")
         for injury in team.get("injuries", []):
             athlete = injury.get("athlete") or {}
+            athlete_team = (athlete.get("team") or {}).get("abbreviation")
             status = (injury.get("status") or injury.get("designation") or "").upper()
-            position = athlete.get("position", {})
+            position = athlete.get("position") or {}
             position_name = position.get("abbreviation") or position.get("name") or ""
             if position_name.upper() in ("QB", "QUARTERBACK"):
-                injuries[abbreviation or team_name] = {
+                team_key = athlete_team or abbreviation or team_name
+                if not team_key:
+                    continue
+                row = {
                     "starting_qb_status": status,
                     "backup_qb": status in ("OUT", "DOUBTFUL"),
+                    "athlete_id": str(athlete.get("id") or ""),
                 }
+                entry = injuries.setdefault(str(team_key).upper(), {"qb_injuries": []})
+                entry["qb_injuries"].append(row)
     return injuries
+
+
+def verify_questionable_qb(event: dict, side: str, injury: dict, season: int) -> dict:
+    """Confirm a specific questionable QB only from explicit game-specific status."""
+    candidates = injury.get("qb_injuries")
+    if candidates is None:
+        candidates = [injury] if injury else []
+    if not candidates:
+        return {}
+    severity = {"OUT": 3, "DOUBTFUL": 2, "QUESTIONABLE": 1}
+    result = dict(max(candidates, key=lambda row: severity.get(row.get("starting_qb_status"), 0)))
+    if result.get("starting_qb_status") not in severity:
+        return result
+    team_id = event.get(f"{side}_espn_team_id")
+    game_id = event.get("game_id")
+    try:
+        kickoff = datetime.fromisoformat(str(event.get("kickoff") or "").replace("Z", "+00:00"))
+        pregame = kickoff.tzinfo is not None and datetime.now(timezone.utc) < kickoff
+    except ValueError:
+        pregame = False
+    if not team_id or not game_id or event.get("source") != "espn" or not pregame:
+        result["qb_verification"] = "UNAVAILABLE"
+        return result
+    depth_url = (
+        "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/"
+        f"seasons/{season}/teams/{team_id}/depthcharts"
+    )
+    try:
+        depth = http_json(depth_url)
+    except Exception as exc:
+        warnings.warn(f"QB verification unavailable for {game_id} {side}: {exc}")
+        result["qb_verification"] = "UNAVAILABLE"
+        return result
+    starters = set()
+    for chart in depth.get("items", []):
+        for position in chart.get("positions", []):
+            pos = position.get("position") or {}
+            if str(pos.get("abbreviation", "")).upper() != "QB":
+                continue
+            for entry in position.get("athletes", []):
+                if str(entry.get("rank")) != "1":
+                    continue
+                athlete = entry.get("athlete") or {}
+                ref = athlete.get("$ref", "")
+                match = re.search(r"/athletes/(\d+)", ref)
+                if match:
+                    starters.add(match.group(1))
+                elif athlete.get("id"):
+                    starters.add(str(athlete["id"]))
+    if len(starters) != 1:
+        result["qb_verification"] = "UNCONFIRMED"
+        return result
+    athlete_id = next(iter(starters))
+    matching = [row for row in candidates if row.get("athlete_id") == athlete_id]
+    if not matching:
+        return {"qb_verification": "STARTER_NOT_LISTED"}
+    result = dict(max(matching, key=lambda row: severity.get(row.get("starting_qb_status"), 0)))
+    if result.get("starting_qb_status") != "QUESTIONABLE":
+        result["qb_verification"] = "STARTER_MATCHED"
+        return result
+    try:
+        summary = http_json(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={game_id}")
+    except Exception as exc:
+        warnings.warn(f"QB verification unavailable for {game_id} {side}: {exc}")
+        result["qb_verification"] = "UNAVAILABLE"
+        return result
+    abbreviation = str(event.get(f"{side}_abbreviation") or "").upper()
+    statuses = [
+        str(item.get("status") or "").strip().upper()
+        for group in summary.get("injuries", [])
+        if str((group.get("team") or {}).get("abbreviation") or "").upper() == abbreviation
+        for item in group.get("injuries", [])
+        if str((item.get("athlete") or {}).get("id") or "") == athlete_id
+    ]
+    result["qb_verification"] = "UNCONFIRMED"
+    if statuses and all(status in {"ACTIVE", "CLEARED", "AVAILABLE"} for status in statuses):
+        result["starting_qb_status"] = "ACTIVE"
+        result["qb_verification"] = "CONFIRMED_ACTIVE"
+    elif any(status in ("OUT", "DOUBTFUL") for status in statuses):
+        result["starting_qb_status"] = "OUT" if "OUT" in statuses else "DOUBTFUL"
+        result["backup_qb"] = True
+        result["qb_verification"] = "GAME_STATUS"
+    return result
 
 
 def pull_weather(event: dict) -> dict:

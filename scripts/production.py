@@ -20,7 +20,9 @@ try:
         pull_injuries,
         pull_weather,
         update_market_log,
+        verify_questionable_qb,
     )
+    from .recent_style import load_recent_style, style_adjustment
     from .resolve_slate import TEAM_ALIASES, match_game, matchup_key, normalize_team
 except ImportError:
     from guardrails import classify_slate
@@ -31,7 +33,9 @@ except ImportError:
         pull_injuries,
         pull_weather,
         update_market_log,
+        verify_questionable_qb,
     )
+    from recent_style import load_recent_style, style_adjustment
     from resolve_slate import TEAM_ALIASES, match_game, matchup_key, normalize_team
 
 
@@ -419,6 +423,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     context = load_context()
     offense_ppg = load_scoring_ppg(season, week)
     abilities, league = load_matchup_abilities(season, week)
+    recent, recent_league = load_recent_style(season, week)
 
     games = []
     for prediction in prediction_rows:
@@ -444,8 +449,18 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             str(event.get("home_abbreviation") or home),
             str(event.get("game_id")),
         )
-        injury = injuries.get(str(event.get("away_abbreviation") or "").upper()) or {}
-        injury.update(injuries.get(str(event.get("home_abbreviation") or "").upper()) or {})
+        away_injury = verify_questionable_qb(
+            event, "away", injuries.get(str(event.get("away_abbreviation") or "").upper()) or {}, season
+        )
+        home_injury = verify_questionable_qb(
+            event, "home", injuries.get(str(event.get("home_abbreviation") or "").upper()) or {}, season
+        )
+        severity = {"OUT": 2, "DOUBTFUL": 1}
+        injury = max((away_injury, home_injury),
+                     key=lambda item: severity.get(item.get("starting_qb_status"), 0))
+        away_style = style_adjustment(recent.get(away.upper(), {}), recent.get(home.upper(), {}), recent_league)
+        home_style = style_adjustment(recent.get(home.upper(), {}), recent.get(away.upper(), {}), recent_league)
+        style = None if away_style is None or home_style is None else away_style + home_style
 
         projected = _number(prediction.get("projection"))
         raw_away_projection = _number(prediction.get("away_projection"))
@@ -477,6 +492,12 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "home_projection": adjusted_home,
             "away_defense_injury_nudge": away_nudge,
             "home_defense_injury_nudge": home_nudge,
+            "style_adjustment": style,
+            "away_recent_style": recent.get(away.upper()),
+            "home_recent_style": recent.get(home.upper()),
+            "recent_style_league": recent_league or None,
+            "away_qb_verification": away_injury.get("qb_verification"),
+            "home_qb_verification": home_injury.get("qb_verification"),
             **market_lines,
             "first_observed_total": first_total,
             "wind_mph": weather.get("wind_mph"),
@@ -556,6 +577,12 @@ def full_slate_table(games: list[dict]) -> str:
             flags.append(f"MARKET_SOURCE={bookmaker}")
         if game.get("projection_source") == "upstream_model":
             flags.append("PROJECTION_SOURCE=upstream_model")
+        style = _number(game.get("style_adjustment"))
+        flags.append("STYLE_UNAVAILABLE" if style is None else f"STYLE={style:+.2f}")
+        for side in ("away", "home"):
+            verification = game.get(f"{side}_qb_verification")
+            if verification:
+                flags.append(f"{side.upper()}_QB_{verification}")
         notes = ", ".join(flags) if flags else "None"
         lines.append(
             f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "

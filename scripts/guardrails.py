@@ -94,6 +94,8 @@ def apply_guardrails(game: Mapping) -> dict:
         upper_bound = main_total + 5.0
         if buy_down is not None:
             upper_bound = min(upper_bound, buy_down + 5.0)
+        style = _number(row.get("style_adjustment"), 0.0)
+        projection += min(2.5, max(-2.5, style))
         projection = min(max(projection, main_total - 5.0), upper_bound)
     if projection is not None:
         projection -= qb_deduction
