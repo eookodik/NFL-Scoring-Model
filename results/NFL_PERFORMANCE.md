@@ -7,27 +7,28 @@ Lines are model-recommended totals, not verified sportsbook offers.
 Week 13 picks are a retrospective transcription, not independently verified as pre-kickoff.
 Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS withdraws a pick.
 
-## Last Slate (2026-12-14)
+## Last Slate (2026-12-19)
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
 | TOP PRIORITY | 0 | 0 | 0 | 0 | — |
 | PLAY | 0 | 0 | 0 | 0 | — |
 | STRONG LEAN | 1 | 0 | 0 | 0 | 100.0% |
-| LEAN | 0 | 0 | 0 | 0 | — |
+| LEAN | 1 | 0 | 0 | 0 | 100.0% |
 
 | Matchup | Pick | Tier | Score | Total | Result |
 |---|---|---|---:|---:|---|
-| PIT @ JAX | OVER 34.5 | STRONG LEAN | 9-27 | 36 | WIN |
+| SEA @ PHI | OVER 36.5 | LEAN | 25-17 | 42 | WIN |
+| CHI @ BUF | OVER 52.5 | STRONG LEAN | 28-34 | 62 | WIN |
 
 ## Current NFL Week (15)
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 0 | 0 | 0 | 6 | — |
+| TOP PRIORITY | 0 | 0 | 0 | 2 | — |
 | PLAY | 0 | 0 | 0 | 0 | — |
-| STRONG LEAN | 0 | 0 | 0 | 0 | — |
-| LEAN | 0 | 0 | 0 | 2 | — |
+| STRONG LEAN | 1 | 0 | 0 | 1 | 100.0% |
+| LEAN | 1 | 0 | 0 | 1 | 100.0% |
 
 ## Week 13–14 Historical
 
@@ -64,7 +65,9 @@ Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 4 | 1 | 0 | 6 | 80.0% |
+| TOP PRIORITY | 4 | 1 | 0 | 2 | 80.0% |
 | PLAY | 1 | 0 | 0 | 0 | 100.0% |
-| STRONG LEAN | 6 | 3 | 0 | 0 | 66.7% |
-| LEAN | 2 | 2 | 0 | 2 | 50.0% |
+| STRONG LEAN | 7 | 3 | 0 | 1 | 70.0% |
+| LEAN | 3 | 2 | 0 | 1 | 60.0% |
+
+**Pending verification:** 4 pick(s) have no matching completed ESPN score.
