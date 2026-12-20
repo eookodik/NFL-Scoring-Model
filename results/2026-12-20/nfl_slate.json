@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 15,
-  "generated_at": "2026-12-20T17:28:12+00:00",
+  "generated_at": "2026-12-20T17:36:26+00:00",
   "games": [
     {
       "game_id": "401873124",
@@ -1085,15 +1085,15 @@
       "CHI @ BUF (chi@buf)"
     ],
     "sample_odds_matchups": [
-      "Atlanta Falcons @ Washington Commanders (atl@was)",
       "Baltimore Ravens @ Pittsburgh Steelers (bal@pit)",
-      "Cincinnati Bengals @ Carolina Panthers (cin@car)"
+      "Cincinnati Bengals @ Carolina Panthers (cin@car)",
+      "Miami Dolphins @ Green Bay Packers (mia@gb)"
     ],
     "sample_prediction_keys": [
       "sf@lac",
       "sea@phi",
       "chi@buf"
     ],
-    "generated_at": "2026-12-20T17:28:12+00:00"
+    "generated_at": "2026-12-20T17:36:26+00:00"
   }
 }
