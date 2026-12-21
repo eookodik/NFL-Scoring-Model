@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 15,
-  "generated_at": "2026-12-20T17:36:26+00:00",
+  "generated_at": "2026-12-21T19:53:42+00:00",
   "games": [
     {
       "game_id": "401873124",
@@ -185,11 +185,13 @@
       "favorite_offense_ppg": 22.076923076923077,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "QB_OUT",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873131",
@@ -247,11 +249,13 @@
       "favorite_offense_ppg": 20.615384615384617,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "QB_OUT",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873134",
@@ -309,11 +313,13 @@
       "favorite_offense_ppg": 22.76923076923077,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "QB_OUT",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873128",
@@ -371,11 +377,13 @@
       "favorite_offense_ppg": 20.23076923076923,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "QB_OUT",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873132",
@@ -433,11 +441,13 @@
       "favorite_offense_ppg": 24.153846153846153,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "QB_OUT",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873133",
@@ -496,11 +506,13 @@
       "elite_blowout_override": false,
       "flags": [
         "QB_OUT",
-        "BLOWOUT"
+        "BLOWOUT",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873129",
@@ -558,11 +570,13 @@
       "favorite_offense_ppg": 27.46153846153846,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "QB_OUT",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873130",
@@ -620,11 +634,13 @@
       "favorite_offense_ppg": 22.53846153846154,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "QB_OUT",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873135",
@@ -681,10 +697,13 @@
       "edge": 0.10145917100751944,
       "favorite_offense_ppg": 20.46153846153846,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873136",
@@ -741,10 +760,13 @@
       "edge": 5.0,
       "favorite_offense_ppg": 22.76923076923077,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "TOP PRIORITY",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873137",
@@ -801,10 +823,13 @@
       "edge": 3.511888277077759,
       "favorite_offense_ppg": 23.53846153846154,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "STRONG LEAN",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873138",
@@ -861,10 +886,13 @@
       "edge": 1.609366584358206,
       "favorite_offense_ppg": 19.53846153846154,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873139",
@@ -930,130 +958,7 @@
       "top_tier": false
     }
   ],
-  "parlays": [
-    [
-      {
-        "game_id": "401873136",
-        "kickoff": "2026-12-20T16:25:00-05:00",
-        "away_team": "DAL",
-        "home_team": "LA",
-        "matchup": "DAL @ LA",
-        "ensemble_projection": 60.42962873518718,
-        "model_projection": 51.41736104441725,
-        "projection_source": "matchup_ability",
-        "away_projection": 31.091732215158615,
-        "home_projection": 29.337896520028565,
-        "away_defense_injury_nudge": 0.0,
-        "home_defense_injury_nudge": 0.0,
-        "style_adjustment": 0.0,
-        "away_recent_style": {
-          "explosive_rate": 0.0748502994011976,
-          "red_zone_td_rate": 0.8333333333333334,
-          "pass_explosive_allowed_rate": 0.1337579617834395,
-          "offense_games": 5,
-          "defense_games": 5
-        },
-        "home_recent_style": {
-          "explosive_rate": 0.046583850931677016,
-          "red_zone_td_rate": 0.47058823529411764,
-          "pass_explosive_allowed_rate": 0.0736196319018405,
-          "offense_games": 5,
-          "defense_games": 5
-        },
-        "recent_style_league": {
-          "explosive_rate": 0.06115281743039345,
-          "red_zone_td_rate": 0.5664768361798161,
-          "pass_explosive_allowed_rate": 0.0934328265429819
-        },
-        "away_qb_verification": null,
-        "home_qb_verification": null,
-        "fd_main": 51.5,
-        "buy_down_over": 48.5,
-        "spread": -3.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": 51.5,
-        "wind_mph": null,
-        "starting_qb_status": "ACTIVE",
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "away_ppg": 29.615384615384617,
-        "home_ppg": 22.76923076923077,
-        "league_ppg": 23.141826923076923,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 53.5,
-        "edge": 5.0,
-        "favorite_offense_ppg": 22.76923076923077,
-        "elite_blowout_override": false,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "TOP PRIORITY",
-        "top_tier": true
-      },
-      {
-        "game_id": "401873137",
-        "kickoff": "2026-12-20T16:25:00-05:00",
-        "away_team": "DEN",
-        "home_team": "LV",
-        "matchup": "DEN @ LV",
-        "ensemble_projection": 48.65635690462675,
-        "model_projection": 44.49258837742951,
-        "projection_source": "matchup_ability",
-        "away_projection": 28.847463859138813,
-        "home_projection": 19.808893045487938,
-        "away_defense_injury_nudge": 0.0,
-        "home_defense_injury_nudge": 0.0,
-        "style_adjustment": -0.5272009490789287,
-        "away_recent_style": {
-          "explosive_rate": 0.05167173252279635,
-          "red_zone_td_rate": 0.7222222222222222,
-          "pass_explosive_allowed_rate": 0.07738095238095238,
-          "offense_games": 5,
-          "defense_games": 5
-        },
-        "home_recent_style": {
-          "explosive_rate": 0.0594059405940594,
-          "red_zone_td_rate": 0.38461538461538464,
-          "pass_explosive_allowed_rate": 0.11842105263157894,
-          "offense_games": 5,
-          "defense_games": 5
-        },
-        "recent_style_league": {
-          "explosive_rate": 0.06115281743039345,
-          "red_zone_td_rate": 0.5664768361798161,
-          "pass_explosive_allowed_rate": 0.0934328265429819
-        },
-        "away_qb_verification": null,
-        "home_qb_verification": null,
-        "fd_main": 44.5,
-        "buy_down_over": 41.5,
-        "spread": 6.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": 44.5,
-        "wind_mph": null,
-        "starting_qb_status": "ACTIVE",
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "away_ppg": 23.53846153846154,
-        "home_ppg": 23.76923076923077,
-        "league_ppg": 23.141826923076923,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 45.01188827707776,
-        "edge": 3.511888277077759,
-        "favorite_offense_ppg": 23.53846153846154,
-        "elite_blowout_override": false,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "STRONG LEAN",
-        "top_tier": true
-      }
-    ]
-  ],
+  "parlays": [],
   "audit": {
     "season": 2026,
     "week": 15,
@@ -1064,7 +969,7 @@
     "odds_fallback_events": 0,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 29,
+    "odds_events_returned": 17,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -1085,15 +990,15 @@
       "CHI @ BUF (chi@buf)"
     ],
     "sample_odds_matchups": [
-      "Baltimore Ravens @ Pittsburgh Steelers (bal@pit)",
-      "Cincinnati Bengals @ Carolina Panthers (cin@car)",
-      "Miami Dolphins @ Green Bay Packers (mia@gb)"
+      "New England Patriots @ Kansas City Chiefs (ne@kc)",
+      "Houston Texans @ Philadelphia Eagles (hou@phi)",
+      "Green Bay Packers @ Chicago Bears (gb@chi)"
     ],
     "sample_prediction_keys": [
       "sf@lac",
       "sea@phi",
       "chi@buf"
     ],
-    "generated_at": "2026-12-20T17:36:26+00:00"
+    "generated_at": "2026-12-21T19:53:42+00:00"
   }
 }
