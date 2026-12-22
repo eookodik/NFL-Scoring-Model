@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-22T19:28:15+00:00",
+  "generated_at": "2026-12-22T23:28:20+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -100,8 +100,8 @@
       },
       "away_qb_verification": null,
       "home_qb_verification": null,
-      "fd_main": 49.5,
-      "buy_down_over": 46.5,
+      "fd_main": 48.5,
+      "buy_down_over": 45.5,
       "spread": -3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
@@ -116,8 +116,8 @@
       "home_ppg": 27.5,
       "league_ppg": 23.113839285714285,
       "qb_deduction": 0.0,
-      "adjusted_projection": 50.22909406128984,
-      "edge": 3.7290940612898424,
+      "adjusted_projection": 49.47909406128984,
+      "edge": 3.9790940612898424,
       "favorite_offense_ppg": 27.5,
       "elite_blowout_override": false,
       "flags": [],
@@ -1251,8 +1251,8 @@
         },
         "away_qb_verification": null,
         "home_qb_verification": null,
-        "fd_main": 49.5,
-        "buy_down_over": 46.5,
+        "fd_main": 48.5,
+        "buy_down_over": 45.5,
         "spread": -3.5,
         "market_bookmaker": "fanduel",
         "spread_bookmaker": "fanduel",
@@ -1267,8 +1267,8 @@
         "home_ppg": 27.5,
         "league_ppg": 23.113839285714285,
         "qb_deduction": 0.0,
-        "adjusted_projection": 50.22909406128984,
-        "edge": 3.7290940612898424,
+        "adjusted_projection": 49.47909406128984,
+        "edge": 3.9790940612898424,
         "favorite_offense_ppg": 27.5,
         "elite_blowout_override": false,
         "flags": [],
@@ -1288,7 +1288,7 @@
     "odds_fallback_events": 0,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 25,
+    "odds_events_returned": 32,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -1318,6 +1318,6 @@
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-22T19:28:15+00:00"
+    "generated_at": "2026-12-22T23:28:20+00:00"
   }
 }

@@ -1,12 +1,12 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-22T19:28:15+00:00
+**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-22T23:28:20+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
 | Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---:|---|---:|---:|---:|---:|---|
-| Fri 1:00 PM | #5 | GB @ CHI | 49.5 | 46.5 | 50.2 | 3.73 | STRONG LEAN |
+| Fri 1:00 PM | #5 | GB @ CHI | 48.5 | 45.5 | 49.5 | 3.98 | STRONG LEAN |
 | Fri 4:30 PM | #1 | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY |
 | Fri 8:15 PM | #6 | LA @ SEA | 40.5 | 37.5 | 40.2 | 2.72 | LEAN |
 | Sun 4:25 PM | #3 | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY |
@@ -17,7 +17,7 @@
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Fri 1:00 PM | GB @ CHI | 49.5 | 46.5 | 50.2 | 3.73 | STRONG LEAN |
+| Fri 1:00 PM | GB @ CHI | 48.5 | 45.5 | 49.5 | 3.98 | STRONG LEAN |
 | Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY |
 | Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY |
 | Sun 8:20 PM | JAX @ DAL | 54.5 | 51.5 | 56.5 | 5.00 | TOP PRIORITY |
@@ -27,7 +27,7 @@
 
 - Odds API status: OK
 - Odds API status code: 200
-- Odds API events returned: 25
+- Odds API events returned: 32
 - ESPN events: 0
 - Schedule fallback events: 16
 - ODDS_API_KEY: present
@@ -52,7 +52,7 @@
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Fri 1:00 PM | GB @ CHI | 49.5 | 46.5 | 50.2 | 3.73 | STRONG LEAN |
+| Fri 1:00 PM | GB @ CHI | 48.5 | 45.5 | 49.5 | 3.98 | STRONG LEAN |
 | Mon 8:15 PM | NYG @ DET | 49.5 | 46.5 | 51.2 | 4.69 | TOP PRIORITY |
 
 ## 4. Secondary LEANS
@@ -66,7 +66,7 @@
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision | Guardrail / Notes |
 |---|---|---:|---:|---:|---:|---|---|
 | Thu 8:15 PM | HOU @ PHI | 36.5 | 33.5 | 32.4 | -1.15 | PASS | QB_OUT, STYLE=-0.62, HOME_QB_UNAVAILABLE |
-| Fri 1:00 PM | GB @ CHI | 49.5 | 46.5 | 50.2 | 3.73 | STRONG LEAN | STYLE=+0.00 |
+| Fri 1:00 PM | GB @ CHI | 48.5 | 45.5 | 49.5 | 3.98 | STRONG LEAN | STYLE=+0.00 |
 | Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY | STYLE=+0.59 |
 | Fri 8:15 PM | LA @ SEA | 40.5 | 37.5 | 40.2 | 2.72 | LEAN | STYLE=-0.27 |
 | Sat 4:30 PM | CIN @ IND | 53.5 | 50.5 | 52.3 | 1.79 | PASS | STYLE=-0.39, AWAY_QB_UNAVAILABLE |
