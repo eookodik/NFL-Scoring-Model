@@ -1,22 +1,33 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 15  |  **Updated:** 2026-12-21T23:28:22+00:00
+**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-22T15:38:05+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
 | Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---:|---|---:|---:|---:|---:|---|
-| - | - | No actionable overs | N/A | N/A | N/A | N/A | PASS |
+| Fri 1:00 PM | #5 | GB @ CHI | 49.5 | 46.5 | 50.2 | 3.73 | STRONG LEAN |
+| Fri 4:30 PM | #1 | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY |
+| Fri 8:15 PM | #6 | LA @ SEA | 40.5 | 37.5 | 40.2 | 2.72 | LEAN |
+| Sun 4:25 PM | #3 | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY |
+| Sun 8:20 PM | #2 | JAX @ DAL | 54.5 | 51.5 | 56.5 | 5.00 | TOP PRIORITY |
+| Mon 8:15 PM | #4 | NYG @ DET | 49.5 | 46.5 | 51.2 | 4.69 | TOP PRIORITY |
 
 ## 2. TOP PRIORITY and STRONG LEAN
 
-_No top-tier Overs._
+| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
+|---|---|---:|---:|---:|---:|---|
+| Fri 1:00 PM | GB @ CHI | 49.5 | 46.5 | 50.2 | 3.73 | STRONG LEAN |
+| Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY |
+| Sun 8:20 PM | JAX @ DAL | 54.5 | 51.5 | 56.5 | 5.00 | TOP PRIORITY |
+| Mon 8:15 PM | NYG @ DET | 49.5 | 46.5 | 51.2 | 4.69 | TOP PRIORITY |
 
 ## Live odds audit
 
 - Odds API status: OK
 - Odds API status code: 200
-- Odds API events returned: 17
+- Odds API events returned: 16
 - ESPN events: 0
 - Schedule fallback events: 16
 - ODDS_API_KEY: present
@@ -29,29 +40,44 @@ _No top-tier Overs._
 
 ## 3. Ranked zero-overlap parlays
 
-No valid remaining NFL parlays (fewer than 2 qualifying games).
+### Parlay #1
+
+| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
+|---|---|---:|---:|---:|---:|---|
+| Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY |
+| Sun 8:20 PM | JAX @ DAL | 54.5 | 51.5 | 56.5 | 5.00 | TOP PRIORITY |
+
+### Parlay #2
+
+| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
+|---|---|---:|---:|---:|---:|---|
+| Fri 1:00 PM | GB @ CHI | 49.5 | 46.5 | 50.2 | 3.73 | STRONG LEAN |
+| Mon 8:15 PM | NYG @ DET | 49.5 | 46.5 | 51.2 | 4.69 | TOP PRIORITY |
 
 ## 4. Secondary LEANS
 
-_No secondary LEANs._
+| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
+|---|---|---:|---:|---:|---:|---|
+| Fri 8:15 PM | LA @ SEA | 40.5 | 37.5 | 40.2 | 2.72 | LEAN |
 
 ## Full Week Slate Breakdown
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision | Guardrail / Notes |
 |---|---|---:|---:|---:|---:|---|---|
-| Thu 8:15 PM | SF @ LAC | N/A | N/A | 44.8 | N/A | PASS | DATA_MISSING (fd_main, buy_down_over), GAME_LOCK, STYLE_UNAVAILABLE |
-| Sat 5:00 PM | SEA @ PHI | 39.5 | 36.5 | 39.3 | 2.78 | PASS | BLOWOUT, GAME_LOCK, STYLE_UNAVAILABLE |
-| Sat 8:20 PM | CHI @ BUF | 55.5 | 52.5 | 56.8 | 4.33 | PASS | GAME_LOCK, STYLE_UNAVAILABLE |
-| Sun 1:00 PM | ATL @ WAS | 43.5 | 40.5 | 37.0 | -3.53 | PASS | QB_OUT, GAME_LOCK, STYLE=+0.00, AWAY_QB_UNAVAILABLE |
-| Sun 1:00 PM | BAL @ PIT | 39.5 | 36.5 | 33.2 | -3.29 | PASS | QB_OUT, GAME_LOCK, STYLE=+0.00, HOME_QB_UNAVAILABLE |
-| Sun 1:00 PM | CIN @ CAR | 56.5 | 53.5 | 52.5 | -1.00 | PASS | QB_OUT, GAME_LOCK, STYLE=+0.61, HOME_QB_UNAVAILABLE |
-| Sun 1:00 PM | CLE @ NYG | 40.5 | 37.5 | 34.0 | -3.51 | PASS | QB_OUT, GAME_LOCK, STYLE=+0.00, AWAY_QB_UNAVAILABLE |
-| Sun 1:00 PM | IND @ TEN | 47.5 | 44.5 | 40.0 | -4.51 | PASS | QB_OUT, GAME_LOCK, STYLE=+0.00, AWAY_QB_UNAVAILABLE |
-| Sun 1:00 PM | JAX @ HOU | 40.5 | 37.5 | 36.5 | -1.00 | PASS | QB_OUT, GAME_LOCK, STYLE=-0.45, AWAY_QB_UNAVAILABLE |
-| Sun 1:00 PM | MIA @ GB | 44.5 | 41.5 | 37.3 | -4.23 | PASS | QB_OUT, BLOWOUT, GAME_LOCK, STYLE=+0.22, AWAY_QB_UNAVAILABLE |
-| Sun 1:00 PM | NO @ TB | 43.5 | 40.5 | 38.2 | -2.25 | PASS | QB_OUT, GAME_LOCK, STYLE=+0.19, AWAY_QB_UNAVAILABLE, HOME_QB_UNAVAILABLE |
-| Sun 4:05 PM | NYJ @ ARI | 43.5 | 40.5 | 40.6 | 0.10 | PASS | GAME_LOCK, STYLE=-1.16, HOME_QB_UNAVAILABLE |
-| Sun 4:25 PM | DAL @ LA | 51.5 | 48.5 | 53.5 | 5.00 | PASS | GAME_LOCK, STYLE=+0.00 |
-| Sun 4:25 PM | DEN @ LV | 44.5 | 41.5 | 45.0 | 3.51 | PASS | GAME_LOCK, STYLE=-0.53 |
-| Sun 8:20 PM | DET @ MIN | 45.5 | 42.5 | 44.1 | 1.61 | PASS | GAME_LOCK, STYLE=-0.63 |
-| Mon 8:15 PM | NE @ KC | 36.5 | 33.5 | 32.5 | -1.00 | PASS | QB_OUT, BLOWOUT, STYLE=+0.00, AWAY_QB_UNAVAILABLE |
+| Thu 8:15 PM | HOU @ PHI | 36.5 | 33.5 | 32.4 | -1.15 | PASS | QB_OUT, STYLE=-0.62, HOME_QB_UNAVAILABLE |
+| Fri 1:00 PM | GB @ CHI | 49.5 | 46.5 | 50.2 | 3.73 | STRONG LEAN | STYLE=+0.00 |
+| Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY | STYLE=+0.59 |
+| Fri 8:15 PM | LA @ SEA | 40.5 | 37.5 | 40.2 | 2.72 | LEAN | STYLE=-0.27 |
+| Sat 4:30 PM | CIN @ IND | 53.5 | 50.5 | 52.3 | 1.79 | PASS | STYLE=-0.39 |
+| Sat 8:00 PM | WAS @ MIN | 42.5 | 39.5 | 40.5 | 1.04 | PASS | STYLE=+0.00, HOME_QB_UNAVAILABLE |
+| Sun 1:00 PM | ARI @ NO | 44.5 | 41.5 | 38.4 | -3.07 | PASS | QB_OUT, STYLE=+0.25, AWAY_QB_UNAVAILABLE, HOME_QB_UNAVAILABLE |
+| Sun 1:00 PM | CAR @ PIT | 42.5 | 39.5 | 37.7 | -1.76 | PASS | QB_OUT, STYLE=+0.00, HOME_QB_UNAVAILABLE |
+| Sun 1:00 PM | CLE @ BAL | 41.5 | 38.5 | 40.8 | 2.29 | PASS | STYLE=+0.06 |
+| Sun 1:00 PM | LAC @ MIA | 41.5 | 38.5 | 37.9 | -0.56 | PASS | STYLE=-0.67 |
+| Sun 1:00 PM | NE @ NYJ | 40.5 | 37.5 | 34.4 | -3.13 | PASS | QB_OUT, STYLE=+0.00, AWAY_QB_UNAVAILABLE |
+| Sun 1:00 PM | TB @ ATL | 42.5 | 39.5 | 41.9 | 2.36 | PASS | STYLE=+0.00 |
+| Sun 4:05 PM | TEN @ LV | 51.5 | 48.5 | 50.9 | 2.43 | PASS | STYLE=+0.00 |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY | STYLE=-0.50 |
+| Sun 8:20 PM | JAX @ DAL | 54.5 | 51.5 | 56.5 | 5.00 | TOP PRIORITY | STYLE=+0.00, AWAY_QB_UNAVAILABLE |
+| Mon 8:15 PM | NYG @ DET | 49.5 | 46.5 | 51.2 | 4.69 | TOP PRIORITY | STYLE=+0.00 |
