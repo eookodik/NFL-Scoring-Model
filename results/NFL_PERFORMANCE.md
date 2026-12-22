@@ -7,28 +7,28 @@ Lines are model-recommended totals, not verified sportsbook offers.
 Week 13 picks are a retrospective transcription, not independently verified as pre-kickoff.
 Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS withdraws a pick.
 
-## Last Slate (2026-12-19)
+## Last Slate (2026-12-20)
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 0 | 0 | 0 | 0 | — |
+| TOP PRIORITY | 1 | 0 | 0 | 0 | 100.0% |
 | PLAY | 0 | 0 | 0 | 0 | — |
 | STRONG LEAN | 1 | 0 | 0 | 0 | 100.0% |
-| LEAN | 1 | 0 | 0 | 0 | 100.0% |
+| LEAN | 0 | 0 | 0 | 0 | — |
 
 | Matchup | Pick | Tier | Score | Total | Result |
 |---|---|---|---:|---:|---|
-| SEA @ PHI | OVER 36.5 | LEAN | 25-17 | 42 | WIN |
-| CHI @ BUF | OVER 52.5 | STRONG LEAN | 28-34 | 62 | WIN |
+| DAL @ LAR | OVER 48.5 | TOP PRIORITY | 23-30 | 53 | WIN |
+| DEN @ LV | OVER 41.5 | STRONG LEAN | 31-30 | 61 | WIN |
 
 ## Current NFL Week (15)
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 0 | 0 | 0 | 2 | — |
+| TOP PRIORITY | 1 | 0 | 0 | 0 | 100.0% |
 | PLAY | 0 | 0 | 0 | 0 | — |
-| STRONG LEAN | 1 | 0 | 0 | 1 | 100.0% |
-| LEAN | 1 | 0 | 0 | 1 | 100.0% |
+| STRONG LEAN | 2 | 0 | 0 | 0 | 100.0% |
+| LEAN | 1 | 0 | 0 | 0 | 100.0% |
 
 ## Week 13–14 Historical
 
@@ -65,9 +65,7 @@ Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 4 | 1 | 0 | 2 | 80.0% |
+| TOP PRIORITY | 5 | 1 | 0 | 0 | 83.3% |
 | PLAY | 1 | 0 | 0 | 0 | 100.0% |
-| STRONG LEAN | 7 | 3 | 0 | 1 | 70.0% |
-| LEAN | 3 | 2 | 0 | 1 | 60.0% |
-
-**Pending verification:** 4 pick(s) have no matching completed ESPN score.
+| STRONG LEAN | 8 | 3 | 0 | 0 | 72.7% |
+| LEAN | 3 | 2 | 0 | 0 | 60.0% |
