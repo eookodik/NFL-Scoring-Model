@@ -1,6 +1,6 @@
 # NFL performance
 
-ESPN current season: **2026** | Current NFL week: **15**
+ESPN current season: **2026** | Current NFL week: **16**
 
 Win % excludes pushes and pending games. Scores are away–home; only ESPN completed games are graded.
 Lines are model-recommended totals, not verified sportsbook offers.
@@ -21,14 +21,14 @@ Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS
 | DAL @ LAR | OVER 48.5 | TOP PRIORITY | 23-30 | 53 | WIN |
 | DEN @ LV | OVER 41.5 | STRONG LEAN | 31-30 | 61 | WIN |
 
-## Current NFL Week (15)
+## Current NFL Week (16)
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 1 | 0 | 0 | 0 | 100.0% |
+| TOP PRIORITY | 0 | 0 | 0 | 4 | — |
 | PLAY | 0 | 0 | 0 | 0 | — |
-| STRONG LEAN | 2 | 0 | 0 | 0 | 100.0% |
-| LEAN | 1 | 0 | 0 | 0 | 100.0% |
+| STRONG LEAN | 0 | 0 | 0 | 1 | — |
+| LEAN | 0 | 0 | 0 | 1 | — |
 
 ## Week 13–14 Historical
 
@@ -65,7 +65,7 @@ Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 5 | 1 | 0 | 0 | 83.3% |
+| TOP PRIORITY | 5 | 1 | 0 | 4 | 83.3% |
 | PLAY | 1 | 0 | 0 | 0 | 100.0% |
-| STRONG LEAN | 8 | 3 | 0 | 0 | 72.7% |
-| LEAN | 3 | 2 | 0 | 0 | 60.0% |
+| STRONG LEAN | 8 | 3 | 0 | 1 | 72.7% |
+| LEAN | 3 | 2 | 0 | 1 | 60.0% |
