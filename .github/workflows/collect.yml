@@ -1,12 +1,12 @@
 name: NFL production slate
 on:
   schedule:
-    # Daily ET (DST-aware), ahead of Cross-Sport-Parlay-Builder syncs at 10:45 AM, 2:00 PM, 6:35 PM
-    - cron: '0 10 * * 0-6'
+    # Daily ET (DST-aware), ahead of Cross-Sport-Parlay-Builder syncs.
+    - cron: '13 10 * * 0-6'
       timezone: America/New_York
-    - cron: '30 13 * * 0-6'
+    - cron: '43 13 * * 0-6'
       timezone: America/New_York
-    - cron: '0 18 * * 0-6'
+    - cron: '13 18 * * 0-6'
       timezone: America/New_York
   workflow_dispatch:
     inputs:
@@ -116,3 +116,21 @@ jobs:
           name: nfl-raw-data
           path: data/raw/
           retention-days: 90
+      - name: Notify cross-sport builder
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::No cross-repository token is configured; cross-sport refresh was not triggered."
+          elif ! output="$(gh api --method POST repos/eookodik/Cross-Sport-Parlay-Builder/dispatches -f event_type=model-updated 2>&1)"; then
+            case "$output" in
+              *"HTTP 401"*|*"HTTP 403"*|*"HTTP 404"*)
+                echo "::warning::Cross-sport dispatch was not authorized; configure GH_PAT with access to Cross-Sport-Parlay-Builder."
+                ;;
+              *)
+                echo "::error::Cross-sport dispatch failed: $output"
+                exit 1
+                ;;
+            esac
+          fi
