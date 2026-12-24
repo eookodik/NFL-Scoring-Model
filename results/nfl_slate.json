@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-22T23:28:20+00:00",
+  "generated_at": "2026-12-24T03:15:43+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -37,33 +37,31 @@
         "pass_explosive_allowed_rate": 0.08832183867431749
       },
       "away_qb_verification": null,
-      "home_qb_verification": "UNAVAILABLE",
-      "fd_main": 36.5,
-      "buy_down_over": 33.5,
+      "home_qb_verification": null,
+      "fd_main": 35.5,
+      "buy_down_over": 32.5,
       "spread": 7.0,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 36.5,
       "wind_mph": null,
-      "starting_qb_status": "DOUBTFUL",
-      "backup_qb": true,
+      "starting_qb_status": "ACTIVE",
+      "backup_qb": false,
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
       "away_ppg": 23.142857142857142,
       "home_ppg": 18.642857142857142,
       "league_ppg": 23.113839285714285,
-      "qb_deduction": 4.5,
-      "adjusted_projection": 32.3544301508924,
-      "edge": -1.145569849107602,
+      "qb_deduction": 0.0,
+      "adjusted_projection": 36.1044301508924,
+      "edge": 3.604430150892398,
       "favorite_offense_ppg": 23.142857142857142,
       "elite_blowout_override": false,
-      "flags": [
-        "QB_OUT"
-      ],
+      "flags": [],
       "missing_inputs": [],
-      "decision": "PASS",
-      "top_tier": false
+      "decision": "STRONG LEAN",
+      "top_tier": true
     },
     {
       "game_id": "401873141",
@@ -339,7 +337,7 @@
         "pass_explosive_allowed_rate": 0.08832183867431749
       },
       "away_qb_verification": null,
-      "home_qb_verification": "UNAVAILABLE",
+      "home_qb_verification": null,
       "fd_main": 42.5,
       "buy_down_over": 39.5,
       "spread": -6.5,
@@ -588,7 +586,7 @@
       "home_qb_verification": null,
       "fd_main": 41.5,
       "buy_down_over": 38.5,
-      "spread": -2.5,
+      "spread": -3.0,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 41.5,
@@ -953,7 +951,7 @@
       "spread_bookmaker": "fanduel",
       "first_observed_total": 49.5,
       "wind_mph": null,
-      "starting_qb_status": "ACTIVE",
+      "starting_qb_status": "INJURED RESERVE",
       "backup_qb": false,
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
@@ -1198,7 +1196,7 @@
         "spread_bookmaker": "fanduel",
         "first_observed_total": 49.5,
         "wind_mph": null,
-        "starting_qb_status": "ACTIVE",
+        "starting_qb_status": "INJURED RESERVE",
         "backup_qb": false,
         "opponent_top10_pressure": false,
         "away_bottom10_rz": false,
@@ -1275,6 +1273,66 @@
         "missing_inputs": [],
         "decision": "STRONG LEAN",
         "top_tier": true
+      },
+      {
+        "game_id": "401873140",
+        "kickoff": "2026-12-24T20:15:00-05:00",
+        "away_team": "HOU",
+        "home_team": "PHI",
+        "matchup": "HOU @ PHI",
+        "ensemble_projection": 40.41204182229958,
+        "model_projection": 43.1062006692533,
+        "projection_source": "matchup_ability",
+        "away_projection": 24.506290858174676,
+        "home_projection": 15.905750964124904,
+        "away_defense_injury_nudge": 0.0,
+        "home_defense_injury_nudge": 0.0,
+        "style_adjustment": -0.6235803046824954,
+        "away_recent_style": {
+          "explosive_rate": 0.05089820359281437,
+          "red_zone_td_rate": 0.3333333333333333,
+          "pass_explosive_allowed_rate": 0.09923664122137404,
+          "offense_games": 5,
+          "defense_games": 5
+        },
+        "home_recent_style": {
+          "explosive_rate": 0.07364341085271318,
+          "red_zone_td_rate": 0.5,
+          "pass_explosive_allowed_rate": 0.08092485549132948,
+          "offense_games": 5,
+          "defense_games": 5
+        },
+        "recent_style_league": {
+          "explosive_rate": 0.05887861596018956,
+          "red_zone_td_rate": 0.5711422973794783,
+          "pass_explosive_allowed_rate": 0.08832183867431749
+        },
+        "away_qb_verification": null,
+        "home_qb_verification": null,
+        "fd_main": 35.5,
+        "buy_down_over": 32.5,
+        "spread": 7.0,
+        "market_bookmaker": "fanduel",
+        "spread_bookmaker": "fanduel",
+        "first_observed_total": 36.5,
+        "wind_mph": null,
+        "starting_qb_status": "ACTIVE",
+        "backup_qb": false,
+        "opponent_top10_pressure": false,
+        "away_bottom10_rz": false,
+        "home_bottom10_rz": false,
+        "away_ppg": 23.142857142857142,
+        "home_ppg": 18.642857142857142,
+        "league_ppg": 23.113839285714285,
+        "qb_deduction": 0.0,
+        "adjusted_projection": 36.1044301508924,
+        "edge": 3.604430150892398,
+        "favorite_offense_ppg": 23.142857142857142,
+        "elite_blowout_override": false,
+        "flags": [],
+        "missing_inputs": [],
+        "decision": "STRONG LEAN",
+        "top_tier": true
       }
     ]
   ],
@@ -1318,6 +1376,6 @@
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-22T23:28:20+00:00"
+    "generated_at": "2026-12-24T03:15:43+00:00"
   }
 }
