@@ -1,6 +1,6 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-24T03:15:43+00:00
+**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-24T20:41:32+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
@@ -9,7 +9,7 @@
 | Thu 8:15 PM | #6 | HOU @ PHI | 35.5 | 32.5 | 36.1 | 3.60 | STRONG LEAN |
 | Fri 1:00 PM | #5 | GB @ CHI | 48.5 | 45.5 | 49.5 | 3.98 | STRONG LEAN |
 | Fri 4:30 PM | #1 | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY |
-| Fri 8:15 PM | #7 | LA @ SEA | 40.5 | 37.5 | 40.2 | 2.72 | LEAN |
+| Fri 8:15 PM | #7 | LA @ SEA | 39.5 | 36.5 | 39.5 | 2.97 | LEAN |
 | Sun 4:25 PM | #3 | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY |
 | Sun 8:20 PM | #2 | JAX @ DAL | 54.5 | 51.5 | 56.5 | 5.00 | TOP PRIORITY |
 | Mon 8:15 PM | #4 | NYG @ DET | 49.5 | 46.5 | 51.2 | 4.69 | TOP PRIORITY |
@@ -62,7 +62,7 @@
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Fri 8:15 PM | LA @ SEA | 40.5 | 37.5 | 40.2 | 2.72 | LEAN |
+| Fri 8:15 PM | LA @ SEA | 39.5 | 36.5 | 39.5 | 2.97 | LEAN |
 
 ## Full Week Slate Breakdown
 
@@ -71,8 +71,8 @@
 | Thu 8:15 PM | HOU @ PHI | 35.5 | 32.5 | 36.1 | 3.60 | STRONG LEAN | STYLE=-0.62 |
 | Fri 1:00 PM | GB @ CHI | 48.5 | 45.5 | 49.5 | 3.98 | STRONG LEAN | STYLE=+0.00 |
 | Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY | STYLE=+0.59 |
-| Fri 8:15 PM | LA @ SEA | 40.5 | 37.5 | 40.2 | 2.72 | LEAN | STYLE=-0.27 |
-| Sat 4:30 PM | CIN @ IND | 53.5 | 50.5 | 52.3 | 1.79 | PASS | STYLE=-0.39, AWAY_QB_UNAVAILABLE |
+| Fri 8:15 PM | LA @ SEA | 39.5 | 36.5 | 39.5 | 2.97 | LEAN | STYLE=-0.27 |
+| Sat 4:30 PM | CIN @ IND | 53.5 | 50.5 | 52.3 | 1.79 | PASS | STYLE=-0.39 |
 | Sat 8:00 PM | WAS @ MIN | 42.5 | 39.5 | 40.5 | 1.04 | PASS | STYLE=+0.00 |
 | Sun 1:00 PM | ARI @ NO | 44.5 | 41.5 | 38.4 | -3.07 | PASS | QB_OUT, STYLE=+0.25, AWAY_QB_UNAVAILABLE, HOME_QB_UNAVAILABLE |
 | Sun 1:00 PM | CAR @ PIT | 42.5 | 39.5 | 37.7 | -1.76 | PASS | QB_OUT, STYLE=+0.00, HOME_QB_UNAVAILABLE |

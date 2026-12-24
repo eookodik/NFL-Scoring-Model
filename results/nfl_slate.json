@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-24T03:15:43+00:00",
+  "generated_at": "2026-12-24T20:41:32+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -40,7 +40,7 @@
       "home_qb_verification": null,
       "fd_main": 35.5,
       "buy_down_over": 32.5,
-      "spread": 7.0,
+      "spread": 6.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 36.5,
@@ -218,8 +218,8 @@
       },
       "away_qb_verification": null,
       "home_qb_verification": null,
-      "fd_main": 40.5,
-      "buy_down_over": 37.5,
+      "fd_main": 39.5,
+      "buy_down_over": 36.5,
       "spread": -3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
@@ -234,8 +234,8 @@
       "home_ppg": 24.214285714285715,
       "league_ppg": 23.113839285714285,
       "qb_deduction": 0.0,
-      "adjusted_projection": 40.21888645525687,
-      "edge": 2.7188864552568717,
+      "adjusted_projection": 39.46888645525687,
+      "edge": 2.9688864552568717,
       "favorite_offense_ppg": 24.214285714285715,
       "elite_blowout_override": false,
       "flags": [],
@@ -276,7 +276,7 @@
         "red_zone_td_rate": 0.5711422973794783,
         "pass_explosive_allowed_rate": 0.08832183867431749
       },
-      "away_qb_verification": "UNAVAILABLE",
+      "away_qb_verification": null,
       "home_qb_verification": null,
       "fd_main": 53.5,
       "buy_down_over": 50.5,
@@ -285,7 +285,7 @@
       "spread_bookmaker": "fanduel",
       "first_observed_total": 53.5,
       "wind_mph": null,
-      "starting_qb_status": "QUESTIONABLE",
+      "starting_qb_status": "ACTIVE",
       "backup_qb": false,
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
@@ -340,7 +340,7 @@
       "home_qb_verification": null,
       "fd_main": 42.5,
       "buy_down_over": 39.5,
-      "spread": -6.5,
+      "spread": -7.0,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 42.5,
@@ -766,7 +766,7 @@
       "home_qb_verification": null,
       "fd_main": 51.5,
       "buy_down_over": 48.5,
-      "spread": -2.5,
+      "spread": -3.0,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 51.5,
@@ -1311,7 +1311,7 @@
         "home_qb_verification": null,
         "fd_main": 35.5,
         "buy_down_over": 32.5,
-        "spread": 7.0,
+        "spread": 6.5,
         "market_bookmaker": "fanduel",
         "spread_bookmaker": "fanduel",
         "first_observed_total": 36.5,
@@ -1376,6 +1376,6 @@
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-24T03:15:43+00:00"
+    "generated_at": "2026-12-24T20:41:32+00:00"
   }
 }
