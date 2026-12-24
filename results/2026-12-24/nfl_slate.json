@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-24T20:41:32+00:00",
+  "generated_at": "2026-12-24T23:15:16+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -98,8 +98,8 @@
       },
       "away_qb_verification": null,
       "home_qb_verification": null,
-      "fd_main": 48.5,
-      "buy_down_over": 45.5,
+      "fd_main": 47.5,
+      "buy_down_over": 44.5,
       "spread": -3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
@@ -114,14 +114,16 @@
       "home_ppg": 27.5,
       "league_ppg": 23.113839285714285,
       "qb_deduction": 0.0,
-      "adjusted_projection": 49.47909406128984,
-      "edge": 3.9790940612898424,
+      "adjusted_projection": 48.72909406128984,
+      "edge": 4.229094061289842,
       "favorite_offense_ppg": 27.5,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "ANTI_STEAM"
+      ],
       "missing_inputs": [],
-      "decision": "STRONG LEAN",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false
     },
     {
       "game_id": "401873142",
@@ -218,8 +220,8 @@
       },
       "away_qb_verification": null,
       "home_qb_verification": null,
-      "fd_main": 39.5,
-      "buy_down_over": 36.5,
+      "fd_main": 38.5,
+      "buy_down_over": 35.5,
       "spread": -3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
@@ -234,13 +236,15 @@
       "home_ppg": 24.214285714285715,
       "league_ppg": 23.113839285714285,
       "qb_deduction": 0.0,
-      "adjusted_projection": 39.46888645525687,
-      "edge": 2.9688864552568717,
+      "adjusted_projection": 38.71888645525687,
+      "edge": 3.2188864552568717,
       "favorite_offense_ppg": 24.214285714285715,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "ANTI_STEAM"
+      ],
       "missing_inputs": [],
-      "decision": "LEAN",
+      "decision": "PASS",
       "top_tier": false
     },
     {
@@ -1215,66 +1219,6 @@
         "top_tier": true
       },
       {
-        "game_id": "401873141",
-        "kickoff": "2026-12-25T13:00:00-05:00",
-        "away_team": "GB",
-        "home_team": "CHI",
-        "matchup": "GB @ CHI",
-        "ensemble_projection": 52.416376245159356,
-        "model_projection": 49.19352943892613,
-        "projection_source": "matchup_ability",
-        "away_projection": 25.154083525237763,
-        "home_projection": 27.262292719921597,
-        "away_defense_injury_nudge": 0.0,
-        "home_defense_injury_nudge": 0.0,
-        "style_adjustment": 0.0,
-        "away_recent_style": {
-          "explosive_rate": 0.07692307692307693,
-          "red_zone_td_rate": 0.6666666666666666,
-          "pass_explosive_allowed_rate": 0.06474820143884892,
-          "offense_games": 5,
-          "defense_games": 5
-        },
-        "home_recent_style": {
-          "explosive_rate": 0.07166123778501629,
-          "red_zone_td_rate": 0.7142857142857143,
-          "pass_explosive_allowed_rate": 0.075,
-          "offense_games": 5,
-          "defense_games": 5
-        },
-        "recent_style_league": {
-          "explosive_rate": 0.05887861596018956,
-          "red_zone_td_rate": 0.5711422973794783,
-          "pass_explosive_allowed_rate": 0.08832183867431749
-        },
-        "away_qb_verification": null,
-        "home_qb_verification": null,
-        "fd_main": 48.5,
-        "buy_down_over": 45.5,
-        "spread": -3.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": 49.5,
-        "wind_mph": null,
-        "starting_qb_status": "ACTIVE",
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "away_ppg": 24.071428571428573,
-        "home_ppg": 27.5,
-        "league_ppg": 23.113839285714285,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 49.47909406128984,
-        "edge": 3.9790940612898424,
-        "favorite_offense_ppg": 27.5,
-        "elite_blowout_override": false,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "STRONG LEAN",
-        "top_tier": true
-      },
-      {
         "game_id": "401873140",
         "kickoff": "2026-12-24T20:15:00-05:00",
         "away_team": "HOU",
@@ -1376,6 +1320,6 @@
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-24T20:41:32+00:00"
+    "generated_at": "2026-12-24T23:15:16+00:00"
   }
 }
