@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-25T03:05:39+00:00",
+  "generated_at": "2026-12-25T20:36:28+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -122,11 +122,13 @@
       "favorite_offense_ppg": 27.5,
       "elite_blowout_override": false,
       "flags": [
-        "ANTI_STEAM"
+        "ANTI_STEAM",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873142",
@@ -162,7 +164,7 @@
         "pass_explosive_allowed_rate": 0.08832183867431749
       },
       "away_qb_verification": null,
-      "home_qb_verification": null,
+      "home_qb_verification": "UNAVAILABLE",
       "fd_main": 52.5,
       "buy_down_over": 49.5,
       "spread": 3.0,
@@ -170,23 +172,25 @@
       "spread_bookmaker": "fanduel",
       "first_observed_total": 52.5,
       "wind_mph": null,
-      "starting_qb_status": "ACTIVE",
-      "backup_qb": false,
+      "starting_qb_status": "OUT",
+      "backup_qb": true,
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
       "away_ppg": 30.285714285714285,
       "home_ppg": 24.071428571428573,
       "league_ppg": 23.113839285714285,
-      "qb_deduction": 0.0,
-      "adjusted_projection": 54.5,
-      "edge": 5.0,
+      "qb_deduction": 6.0,
+      "adjusted_projection": 48.5,
+      "edge": -1.0,
       "favorite_offense_ppg": 30.285714285714285,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "QB_OUT"
+      ],
       "missing_inputs": [],
-      "decision": "TOP PRIORITY",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false
     },
     {
       "game_id": "401873143",
@@ -195,7 +199,7 @@
       "home_team": "SEA",
       "matchup": "LA @ SEA",
       "ensemble_projection": 40.46439285905583,
-      "model_projection": 43.715793244658464,
+      "model_projection": 43.71579324465847,
       "projection_source": "matchup_ability",
       "away_projection": 18.715356956314277,
       "home_projection": 21.74903590274155,
@@ -317,7 +321,7 @@
       "home_team": "MIN",
       "matchup": "WAS @ MIN",
       "ensemble_projection": 34.65703566230171,
-      "model_projection": 40.74865689524791,
+      "model_projection": 40.74865689524789,
       "projection_source": "matchup_ability",
       "away_projection": 18.062262649518555,
       "home_projection": 16.59477301278315,
@@ -501,7 +505,7 @@
       "home_team": "PIT",
       "matchup": "CAR @ PIT",
       "ensemble_projection": 47.446533859612174,
-      "model_projection": 48.11637657920396,
+      "model_projection": 48.11637657920395,
       "projection_source": "matchup_ability",
       "away_projection": 29.631642612314298,
       "home_projection": 17.81489124729788,
@@ -743,7 +747,7 @@
       "home_team": "LV",
       "matchup": "TEN @ LV",
       "ensemble_projection": 49.22980913161828,
-      "model_projection": 47.45310827895135,
+      "model_projection": 47.45310827895136,
       "projection_source": "matchup_ability",
       "away_projection": 23.46598045493709,
       "home_projection": 25.76382867668119,
@@ -891,8 +895,8 @@
       },
       "away_qb_verification": "UNAVAILABLE",
       "home_qb_verification": null,
-      "fd_main": 54.5,
-      "buy_down_over": 51.5,
+      "fd_main": 55.5,
+      "buy_down_over": 52.5,
       "spread": 3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
@@ -907,7 +911,7 @@
       "home_ppg": 29.142857142857142,
       "league_ppg": 23.113839285714285,
       "qb_deduction": 0.0,
-      "adjusted_projection": 56.5,
+      "adjusted_projection": 57.5,
       "edge": 5.0,
       "favorite_offense_ppg": 26.857142857142858,
       "elite_blowout_override": false,
@@ -980,66 +984,6 @@
   "parlays": [
     [
       {
-        "game_id": "401873142",
-        "kickoff": "2026-12-25T16:30:00-05:00",
-        "away_team": "BUF",
-        "home_team": "DEN",
-        "matchup": "BUF @ DEN",
-        "ensemble_projection": 58.32881111129154,
-        "model_projection": 48.56653498923535,
-        "projection_source": "matchup_ability",
-        "away_projection": 34.19505630516844,
-        "home_projection": 24.133754806123104,
-        "away_defense_injury_nudge": 0.0,
-        "home_defense_injury_nudge": 0.0,
-        "style_adjustment": 0.588733664951892,
-        "away_recent_style": {
-          "explosive_rate": 0.0529595015576324,
-          "red_zone_td_rate": 0.631578947368421,
-          "pass_explosive_allowed_rate": 0.10465116279069768,
-          "offense_games": 5,
-          "defense_games": 5
-        },
-        "home_recent_style": {
-          "explosive_rate": 0.06153846153846154,
-          "red_zone_td_rate": 0.7777777777777778,
-          "pass_explosive_allowed_rate": 0.08387096774193549,
-          "offense_games": 5,
-          "defense_games": 5
-        },
-        "recent_style_league": {
-          "explosive_rate": 0.05887861596018956,
-          "red_zone_td_rate": 0.5711422973794783,
-          "pass_explosive_allowed_rate": 0.08832183867431749
-        },
-        "away_qb_verification": null,
-        "home_qb_verification": null,
-        "fd_main": 52.5,
-        "buy_down_over": 49.5,
-        "spread": 3.0,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": 52.5,
-        "wind_mph": null,
-        "starting_qb_status": "ACTIVE",
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "away_ppg": 30.285714285714285,
-        "home_ppg": 24.071428571428573,
-        "league_ppg": 23.113839285714285,
-        "qb_deduction": 0.0,
-        "adjusted_projection": 54.5,
-        "edge": 5.0,
-        "favorite_offense_ppg": 30.285714285714285,
-        "elite_blowout_override": false,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "TOP PRIORITY",
-        "top_tier": true
-      },
-      {
         "game_id": "401873154",
         "kickoff": "2026-12-27T20:20:00-05:00",
         "away_team": "JAX",
@@ -1074,8 +1018,8 @@
         },
         "away_qb_verification": "UNAVAILABLE",
         "home_qb_verification": null,
-        "fd_main": 54.5,
-        "buy_down_over": 51.5,
+        "fd_main": 55.5,
+        "buy_down_over": 52.5,
         "spread": 3.5,
         "market_bookmaker": "fanduel",
         "spread_bookmaker": "fanduel",
@@ -1090,7 +1034,7 @@
         "home_ppg": 29.142857142857142,
         "league_ppg": 23.113839285714285,
         "qb_deduction": 0.0,
-        "adjusted_projection": 56.5,
+        "adjusted_projection": 57.5,
         "edge": 5.0,
         "favorite_offense_ppg": 26.857142857142858,
         "elite_blowout_override": false,
@@ -1098,9 +1042,7 @@
         "missing_inputs": [],
         "decision": "TOP PRIORITY",
         "top_tier": true
-      }
-    ],
-    [
+      },
       {
         "game_id": "401873153",
         "kickoff": "2026-12-27T16:25:00-05:00",
@@ -1233,7 +1175,7 @@
     "odds_fallback_events": 0,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 30,
+    "odds_events_returned": 29,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -1254,15 +1196,15 @@
       "BUF @ DEN (buf@den)"
     ],
     "sample_odds_matchups": [
-      "Houston Texans @ Philadelphia Eagles (hou@phi)",
       "Green Bay Packers @ Chicago Bears (gb@chi)",
-      "Buffalo Bills @ Denver Broncos (buf@den)"
+      "Buffalo Bills @ Denver Broncos (buf@den)",
+      "Los Angeles Rams @ Seattle Seahawks (lar@sea)"
     ],
     "sample_prediction_keys": [
       "hou@phi",
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-25T03:05:39+00:00"
+    "generated_at": "2026-12-25T20:36:28+00:00"
   }
 }
