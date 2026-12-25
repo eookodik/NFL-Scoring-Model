@@ -1,12 +1,11 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-24T23:15:16+00:00
+**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-25T03:05:39+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
 | Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---:|---|---:|---:|---:|---:|---|
-| Thu 8:15 PM | #5 | HOU @ PHI | 35.5 | 32.5 | 36.1 | 3.60 | STRONG LEAN |
 | Fri 4:30 PM | #1 | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY |
 | Sun 4:25 PM | #3 | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY |
 | Sun 8:20 PM | #2 | JAX @ DAL | 54.5 | 51.5 | 56.5 | 5.00 | TOP PRIORITY |
@@ -16,7 +15,6 @@
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Thu 8:15 PM | HOU @ PHI | 35.5 | 32.5 | 36.1 | 3.60 | STRONG LEAN |
 | Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY |
 | Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY |
 | Sun 8:20 PM | JAX @ DAL | 54.5 | 51.5 | 56.5 | 5.00 | TOP PRIORITY |
@@ -26,7 +24,7 @@
 
 - Odds API status: OK
 - Odds API status code: 200
-- Odds API events returned: 32
+- Odds API events returned: 30
 - ESPN events: 0
 - Schedule fallback events: 16
 - ODDS_API_KEY: present
@@ -44,14 +42,13 @@
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
 | Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY |
-| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY |
 | Sun 8:20 PM | JAX @ DAL | 54.5 | 51.5 | 56.5 | 5.00 | TOP PRIORITY |
 
 ### Parlay #2
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Thu 8:15 PM | HOU @ PHI | 35.5 | 32.5 | 36.1 | 3.60 | STRONG LEAN |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.4 | 4.88 | TOP PRIORITY |
 | Mon 8:15 PM | NYG @ DET | 49.5 | 46.5 | 51.2 | 4.69 | TOP PRIORITY |
 
 ## 4. Secondary LEANS
@@ -62,7 +59,7 @@ _No secondary LEANs._
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision | Guardrail / Notes |
 |---|---|---:|---:|---:|---:|---|---|
-| Thu 8:15 PM | HOU @ PHI | 35.5 | 32.5 | 36.1 | 3.60 | STRONG LEAN | STYLE=-0.62 |
+| Thu 8:15 PM | HOU @ PHI | 35.5 | 32.5 | 36.1 | 3.60 | PASS | GAME_LOCK, STYLE=-0.62 |
 | Fri 1:00 PM | GB @ CHI | 47.5 | 44.5 | 48.7 | 4.23 | PASS | ANTI_STEAM, STYLE=+0.00 |
 | Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | TOP PRIORITY | STYLE=+0.59 |
 | Fri 8:15 PM | LA @ SEA | 38.5 | 35.5 | 38.7 | 3.22 | PASS | ANTI_STEAM, STYLE=-0.27 |
