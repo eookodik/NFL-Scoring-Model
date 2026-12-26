@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-26T19:27:35+00:00",
+  "generated_at": "2026-12-26T22:25:28+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -313,10 +313,13 @@
       "edge": 1.7874195903066408,
       "favorite_offense_ppg": 26.928571428571427,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873147",
@@ -325,7 +328,7 @@
       "home_team": "MIN",
       "matchup": "WAS @ MIN",
       "ensemble_projection": 34.65703566230171,
-      "model_projection": 40.74865689524789,
+      "model_projection": 40.74865689524791,
       "projection_source": "matchup_ability",
       "away_projection": 18.062262649518555,
       "home_projection": 16.59477301278315,
@@ -509,7 +512,7 @@
       "home_team": "PIT",
       "matchup": "CAR @ PIT",
       "ensemble_projection": 47.446533859612174,
-      "model_projection": 48.11637657920395,
+      "model_projection": 48.11637657920396,
       "projection_source": "matchup_ability",
       "away_projection": 29.631642612314298,
       "home_projection": 17.81489124729788,
@@ -751,7 +754,7 @@
       "home_team": "LV",
       "matchup": "TEN @ LV",
       "ensemble_projection": 49.22980913161828,
-      "model_projection": 47.45310827895136,
+      "model_projection": 47.45310827895135,
       "projection_source": "matchup_ability",
       "away_projection": 23.46598045493709,
       "home_projection": 25.76382867668119,
@@ -1179,7 +1182,7 @@
     "odds_fallback_events": 0,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 28,
+    "odds_events_returned": 26,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -1209,6 +1212,6 @@
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-26T19:27:35+00:00"
+    "generated_at": "2026-12-26T22:25:28+00:00"
   }
 }
