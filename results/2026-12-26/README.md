@@ -1,6 +1,6 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-26T03:00:07+00:00
+**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-26T19:27:35+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
@@ -23,7 +23,7 @@
 
 - Odds API status: OK
 - Odds API status code: 200
-- Odds API events returned: 23
+- Odds API events returned: 28
 - ESPN events: 0
 - Schedule fallback events: 16
 - ODDS_API_KEY: present

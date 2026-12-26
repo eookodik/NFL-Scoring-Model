@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-26T03:00:07+00:00",
+  "generated_at": "2026-12-26T19:27:35+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -295,7 +295,7 @@
       "home_qb_verification": null,
       "fd_main": 53.5,
       "buy_down_over": 50.5,
-      "spread": 7.5,
+      "spread": 9.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 53.5,
@@ -1179,7 +1179,7 @@
     "odds_fallback_events": 0,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 23,
+    "odds_events_returned": 28,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -1200,15 +1200,15 @@
       "BUF @ DEN (buf@den)"
     ],
     "sample_odds_matchups": [
-      "Los Angeles Rams @ Seattle Seahawks (lar@sea)",
       "Cincinnati Bengals @ Indianapolis Colts (cin@ind)",
-      "Washington Commanders @ Minnesota Vikings (was@min)"
+      "Washington Commanders @ Minnesota Vikings (was@min)",
+      "Arizona Cardinals @ New Orleans Saints (ari@no)"
     ],
     "sample_prediction_keys": [
       "hou@phi",
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-26T03:00:07+00:00"
+    "generated_at": "2026-12-26T19:27:35+00:00"
   }
 }
