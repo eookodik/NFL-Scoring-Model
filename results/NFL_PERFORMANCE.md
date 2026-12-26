@@ -24,10 +24,10 @@ Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 0 | 0 | 0 | 4 | — |
+| TOP PRIORITY | 0 | 0 | 0 | 3 | — |
 | PLAY | 0 | 0 | 0 | 0 | — |
 | STRONG LEAN | 0 | 1 | 0 | 0 | 0.0% |
-| LEAN | 0 | 0 | 0 | 0 | — |
+| LEAN | 0 | 0 | 0 | 1 | — |
 
 ## Week 13–14 Historical
 
@@ -64,9 +64,7 @@ Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 5 | 1 | 0 | 4 | 83.3% |
+| TOP PRIORITY | 5 | 1 | 0 | 3 | 83.3% |
 | PLAY | 1 | 0 | 0 | 0 | 100.0% |
 | STRONG LEAN | 8 | 4 | 0 | 0 | 66.7% |
-| LEAN | 3 | 2 | 0 | 0 | 60.0% |
-
-**Pending verification:** 1 pick(s) have no matching completed ESPN score.
+| LEAN | 3 | 2 | 0 | 1 | 60.0% |
