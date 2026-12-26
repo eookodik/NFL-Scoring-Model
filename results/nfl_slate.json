@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-25T23:12:37+00:00",
+  "generated_at": "2026-12-26T03:00:07+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -250,11 +250,13 @@
       "favorite_offense_ppg": 24.214285714285715,
       "elite_blowout_override": false,
       "flags": [
-        "ANTI_STEAM"
+        "ANTI_STEAM",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873145",
@@ -323,7 +325,7 @@
       "home_team": "MIN",
       "matchup": "WAS @ MIN",
       "ensemble_projection": 34.65703566230171,
-      "model_projection": 40.74865689524791,
+      "model_projection": 40.74865689524789,
       "projection_source": "matchup_ability",
       "away_projection": 18.062262649518555,
       "home_projection": 16.59477301278315,
@@ -507,7 +509,7 @@
       "home_team": "PIT",
       "matchup": "CAR @ PIT",
       "ensemble_projection": 47.446533859612174,
-      "model_projection": 48.11637657920396,
+      "model_projection": 48.11637657920395,
       "projection_source": "matchup_ability",
       "away_projection": 29.631642612314298,
       "home_projection": 17.81489124729788,
@@ -749,7 +751,7 @@
       "home_team": "LV",
       "matchup": "TEN @ LV",
       "ensemble_projection": 49.22980913161828,
-      "model_projection": 47.45310827895135,
+      "model_projection": 47.45310827895136,
       "projection_source": "matchup_ability",
       "away_projection": 23.46598045493709,
       "home_projection": 25.76382867668119,
@@ -839,7 +841,7 @@
       "home_qb_verification": null,
       "fd_main": 47.5,
       "buy_down_over": 44.5,
-      "spread": 3.0,
+      "spread": 2.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 47.5,
@@ -895,7 +897,7 @@
         "red_zone_td_rate": 0.5711422973794783,
         "pass_explosive_allowed_rate": 0.08832183867431749
       },
-      "away_qb_verification": "UNAVAILABLE",
+      "away_qb_verification": null,
       "home_qb_verification": null,
       "fd_main": 55.5,
       "buy_down_over": 52.5,
@@ -904,7 +906,7 @@
       "spread_bookmaker": "fanduel",
       "first_observed_total": 54.5,
       "wind_mph": null,
-      "starting_qb_status": "QUESTIONABLE",
+      "starting_qb_status": "ACTIVE",
       "backup_qb": false,
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
@@ -1018,7 +1020,7 @@
           "red_zone_td_rate": 0.5711422973794783,
           "pass_explosive_allowed_rate": 0.08832183867431749
         },
-        "away_qb_verification": "UNAVAILABLE",
+        "away_qb_verification": null,
         "home_qb_verification": null,
         "fd_main": 55.5,
         "buy_down_over": 52.5,
@@ -1027,7 +1029,7 @@
         "spread_bookmaker": "fanduel",
         "first_observed_total": 54.5,
         "wind_mph": null,
-        "starting_qb_status": "QUESTIONABLE",
+        "starting_qb_status": "ACTIVE",
         "backup_qb": false,
         "opponent_top10_pressure": false,
         "away_bottom10_rz": false,
@@ -1082,7 +1084,7 @@
         "home_qb_verification": null,
         "fd_main": 47.5,
         "buy_down_over": 44.5,
-        "spread": 3.0,
+        "spread": 2.5,
         "market_bookmaker": "fanduel",
         "spread_bookmaker": "fanduel",
         "first_observed_total": 47.5,
@@ -1177,7 +1179,7 @@
     "odds_fallback_events": 0,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 26,
+    "odds_events_returned": 23,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -1198,15 +1200,15 @@
       "BUF @ DEN (buf@den)"
     ],
     "sample_odds_matchups": [
-      "Buffalo Bills @ Denver Broncos (buf@den)",
       "Los Angeles Rams @ Seattle Seahawks (lar@sea)",
-      "Cincinnati Bengals @ Indianapolis Colts (cin@ind)"
+      "Cincinnati Bengals @ Indianapolis Colts (cin@ind)",
+      "Washington Commanders @ Minnesota Vikings (was@min)"
     ],
     "sample_prediction_keys": [
       "hou@phi",
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-25T23:12:37+00:00"
+    "generated_at": "2026-12-26T03:00:07+00:00"
   }
 }
