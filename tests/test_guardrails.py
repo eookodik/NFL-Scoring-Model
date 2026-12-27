@@ -1212,7 +1212,7 @@ def test_zero_match_audit_includes_team_names_and_prediction_keys(tmp_path, monk
     assert "prediction keys sea@phi" in Path("results/README.md").read_text()
 
 
-@pytest.mark.parametrize(("prediction_rows", "matched_games"), [(0, 2), (1, 0)])
+@pytest.mark.parametrize(("prediction_rows", "matched_games"), [(0, 0), (1, 0)])
 def test_production_exits_after_writing_an_unusable_slate(
     tmp_path, monkeypatch, prediction_rows, matched_games
 ):
@@ -1226,8 +1226,26 @@ def test_production_exits_after_writing_an_unusable_slate(
         "espn_events": 0, "odds_key_detected": "present", "odds_sample_bookmaker_keys": [],
     }
     monkeypatch.setattr(production, "build_slate", lambda *_: ([], audit))
-    with pytest.raises(SystemExit, match="no prediction rows or matched games"):
+    with pytest.raises(SystemExit, match="no matched games"):
         production.main()
+    assert Path("results/README.md").exists()
+
+
+def test_missing_predictions_still_produce_a_pass_slate(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    events = [{"game_id": "1", "away_team": "Chicago Bears", "home_team": "Buffalo Bills",
+               "away_abbreviation": "CHI", "home_abbreviation": "BUF",
+               "kickoff": "2099-12-20T18:00:00Z"}]
+    monkeypatch.setattr(production, "detect_current_slate", lambda: (2026, 15, events))
+    monkeypatch.setattr(production, "pull_fanduel_odds", lambda: ([], {}))
+    monkeypatch.setattr(production, "pull_injuries", lambda: {})
+    monkeypatch.setattr(production, "update_market_log", lambda *_: [])
+    Path("data/raw").mkdir(parents=True)
+    pd.DataFrame([{"week": 15, "game_type": "REG", "away_team": "CHI", "home_team": "BUF"}]
+                 ).to_csv("data/raw/schedule_2026.csv", index=False)
+    games, audit = production.build_slate(2026, 15)
+    production.write_outputs(games, audit)
+    assert [game["decision"] for game in games] == ["PASS"]
     assert Path("results/README.md").exists()
 
 

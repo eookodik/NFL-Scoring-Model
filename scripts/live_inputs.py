@@ -253,7 +253,8 @@ def pull_weather(event: dict) -> dict:
         from contextual import venue
     lat = event.get("latitude")
     lon = event.get("longitude")
-    empty = {"wind_mph": None, "temperature_f": None, "precipitation_mm": None}
+    empty = {"wind_mph": None, "temperature_f": None, "precipitation_mm": None,
+             "precip_probability": None}
     if venue(event.get("roof_status")) == "INDOOR":
         return empty
     if lat is None or lon is None:
@@ -262,7 +263,7 @@ def pull_weather(event: dict) -> dict:
     params = urlencode({
         "latitude": lat,
         "longitude": lon,
-        "hourly": "wind_speed_10m,temperature_2m,precipitation",
+        "hourly": "wind_speed_10m,temperature_2m,precipitation,precipitation_probability",
         "forecast_days": 8,
         "timezone": "UTC",
         "temperature_unit": "fahrenheit",
@@ -288,7 +289,8 @@ def pull_weather(event: dict) -> dict:
     index = indices[0]
     result = {}
     for key, column in (("wind_mph", "wind_speed_10m"), ("temperature_f", "temperature_2m"),
-                        ("precipitation_mm", "precipitation")):
+                        ("precipitation_mm", "precipitation"),
+                        ("precip_probability", "precipitation_probability")):
         values = hourly.get(column, [])
         result[key] = values[index] if index < len(values) else None
     return result

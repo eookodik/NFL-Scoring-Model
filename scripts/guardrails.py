@@ -7,21 +7,28 @@ import math
 from typing import Iterable, Mapping
 
 try:
-    from .contextual import contextual_adjustments, confirmed, venue
+    from .contextual import contextual_adjustments, venue
 except ImportError:
-    from contextual import contextual_adjustments, confirmed, venue
+    from contextual import contextual_adjustments, venue
 
 TOP_PRIORITY = "TOP PRIORITY"
 STRONG_LEAN = "STRONG LEAN"
 LEAN = "LEAN"
 PASS = "PASS"
 HARD_GUARDRAILS = {"QB_OUT", "ANTI_STEAM", "BLOWOUT", "DATA_MISSING", "GAME_LOCK",
-                   "SLOW_GRINDER", "RUN_CLOCK_SCRIPT"}
+                   "BLOCKED_GRINDER", "BLOCKED_RUN_CLOCK"}
 MODERATE_GUARDRAILS = {"QB_PRESSURE", "RED_ZONE", "HIGH_WIND"}
 TOP_PRIORITY_EDGE = 4.50
 STRONG_LEAN_EDGE = 3.50
 LEAN_EDGE = 2.50
 ELITE_OFFENSE_PPG = 27.0
+GRINDER_SECONDS_PER_SNAP = 29.5
+GRINDER_BOTTOM_PACE_RANK = 23
+GRINDER_POINTS_ALLOWED = 20.5
+RUN_CLOCK_SPREAD = 10.5
+BOTTOM_EPA_RANK = 25
+BLOCK_TAGS = {"BLOCKED_GRINDER": "[BLOCKED: Slow Grinder]",
+              "BLOCKED_RUN_CLOCK": "[BLOCKED: Run-Clock Script]"}
 
 
 def _number(value, default=None):
@@ -73,6 +80,23 @@ def favorite_offense_ppg(game: Mapping, spread: float | None) -> float | None:
         f"{side}_points_per_game",
     )
     return _first_number(game, aliases)
+
+
+def _slow_grinder_side(game: Mapping, side: str) -> bool:
+    pace = _number(game.get(f"{side}_pace_sec_per_snap"))
+    rank = _number(game.get(f"{side}_pace_rank"))
+    form = game.get(f"{side}_rolling_form") or {}
+    allowed = _number(form.get("allowed_ppg"))
+    return (pace is not None and pace >= GRINDER_SECONDS_PER_SNAP
+            and rank is not None and rank >= GRINDER_BOTTOM_PACE_RANK
+            and allowed is not None and allowed <= GRINDER_POINTS_ALLOWED)
+
+
+def _run_clock_underdog(game: Mapping, underdog: str) -> bool:
+    status = str(game.get(f"{underdog}_starting_qb_status") or "").upper()
+    rank = _number(game.get(f"{underdog}_off_epa_rank"))
+    return (bool(game.get(f"{underdog}_backup_qb")) or status in {"OUT", "DOUBTFUL", "INACTIVE"}
+            or (rank is not None and rank >= BOTTOM_EPA_RANK))
 
 
 def apply_qb_out(game: Mapping) -> tuple[float, list[str]]:
@@ -128,28 +152,18 @@ def apply_guardrails(game: Mapping) -> dict:
     if wind is not None and wind >= 15 and venue(row.get("roof_status")) != "INDOOR":
         flags.append("HIGH_WIND")
 
-    if venue(row.get("roof_status")) == "OUTDOOR" and all(
-        _number(row.get(f"{side}_points_allowed")) is not None
-        and _number(row.get(f"{side}_points_allowed")) <= 19.5
-        and _number(row.get(f"{side}_explosive_rank")) is not None
-        and 23 <= _number(row.get(f"{side}_explosive_rank")) <= 32
-        for side in ("away", "home")
-    ):
-        flags.append("SLOW_GRINDER")
+    if all(_slow_grinder_side(row, side) for side in ("away", "home")):
+        flags.append("BLOCKED_GRINDER")
 
     signed_spread = _number(row.get("spread"), 0.0)
     spread = abs(signed_spread)
     favorite_ppg = favorite_offense_ppg(row, signed_spread)
-    if spread >= 10.5:
+    if spread >= RUN_CLOCK_SPREAD:
         flags.append("BLOWOUT")
         favorite = "home" if signed_spread < 0 else "away"
         underdog = "away" if favorite == "home" else "home"
-        allowed = _number(row.get(f"{favorite}_points_allowed"))
-        depleted = confirmed(row.get(f"{underdog}_offense_depleted")) or str(
-            row.get(f"{underdog}_starting_qb_status") or ""
-        ).upper() in {"OUT", "DOUBTFUL", "INACTIVE"}
-        if allowed is not None and allowed <= 19.5 and depleted:
-            flags.append("RUN_CLOCK_SCRIPT")
+        if _run_clock_underdog(row, underdog):
+            flags.append("BLOCKED_RUN_CLOCK")
 
     projection_input = row.get("ensemble_projection")
     if _number(projection_input) is None:
@@ -219,7 +233,9 @@ def apply_guardrails(game: Mapping) -> dict:
 
     top_tier = decision in (TOP_PRIORITY, STRONG_LEAN)
 
+    reason_tags = list(context["tags"]) + [BLOCK_TAGS[flag] for flag in BLOCK_TAGS if flag in flags]
     row.update({
+        "reason_tags": reason_tags,
         "qb_deduction": qb_deduction,
         "adjusted_projection": projection,
         "contextual_adjustments": context,

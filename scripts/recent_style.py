@@ -118,3 +118,71 @@ def style_adjustment(offense: dict, defense: dict, league: dict) -> float | None
     if all(value < 0 for value in differences):
         return 1.25 * max(-1.0, sum(differences) / 3)
     return 0.0
+
+
+def load_pace_profile(season: int, week: int) -> dict:
+    """Last-five-game pace, pass efficiency, and EPA ranks; rank 32 is slowest / worst EPA."""
+    schedule_path = Path(f"data/raw/schedule_{season}.csv")
+    pbp_path = Path(f"data/raw/pbp_{season}.parquet")
+    if not schedule_path.exists() or not pbp_path.exists():
+        return {}
+    try:
+        schedule = pd.read_csv(schedule_path)
+        completed = schedule[schedule.week.lt(week) & schedule.away_score.notna()
+                             & schedule.home_score.notna()].copy()
+        if "game_type" in completed:
+            completed = completed[completed.game_type.eq("REG")]
+        completed = completed.sort_values(["week", "gameday"] if "gameday" in completed else ["week"])
+        wanted = ["game_id", "play_id", "posteam", "defteam", "play_type", "yards_gained", "epa",
+                  "drive", "game_seconds_remaining", "qtr", "score_differential"]
+        import pyarrow.parquet as pq
+        available = set(pq.ParquetFile(pbp_path).schema.names)
+        if not {"game_id", "posteam", "play_type", "yards_gained", "epa"}.issubset(available):
+            return {}
+        pbp = pd.read_parquet(pbp_path, columns=[c for c in wanted if c in available])
+    except Exception as exc:
+        warnings.warn(f"Pace profile unavailable: {exc}")
+        return {}
+    games = pd.concat([
+        completed[["game_id", "away_team"]].rename(columns={"away_team": "team"}),
+        completed[["game_id", "home_team"]].rename(columns={"home_team": "team"}),
+    ]).merge(completed[["game_id"]].reset_index(drop=True).reset_index(names="order"), on="game_id")
+    recent = games.sort_values("order").groupby("team", sort=False).tail(5)
+    pbp = pbp[pbp.game_id.isin(recent.game_id) & pbp.posteam.notna()].copy()
+    if pbp.empty:
+        return {}
+    timed = {"play_id", "drive", "game_seconds_remaining", "qtr", "score_differential"} <= set(pbp.columns)
+    if timed:
+        pbp = pbp.sort_values(["game_id", "play_id"])
+        pbp["elapsed"] = pbp.groupby("game_id").game_seconds_remaining.diff().mul(-1)
+        same_drive = pbp.drive.eq(pbp.groupby("game_id").drive.shift())
+        neutral = pbp.qtr.le(3) & pbp.score_differential.abs().le(7)
+        pbp["neutral_pace"] = pbp.elapsed.where(same_drive & neutral & pbp.elapsed.between(1, 60))
+    scrimmage = pbp[pbp.play_type.isin(["pass", "run"])].copy()
+    scrimmage["pass_yards"] = scrimmage.yards_gained.where(scrimmage.play_type.eq("pass"))
+    scrimmage["is_pass"] = scrimmage.play_type.eq("pass")
+    profile = {}
+    for team, team_games in recent.groupby("team"):
+        mine = scrimmage[scrimmage.posteam.eq(team) & scrimmage.game_id.isin(team_games.game_id)]
+        attempts = int(mine.is_pass.sum())
+        if mine.empty or len(team_games) < 5 or not attempts:
+            continue
+        profile[str(team).upper()] = {
+            "plays_per_game": float(len(mine) / len(team_games)),
+            "ypa": float(mine.pass_yards.sum() / attempts),
+            "passing_yards_per_game": float(mine.pass_yards.sum() / len(team_games)),
+            "epa_per_play": float(mine.epa.mean()),
+            "pace_sec_per_snap": float(mine.neutral_pace.mean()) if timed and mine.neutral_pace.notna().any() else None,
+        }
+    if len(profile) == 32:
+        epa = pd.Series({t: v["epa_per_play"] for t, v in profile.items()})
+        pass_rank = pd.Series({t: v["passing_yards_per_game"] for t, v in profile.items()})
+        pace = pd.Series({t: v["pace_sec_per_snap"] for t, v in profile.items()}).dropna()
+        for team, value in epa.rank(ascending=False, method="min").items():
+            profile[team]["off_epa_rank"] = int(value)
+        for team, value in pass_rank.rank(ascending=False, method="min").items():
+            profile[team]["passing_rank"] = int(value)
+        if len(pace) == 32:
+            for team, value in pace.rank(ascending=True, method="min").items():
+                profile[team]["pace_rank"] = int(value)
+    return profile
