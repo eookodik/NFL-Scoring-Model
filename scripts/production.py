@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 try:
+    from .contextual import contextual_adjustments, load_rolling_form, missing_starters
     from .guardrails import classify_slate
     from .live_inputs import (
         detect_current_slate,
@@ -25,6 +26,7 @@ try:
     from .recent_style import load_recent_style, style_adjustment
     from .resolve_slate import TEAM_ALIASES, match_game, matchup_key, normalize_team
 except ImportError:
+    from contextual import contextual_adjustments, load_rolling_form, missing_starters
     from guardrails import classify_slate
     from live_inputs import (
         detect_current_slate,
@@ -172,19 +174,21 @@ def load_matchup_abilities(season: int, week: int) -> tuple[dict, dict]:
     if scores.empty:
         return {}, {}
     league = {"ppg": _number(scores["pf"].mean())}
+    scoring = scores.groupby("team")[["pf", "pa"]].mean()
+    scoring_teams = {str(team).upper(): {"ppg": _number(row.pf), "points_allowed": _number(row.pa)}
+                     for team, row in scoring.iterrows()}
     if not features_path.exists():
-        return {}, league
+        return scoring_teams, league
     features = pd.read_csv(features_path)
     feature_columns = {"game_id", "posteam", "defteam", "epa", "yards_per_play", "rz_td", "plays"}
     if not feature_columns.issubset(features.columns):
-        return {}, league
+        return scoring_teams, league
     history = features[features["game_id"].isin(completed["game_id"])]
     if history.empty:
-        return {}, league
-    scoring = scores.groupby("team")[["pf", "pa"]].mean()
+        return scoring_teams, league
     offense = history.groupby("posteam")[["epa", "yards_per_play", "rz_td", "plays"]].mean()
     defense = history.groupby("defteam")["yards_per_play"].mean()
-    teams = {}
+    teams = scoring_teams
     for team in scoring.index.intersection(offense.index).intersection(defense.index):
         teams[str(team).upper()] = {
             "ppg": _number(scoring.loc[team, "pf"]),
@@ -233,13 +237,16 @@ def load_week_matchup_keys(season: int, week: int) -> set[str] | None:
     return {matchup_key(row.away_team, row.home_team) for row in active.itertuples()}
 
 
-def context_for_game(context: pd.DataFrame, team: str) -> dict:
+def context_for_game(context: pd.DataFrame, team: str, game_id: str | None = None) -> dict:
     if context.empty:
         return {}
     row = context[context["team"].astype(str).str.upper().eq(str(team).upper())]
+    if game_id is not None and "game_id" in row:
+        row = row[row["game_id"].astype(str).eq(str(game_id))]
     if row.empty:
         return {}
-    return row.iloc[-1].to_dict()
+    return {key: values.dropna().iloc[-1] if values.notna().any() else None
+            for key, values in row.items()}
 
 
 def market_lines_for_event(live_markets: dict[str, dict], event: dict) -> dict:
@@ -424,6 +431,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     offense_ppg = load_scoring_ppg(season, week)
     abilities, league = load_matchup_abilities(season, week)
     recent, recent_league = load_recent_style(season, week)
+    rolling = load_rolling_form(season, week)
 
     games = []
     for prediction in prediction_rows:
@@ -437,8 +445,8 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         first_total = _number(first_totals.get(str(event["game_id"])))
         weather = pull_weather(event)
 
-        away_context = context_for_game(context, away)
-        home_context = context_for_game(context, home)
+        away_context = context_for_game(context, away, str(event["game_id"]))
+        home_context = context_for_game(context, home, str(event["game_id"]))
         away_defenders = context_defenders(
             context,
             str(event.get("away_abbreviation") or away),
@@ -501,6 +509,11 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             **market_lines,
             "first_observed_total": first_total,
             "wind_mph": weather.get("wind_mph"),
+            "temperature_f": weather.get("temperature_f"),
+            "precipitation_mm": weather.get("precipitation_mm"),
+            "roof_status": event.get("roof_status"),
+            "away_starting_qb_status": away_injury.get("starting_qb_status"),
+            "home_starting_qb_status": home_injury.get("starting_qb_status"),
             "starting_qb_status": injury.get("starting_qb_status"),
             "backup_qb": injury.get("backup_qb", False),
             "opponent_top10_pressure": bool(away_context.get("opponent_top10_pressure") or home_context.get("opponent_top10_pressure")),
@@ -510,6 +523,45 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "home_ppg": offense_ppg.get(home.upper()),
             "league_ppg": league.get("ppg"),
         }
+        for key, context_key in (("roof_status", "roof_status"), ("wind_mph", "forecast_wind_mph"),
+                                 ("temperature_f", "forecast_temperature_f"),
+                                 ("precipitation_mm", "forecast_precipitation_mm")):
+            value = home_context.get(context_key)
+            if key == "roof_status":
+                if isinstance(value, str) and value.strip():
+                    game[key] = value
+            elif game.get(key) is None and _number(value) is not None:
+                game[key] = _number(value)
+        for side, team, team_context, defenders in (
+            ("away", away, away_context, away_defenders),
+            ("home", home, home_context, home_defenders),
+        ):
+            stats = recent.get(team.upper(), {})
+            counts = missing_starters(defenders)
+            game[f"{side}_rolling_form"] = rolling.get(team.upper())
+            for key in ("passing_rank", "explosive_rank", "points_allowed"):
+                game[f"{side}_{key}"] = team_context.get(key) if _number(team_context.get(key)) is not None else (
+                    stats.get(key) if key != "points_allowed" else abilities.get(team.upper(), {}).get(key))
+            for key in ("franchise_qb", "top2_wrs_healthy", "passing_core_healthy",
+                        "rushing_core_healthy", "offense_depleted"):
+                game[f"{side}_{key}"] = team_context.get(key)
+            game[f"{side}_missing_starting_dbs"] = (
+                _number(team_context.get("missing_starting_dbs"))
+                if _number(team_context.get("missing_starting_dbs")) is not None else
+                counts["db"] if defenders else None)
+            game[f"{side}_missing_front_seven"] = (
+                _number(team_context.get("missing_front_seven"))
+                if _number(team_context.get("missing_front_seven")) is not None else
+                counts["front_seven"] if defenders else None)
+        # The grouped attrition boost replaces, rather than stacks with, legacy nudges.
+        boosts = contextual_adjustments(game)["teams"]
+        for side, nudge in (("away", away_nudge), ("home", home_nudge)):
+            if boosts[side]["defensive_attrition_boost"]:
+                if game["ensemble_projection"] is not None and raw_away_projection is not None and raw_home_projection is not None:
+                    game["ensemble_projection"] -= nudge
+                if game[f"{side}_projection"] is not None:
+                    game[f"{side}_projection"] -= nudge
+                game[f"{side}_defense_injury_nudge"] = 0.0
         games.append(game)
 
     audit = {
@@ -579,6 +631,28 @@ def full_slate_table(games: list[dict]) -> str:
             flags.append("PROJECTION_SOURCE=upstream_model")
         style = _number(game.get("style_adjustment"))
         flags.append("STYLE_UNAVAILABLE" if style is None else f"STYLE={style:+.2f}")
+        context = game.get("contextual_adjustments")
+        if context:
+            flags.append(f"VENUE={context['venue']}")
+            for side, adjustments in context["teams"].items():
+                for key in ("rolling_weather_restoration", "dome_boost",
+                            "defensive_attrition_boost", "weather_deduction"):
+                    flags.append(f"{side.upper()}_{key.upper()}={adjustments[key]:+.2f}")
+                form = adjustments.get("rolling_form")
+                flags.append(f"{side.upper()}_FORM=" + (
+                    f"{form['games']} games, weather {form['weather_complete_games']}/{form['games']}"
+                    if form else "UNAVAILABLE"))
+                if adjustments.get("missing_inputs"):
+                    flags.append(f"{side.upper()}_CONTEXT_MISSING={','.join(adjustments['missing_inputs'])}")
+                legacy = _number(game.get(f"{side}_defense_injury_nudge")) or 0.0
+                if legacy:
+                    flags.append(f"{side.upper()}_LEGACY_DEFENSE_NUDGE={legacy:+.2f} (pre-blend)")
+            if context["missing_inputs"]:
+                flags.append(f"CONTEXT_MISSING={','.join(context['missing_inputs'])}")
+            flags.append(f"CAP_EFFECT={game['projection_cap_effect']:+.2f}"
+                         if game.get("projection_cap_effect") is not None else "CAP_EFFECT=N/A")
+        else:
+            flags.append("CONTEXT_UNAVAILABLE (historical ledger)")
         for side in ("away", "home"):
             verification = game.get(f"{side}_qb_verification")
             if verification:
@@ -677,6 +751,10 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         "- FanDuel is preferred when available; other US bookmakers supply fallback market lines.",
         "- 3-point buy-down Overs are hypothetical alternate lines, not verified sportsbook offers.",
         "- Started games are retained in the ledger and excluded from actionable tables.",
+        "- Context is applied after the market blend and before the existing +5.00 edge cap; see per-game notes and JSON for uncapped adjustments.",
+        "- Outdoor weather: wind >=12 mph, measured precipitation, and temperature <=32 F; indoor games receive no weather deduction.",
+        "- Dome boosts: +2.0 to +3.0 per qualifying passing offense; grouped defensive attrition: +1.5 to +2.5 per healthy matching core, replacing legacy injury nudges.",
+        "- SLOW_GRINDER and RUN_CLOCK_SCRIPT force PASS, including when the elite-offense blowout exception otherwise applies. Unknown inputs are not favorable evidence.",
         "",
     ]
 
