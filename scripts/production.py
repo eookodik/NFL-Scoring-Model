@@ -23,7 +23,7 @@ try:
         update_market_log,
         verify_questionable_qb,
     )
-    from .recent_style import load_recent_style, style_adjustment
+    from .recent_style import load_pace_profile, load_recent_style, style_adjustment
     from .resolve_slate import TEAM_ALIASES, match_game, matchup_key, normalize_team
 except ImportError:
     from contextual import contextual_adjustments, load_rolling_form, missing_starters
@@ -37,7 +37,7 @@ except ImportError:
         update_market_log,
         verify_questionable_qb,
     )
-    from recent_style import load_recent_style, style_adjustment
+    from recent_style import load_pace_profile, load_recent_style, style_adjustment
     from resolve_slate import TEAM_ALIASES, match_game, matchup_key, normalize_team
 
 
@@ -150,6 +150,25 @@ def load_scoring_ppg(season: int, week: int) -> dict[str, float]:
         return {}
     schedule = pd.read_csv(path)
     return scoring_ppg(schedule, week)
+
+
+def form_ppg(rolling: dict, season_ppg: dict[str, float], team: str) -> float | None:
+    """Weather-adjusted 65/35 form PPG, falling back to raw season PPG when form is unavailable."""
+    form = rolling.get(team.upper())
+    return form["blended_ppg"] if form else season_ppg.get(team.upper())
+
+
+def load_surfaces(season: int) -> dict[str, str]:
+    """Home-venue surface keyed by matchup, since ESPN and nflverse game ids differ."""
+    path = Path(f"data/raw/schedule_{season}.csv")
+    if not path.exists():
+        return {}
+    schedule = pd.read_csv(path)
+    if not {"away_team", "home_team", "surface"}.issubset(schedule.columns):
+        return {}
+    schedule = schedule.dropna(subset=["surface"])
+    return {matchup_key(a, h): str(x) for a, h, x in
+            zip(schedule["away_team"], schedule["home_team"], schedule["surface"])}
 
 
 def load_matchup_abilities(season: int, week: int) -> tuple[dict, dict]:
@@ -423,6 +442,16 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         for event in upcoming_odds_games
         if match_game(event, prediction_rows) is None
     )
+    # A failed or missing backtest must not blank the live slate; unmodeled games grade as PASS.
+    if predictions.empty and active_keys is not None:
+        prediction_rows.extend(
+            {"away_team": event.get("away_abbreviation") or event.get("away_team"),
+             "home_team": event.get("home_abbreviation") or event.get("home_team"),
+             "projection": None}
+            for event in events
+            if matchup_key(event.get("away_team") or "", event.get("home_team") or "") in active_keys
+            and match_game(event, prediction_rows) is None
+        )
     live_markets = extract_fanduel_markets(events, odds_events)
     market_rows = update_market_log(events, live_markets, "data/daily_market_log.csv")
     first_totals = {str(row["game_id"]): row["first_observed_total"] for row in market_rows}
@@ -432,6 +461,8 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
     abilities, league = load_matchup_abilities(season, week)
     recent, recent_league = load_recent_style(season, week)
     rolling = load_rolling_form(season, week)
+    pace = load_pace_profile(season, week)
+    surfaces = load_surfaces(season)
 
     games = []
     for prediction in prediction_rows:
@@ -519,8 +550,10 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "opponent_top10_pressure": bool(away_context.get("opponent_top10_pressure") or home_context.get("opponent_top10_pressure")),
             "away_bottom10_rz": bool(away_context.get("bottom10_rz")),
             "home_bottom10_rz": bool(home_context.get("bottom10_rz")),
-            "away_ppg": offense_ppg.get(away.upper()),
-            "home_ppg": offense_ppg.get(home.upper()),
+            "precip_probability": weather.get("precip_probability"),
+            "surface": surfaces.get(matchup_key(away, home)),
+            "away_ppg": form_ppg(rolling, offense_ppg, away),
+            "home_ppg": form_ppg(rolling, offense_ppg, home),
             "league_ppg": league.get("ppg"),
         }
         for key, context_key in (("roof_status", "roof_status"), ("wind_mph", "forecast_wind_mph"),
@@ -532,6 +565,11 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
                     game[key] = value
             elif game.get(key) is None and _number(value) is not None:
                 game[key] = _number(value)
+        probability = _number(home_context.get("forecast_precip_probability"))
+        if game.get("precip_probability") is None and probability is not None:
+            game["precip_probability"] = probability
+        if isinstance(home_context.get("surface"), str) and home_context["surface"].strip():
+            game["surface"] = home_context["surface"]
         for side, team, team_context, defenders in (
             ("away", away, away_context, away_defenders),
             ("home", home, home_context, home_defenders),
@@ -539,12 +577,16 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             stats = recent.get(team.upper(), {})
             counts = missing_starters(defenders)
             game[f"{side}_rolling_form"] = rolling.get(team.upper())
+            profile = pace.get(team.upper(), {})
+            game[f"{side}_backup_qb"] = bool((away_injury if side == "away" else home_injury).get("backup_qb"))
+            for key in ("ypa", "plays_per_game", "pace_sec_per_snap", "pace_rank", "off_epa_rank"):
+                game[f"{side}_{key}"] = (profile.get(key) if profile.get(key) is not None
+                                         else _number(team_context.get(key)))
             for key in ("passing_rank", "explosive_rank", "points_allowed"):
                 game[f"{side}_{key}"] = team_context.get(key) if _number(team_context.get(key)) is not None else (
                     stats.get(key) if key != "points_allowed" else abilities.get(team.upper(), {}).get(key))
-            for key in ("franchise_qb", "top2_wrs_healthy", "passing_core_healthy",
-                        "rushing_core_healthy", "offense_depleted"):
-                game[f"{side}_{key}"] = team_context.get(key)
+            if game[f"{side}_passing_rank"] is None:
+                game[f"{side}_passing_rank"] = profile.get("passing_rank")
             game[f"{side}_missing_starting_dbs"] = (
                 _number(team_context.get("missing_starting_dbs"))
                 if _number(team_context.get("missing_starting_dbs")) is not None else
@@ -617,7 +659,7 @@ def full_slate_table(games: list[dict]) -> str:
     for game in sorted(games, key=kickoff_sort_key):
         time = format_kickoff_et(game.get("kickoff"))
         edge = "N/A" if game["edge"] is None else f"{game['edge']:.2f}"
-        flags = list(game.get("flags") or [])
+        flags = list(game.get("reason_tags") or []) + list(game.get("flags") or [])
         if "DATA_MISSING" in flags and game.get("missing_inputs"):
             flags = [
                 f"DATA_MISSING ({', '.join(game['missing_inputs'])})"
@@ -634,13 +676,15 @@ def full_slate_table(games: list[dict]) -> str:
         context = game.get("contextual_adjustments")
         if context:
             flags.append(f"VENUE={context['venue']}")
+            flags.append(f"DOME_BOOST={context['dome_boost']:+.2f}")
+            flags.append(f"WEATHER_PENALTY={context['weather_penalty']:+.2f}")
             for side, adjustments in context["teams"].items():
-                for key in ("rolling_weather_restoration", "dome_boost",
-                            "defensive_attrition_boost", "weather_deduction"):
+                for key in ("form_adjustment", "defensive_attrition_boost"):
                     flags.append(f"{side.upper()}_{key.upper()}={adjustments[key]:+.2f}")
                 form = adjustments.get("rolling_form")
                 flags.append(f"{side.upper()}_FORM=" + (
-                    f"{form['games']} games, weather {form['weather_complete_games']}/{form['games']}"
+                    f"{form['blended_ppg']:.1f} PPG (65% L5 {form['last5_ppg']:.1f} / 35% season), "
+                    f"{form['extreme_weather_games']} extreme-weather game(s) excluded"
                     if form else "UNAVAILABLE"))
                 if adjustments.get("missing_inputs"):
                     flags.append(f"{side.upper()}_CONTEXT_MISSING={','.join(adjustments['missing_inputs'])}")
@@ -752,9 +796,10 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         "- 3-point buy-down Overs are hypothetical alternate lines, not verified sportsbook offers.",
         "- Started games are retained in the ledger and excluded from actionable tables.",
         "- Context is applied after the market blend and before the existing +5.00 edge cap; see per-game notes and JSON for uncapped adjustments.",
-        "- Outdoor weather: wind >=12 mph, measured precipitation, and temperature <=32 F; indoor games receive no weather deduction.",
-        "- Dome boosts: +2.0 to +3.0 per qualifying passing offense; grouped defensive attrition: +1.5 to +2.5 per healthy matching core, replacing legacy injury nudges.",
-        "- SLOW_GRINDER and RUN_CLOCK_SCRIPT force PASS, including when the elite-offense blowout exception otherwise applies. Unknown inputs are not favorable evidence.",
+        "- Form: last 5 games (65%) over season (35%); games in >=18 mph wind, heavy snow, or downpour are excluded from both windows.",
+        "- Upcoming outdoor weather: forecast wind >=15 mph (-2.0 to -3.5) and precipitation probability >=60% (-1.5 to -2.5); indoor games receive no weather deduction.",
+        "- Indoor dome boost: +1.5 to +2.5 for two top-15 passing (or >=64 plays/game) offenses on turf; defensive attrition: +2.0 to +3.5 for a >=7.5 Y/A offense vs. >=2 missing starting CB/S or edge rushers.",
+        "- BLOCKED_GRINDER and BLOCKED_RUN_CLOCK force PASS, including when the elite-offense blowout exception otherwise applies. Unknown inputs are not favorable evidence.",
         "",
     ]
 
@@ -806,10 +851,8 @@ def main() -> None:
         "odds_key_detected": audit["odds_key_detected"],
         "sample_bookmaker_keys": audit["odds_sample_bookmaker_keys"],
     }))
-    if not audit["prediction_rows"] or not audit["matched_games"]:
-        raise SystemExit(
-            "Production slate has no prediction rows or matched games; see the live odds audit."
-        )
+    if not audit["matched_games"]:
+        raise SystemExit("Production slate has no matched games; see the live odds audit.")
 
 
 if __name__ == "__main__":

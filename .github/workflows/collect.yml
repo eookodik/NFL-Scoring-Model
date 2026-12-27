@@ -59,13 +59,17 @@ jobs:
           print(f"week={week}")
           print(f"cutoff={production_cutoff(week, os.environ.get('REQUESTED_CUTOFF', ''))}")
           PY
-      - name: Run baseline and advanced models
+      - name: Run baseline and advanced models (best effort)
+        # Backtests feed projections only; their failure must never block the live slate.
+        continue-on-error: true
         run: |
-          python scripts/audit.py
-          python scripts/backtest.py --season "$SEASON" --cutoff "$CUTOFF"
-          python scripts/advanced.py --season "$SEASON" --cutoff "$CUTOFF"
-          python scripts/game_script.py --season "$SEASON" --cutoff "$CUTOFF"
-          python scripts/report.py --season "$SEASON" --cutoff "$CUTOFF"
+          status=0
+          python scripts/audit.py || status=1
+          python scripts/backtest.py --season "$SEASON" --cutoff "$CUTOFF" || status=1
+          python scripts/advanced.py --season "$SEASON" --cutoff "$CUTOFF" || status=1
+          python scripts/game_script.py --season "$SEASON" --cutoff "$CUTOFF" || status=1
+          python scripts/report.py --season "$SEASON" --cutoff "$CUTOFF" || status=1
+          if [ "$status" -ne 0 ]; then echo "::warning::A backtest step failed; live slate continues without it."; fi
         env:
           SEASON: ${{ inputs.season || steps.slate.outputs.season || '2026' }}
           CUTOFF: ${{ steps.slate.outputs.cutoff }}
