@@ -103,7 +103,10 @@ def slate_decisions(text: str, markdown: str, published: datetime, source: str):
         line = (row.get("Buy-Down Over") if row else game.get("buy_down_over"))
         side = "OVER"
         kickoff = timestamp(game["kickoff"], ET)
-        if observed >= kickoff or "GAME_LOCK" in (row or {}).get("Guardrail / Notes", ""):
+        if (observed >= kickoff or game.get("game_locked")
+                or "GAME_LOCK" in (game.get("flags") or [])
+                or "GAME_LOCK" in (row or {}).get("Guardrail / Notes", "")
+                or "Game already started" in (row or {}).get("Guardrail / Notes", "")):
             continue
         if tier in TIERS and (line is None or str(line).strip() in ("", "N/A")):
             raise ValueError(f"{source}: {key} has a {tier} decision without a total")

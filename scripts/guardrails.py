@@ -15,7 +15,7 @@ TOP_PRIORITY = "TOP PRIORITY"
 STRONG_LEAN = "STRONG LEAN"
 LEAN = "LEAN"
 PASS = "PASS"
-HARD_GUARDRAILS = {"QB_OUT", "ANTI_STEAM", "BLOWOUT", "DATA_MISSING", "GAME_LOCK",
+HARD_GUARDRAILS = {"ANTI_STEAM", "BLOWOUT", "DATA_MISSING", "GAME_LOCK",
                    "BLOCKED_GRINDER", "BLOCKED_RUN_CLOCK"}
 MODERATE_GUARDRAILS = {"QB_PRESSURE", "RED_ZONE", "HIGH_WIND"}
 TOP_PRIORITY_EDGE = 4.50
@@ -26,7 +26,6 @@ GRINDER_SECONDS_PER_SNAP = 29.5
 GRINDER_BOTTOM_PACE_RANK = 23
 GRINDER_POINTS_ALLOWED = 20.5
 RUN_CLOCK_SPREAD = 10.5
-BOTTOM_EPA_RANK = 25
 BLOCK_TAGS = {"BLOCKED_GRINDER": "[BLOCKED: Slow Grinder]",
               "BLOCKED_RUN_CLOCK": "[BLOCKED: Run-Clock Script]"}
 
@@ -37,11 +36,6 @@ def _number(value, default=None):
         return result if math.isfinite(result) else default
     except (TypeError, ValueError):
         return default
-
-
-def starting_qb_status(game: Mapping) -> str:
-    value = game.get("starting_qb_status") or game.get("away_starting_qb_status") or game.get("home_starting_qb_status")
-    return str(value or "").strip().upper()
 
 
 def is_backup_qb(game: Mapping) -> bool:
@@ -92,20 +86,49 @@ def _slow_grinder_side(game: Mapping, side: str) -> bool:
             and allowed is not None and allowed <= GRINDER_POINTS_ALLOWED)
 
 
-def _run_clock_underdog(game: Mapping, underdog: str) -> bool:
+def _named_qb_out(game: Mapping, side: str) -> bool:
+    status = str(game.get(f"{side}_starting_qb_status") or "").upper()
+    verification = game.get(f"{side}_qb_verification")
+    return (bool(game.get(f"{side}_starting_qb_name"))
+            and status in {"OUT", "INACTIVE", "DOUBTFUL"}
+            and verification not in {"UNAVAILABLE", "UNCONFIRMED"})
+
+
+def chase_script(game: Mapping, spread: float | None) -> tuple[float, str | None]:
+    if spread is None or abs(spread) < 2:
+        return 0.0, None
+    favorite = "home" if spread < 0 else "away"
+    underdog = "away" if favorite == "home" else "home"
     status = str(game.get(f"{underdog}_starting_qb_status") or "").upper()
-    rank = _number(game.get(f"{underdog}_off_epa_rank"))
-    return (bool(game.get(f"{underdog}_backup_qb")) or status in {"OUT", "DOUBTFUL", "INACTIVE"}
-            or (rank is not None and rank >= BOTTOM_EPA_RANK))
+    verification = game.get(f"{underdog}_qb_verification")
+    if status not in {"ACTIVE", "AVAILABLE", "CLEARED"} and verification != "STARTER_NOT_LISTED":
+        return 0.0, None
+    if _named_qb_out(game, favorite):
+        return 0.0, None
+    ppg = _number(game.get(f"{favorite}_ppg"))
+    rank = _number(game.get(f"{favorite}_yards_per_play_rank"))
+    if not ((ppg is not None and ppg >= 26.5) or (rank is not None and rank <= 8)):
+        return 0.0, None
+    boost = 3.0 if (ppg is not None and ppg >= 30) or (rank is not None and rank <= 3) else (
+        2.0 if (ppg is not None and ppg >= 28) or (rank is not None and rank <= 5) else 1.5)
+    return boost, favorite
 
 
 def apply_qb_out(game: Mapping) -> tuple[float, list[str]]:
-    status = starting_qb_status(game)
-    if status == "OUT":
-        return 6.0, ["QB_OUT"]
-    if status == "DOUBTFUL":
-        return 4.5, ["QB_OUT"]
-    return 0.0, []
+    deductions = []
+    for side in ("away", "home"):
+        if not _named_qb_out(game, side):
+            continue
+        opponent = "home" if side == "away" else "away"
+        status = str(game.get(f"{opponent}_starting_qb_status") or "").upper()
+        healthy = (status in {"ACTIVE", "AVAILABLE", "CLEARED"}
+                   or game.get(f"{opponent}_qb_verification") == "STARTER_NOT_LISTED")
+        ppg = _number(game.get(f"{opponent}_ppg"))
+        rank = _number(game.get(f"{opponent}_yards_per_play_rank"))
+        scoring = (ppg is not None and ppg >= 26.5) or (rank is not None and rank <= 8)
+        deduction = 4.5 if str(game.get(f"{side}_starting_qb_status")).upper() == "DOUBTFUL" else 6.0
+        deductions.append(deduction / 2 if healthy and scoring else deduction)
+    return sum(deductions), ["QB_OUT"] if deductions else []
 
 
 def apply_guardrails(game: Mapping) -> dict:
@@ -119,14 +142,19 @@ def apply_guardrails(game: Mapping) -> dict:
     buy_down = _number(row.get("buy_down_over"))
     main_total = _number(row.get("fd_main"))
     context = contextual_adjustments(row)
+    signed_spread = _number(row.get("spread"))
+    chase_boost, chase_favorite = chase_script(row, signed_spread)
+    effective_style = _number(row.get("style_adjustment"), 0.0)
+    effective_style = min(2.5, max(-2.5, effective_style))
+    if chase_boost:
+        effective_style = max(0.0, effective_style)
     uncapped_projection = projection
     if projection is not None and main_total is not None:
         projection = 0.25 * projection + 0.75 * main_total
         upper_bound = main_total + 5.0
         if buy_down is not None:
             upper_bound = min(upper_bound, buy_down + 5.0)
-        style = _number(row.get("style_adjustment"), 0.0)
-        projection += min(2.5, max(-2.5, style))
+        projection += effective_style + chase_boost
         projection += context["total"]
         uncapped_projection = projection
         projection = min(max(projection, main_total - 5.0), upper_bound)
@@ -155,14 +183,16 @@ def apply_guardrails(game: Mapping) -> dict:
     if all(_slow_grinder_side(row, side) for side in ("away", "home")):
         flags.append("BLOCKED_GRINDER")
 
-    signed_spread = _number(row.get("spread"), 0.0)
-    spread = abs(signed_spread)
+    spread = abs(signed_spread) if signed_spread is not None else 0
     favorite_ppg = favorite_offense_ppg(row, signed_spread)
     if spread >= RUN_CLOCK_SPREAD:
         flags.append("BLOWOUT")
         favorite = "home" if signed_spread < 0 else "away"
         underdog = "away" if favorite == "home" else "home"
-        if _run_clock_underdog(row, underdog):
+        defense_rank = _number(row.get(f"{favorite}_scoring_defense_rank"))
+        if (_named_qb_out(row, underdog)
+                and str(row.get(f"{underdog}_starting_qb_status")).upper() in {"OUT", "INACTIVE"}
+                and defense_rank is not None and defense_rank <= 10):
             flags.append("BLOCKED_RUN_CLOCK")
 
     projection_input = row.get("ensemble_projection")
@@ -237,6 +267,9 @@ def apply_guardrails(game: Mapping) -> dict:
     row.update({
         "reason_tags": reason_tags,
         "qb_deduction": qb_deduction,
+        "chase_script_boost": chase_boost,
+        "chase_script_favorite": chase_favorite,
+        "effective_style_adjustment": effective_style,
         "adjusted_projection": projection,
         "contextual_adjustments": context,
         "contextual_adjustment": context["total"],

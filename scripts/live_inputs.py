@@ -22,6 +22,46 @@ ESPN_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/sc
 ESPN_INJURIES = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries"
 ODDS_URL = "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds"
 
+# Home venues are used only when the schedule does not specify another stadium.
+# Retractable roofs remain unknown unless the game feed states whether they are open.
+STADIUMS = {
+    "ARI": (33.5276, -112.2626, None, 22), "ATL": (33.7554, -84.4008, None, 1),
+    "BAL": (39.2780, -76.6227, "OUTDOOR", 33), "BUF": (42.7738, -78.7870, "OUTDOOR", 2),
+    "CAR": (35.2258, -80.8528, "OUTDOOR", 29), "CHI": (41.8623, -87.6167, "OUTDOOR", 3),
+    "CIN": (39.0954, -84.5160, "OUTDOOR", 4), "CLE": (41.5061, -81.6995, "OUTDOOR", 5),
+    "DAL": (32.7473, -97.0945, None, 6), "DEN": (39.7439, -105.0201, "OUTDOOR", 7),
+    "DET": (42.3400, -83.0456, "INDOOR", 8), "GB": (44.5013, -88.0622, "OUTDOOR", 9),
+    "HOU": (29.6847, -95.4107, None, 34), "IND": (39.7601, -86.1639, None, 11),
+    "JAX": (30.3240, -81.6373, "OUTDOOR", 30), "KC": (39.0489, -94.4839, "OUTDOOR", 12),
+    "LAR": (33.9535, -118.3392, "INDOOR", 14), "LAC": (33.9535, -118.3392, "INDOOR", 24),
+    "LV": (36.0909, -115.1833, "INDOOR", 13), "MIA": (25.9580, -80.2389, "OUTDOOR", 15),
+    "MIN": (44.9738, -93.2577, "INDOOR", 16), "NE": (42.0909, -71.2643, "OUTDOOR", 17),
+    "NO": (29.9511, -90.0812, "INDOOR", 18), "NYG": (40.8135, -74.0745, "OUTDOOR", 19),
+    "NYJ": (40.8135, -74.0745, "OUTDOOR", 20), "PHI": (39.9008, -75.1675, "OUTDOOR", 21),
+    "PIT": (40.4468, -80.0158, "OUTDOOR", 23), "SEA": (47.5952, -122.3316, "OUTDOOR", 26),
+    "SF": (37.4030, -121.9695, "OUTDOOR", 25), "TB": (27.9759, -82.5033, "OUTDOOR", 27),
+    "TEN": (36.1665, -86.7713, "OUTDOOR", 10), "WAS": (38.9078, -76.8645, "OUTDOOR", 28),
+}
+
+
+def enrich_event(event: dict) -> dict:
+    """Fill missing home venue and ESPN IDs without assuming neutral-site weather."""
+    event = dict(event)
+    home = normalize_team(event.get("home_abbreviation") or event.get("home_team") or "")
+    away = normalize_team(event.get("away_abbreviation") or event.get("away_team") or "")
+    for side, team in (("home", home), ("away", away)):
+        if team in STADIUMS and not event.get(f"{side}_espn_team_id"):
+            event[f"{side}_espn_team_id"] = str(STADIUMS[team][3])
+    if home in STADIUMS and not event.get("neutral_site"):
+        lat, lon, roof, _ = STADIUMS[home]
+        if event.get("latitude") is None:
+            event["latitude"] = lat
+        if event.get("longitude") is None:
+            event["longitude"] = lon
+        if str(event.get("roof_status") or "").upper() in {"", "UNKNOWN", "NAN"} and roof:
+            event["roof_status"] = roof
+    return event
+
 
 class HTTPStatusError(RuntimeError):
     def __init__(self, status_code: int, url: str):
@@ -94,6 +134,7 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
                     "away_abbreviation": str(game.get("away_team")),
                     "home_abbreviation": str(game.get("home_team")),
                     "venue": None,
+                    "neutral_site": bool(game.get("location") == "Neutral"),
                     "roof_status": game.get("roof") if pd.notna(game.get("roof")) else "UNKNOWN",
                     "forecast_wind_mph": game.get("wind"),
                     "forecast_temperature_f": game.get("temp"),
@@ -121,7 +162,9 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
             "away_espn_team_id": away.get("team", {}).get("id"),
             "home_espn_team_id": home.get("team", {}).get("id"),
             "venue": venue.get("fullName"),
-            "roof_status": venue.get("indoor") and "DOME" or "OUTDOOR",
+            "roof_status": ("INDOOR" if venue.get("indoor") is True else
+                            "OUTDOOR" if venue.get("indoor") is False else "UNKNOWN"),
+            "neutral_site": competition.get("neutralSite", False),
             "latitude": venue.get("location", {}).get("latitude") or address.get("latitude"),
             "longitude": venue.get("location", {}).get("longitude") or address.get("longitude"),
             "spread": None,
@@ -143,24 +186,87 @@ def pull_injuries() -> dict[str, dict]:
         team_info = team.get("team") or team
         team_name = team_info.get("displayName") or team_info.get("name")
         abbreviation = team_info.get("abbreviation")
+        team_key = abbreviation or team_name
+        if team_key:
+            injuries.setdefault(normalize_team(str(team_key)), {"qb_injuries": [], "defenders": []})
         for injury in team.get("injuries", []):
             athlete = injury.get("athlete") or {}
             athlete_team = (athlete.get("team") or {}).get("abbreviation")
             status = (injury.get("status") or injury.get("designation") or "").upper()
             position = athlete.get("position") or {}
             position_name = position.get("abbreviation") or position.get("name") or ""
-            if position_name.upper() in ("QB", "QUARTERBACK"):
-                team_key = athlete_team or abbreviation or team_name
-                if not team_key:
-                    continue
-                row = {
+            team_key = athlete_team or abbreviation or team_name
+            if not team_key:
+                continue
+            entry = injuries.setdefault(normalize_team(str(team_key)), {"qb_injuries": [], "defenders": []})
+            row = {
                     "starting_qb_status": status,
                     "backup_qb": status in ("OUT", "DOUBTFUL"),
                     "athlete_id": str(athlete.get("id") or ""),
+                    "name": athlete.get("displayName") or athlete.get("fullName"),
+                    "position": position_name.upper(),
+                    "status": status,
                 }
-                entry = injuries.setdefault(str(team_key).upper(), {"qb_injuries": []})
+            if position_name.upper() in ("QB", "QUARTERBACK"):
                 entry["qb_injuries"].append(row)
+            elif position_name.upper() in {"CB", "LCB", "RCB", "S", "FS", "SS", "DE", "EDGE", "OLB"}:
+                entry["defenders"].append(row)
     return injuries
+
+
+def depth_chart(event: dict, side: str, season: int) -> list[dict] | None:
+    team_id = event.get(f"{side}_espn_team_id")
+    if not team_id:
+        return None
+    url = ("https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/"
+           f"seasons/{season}/teams/{team_id}/depthcharts")
+    try:
+        data = http_json(url)
+        positions = []
+        for chart in data.get("items", []):
+            if "$ref" in chart and "positions" not in chart:
+                chart = http_json(chart["$ref"])
+            positions.extend(chart.get("positions", []))
+        return positions
+    except Exception as exc:
+        warnings.warn(f"Depth chart unavailable for {event.get('game_id')} {side}: {exc}")
+        return None
+
+
+def depth_starters(positions: list[dict], position_names: set[str]) -> set[str]:
+    starters = set()
+    for position in positions:
+        pos = position.get("position") or {}
+        abbreviation = str(pos.get("abbreviation") or position.get("abbreviation") or "").upper()
+        if abbreviation not in position_names:
+            continue
+        for entry in position.get("athletes", []):
+            if str(entry.get("rank")) != "1":
+                continue
+            athlete = entry.get("athlete") or {}
+            match = re.search(r"/athletes/(\d+)", athlete.get("$ref", ""))
+            athlete_id = match.group(1) if match else athlete.get("id")
+            if athlete_id:
+                starters.add(str(athlete_id))
+    return starters
+
+
+def verified_defenders(injury: dict, positions: list[dict] | None) -> list[dict] | None:
+    if not positions:
+        return None
+    secondary = {"CB", "CB1", "CB2", "LCB", "RCB", "S", "FS", "SS"}
+    edge = {"DE", "EDGE", "OLB"}
+    listed = {str((row.get("position") or {}).get("abbreviation") or row.get("abbreviation") or "").upper()
+              for row in positions}
+    if not (listed & secondary and listed & edge):
+        return None
+    secondary_starters = depth_starters(positions, secondary)
+    edge_starters = depth_starters(positions, edge)
+    if not secondary_starters or not edge_starters:
+        return None
+    starters = secondary_starters | edge_starters
+    return [{**row, "depth_chart_rank": 1} for row in injury.get("defenders", [])
+            if row.get("athlete_id") in starters]
 
 
 def verify_questionable_qb(event: dict, side: str, injury: dict, season: int) -> dict:
@@ -168,9 +274,9 @@ def verify_questionable_qb(event: dict, side: str, injury: dict, season: int) ->
     candidates = injury.get("qb_injuries")
     if candidates is None:
         candidates = [injury] if injury else []
+    severity = {"OUT": 3, "DOUBTFUL": 2, "QUESTIONABLE": 1}
     if not candidates:
         return {}
-    severity = {"OUT": 3, "DOUBTFUL": 2, "QUESTIONABLE": 1}
     result = dict(max(candidates, key=lambda row: severity.get(row.get("starting_qb_status"), 0)))
     if result.get("starting_qb_status") not in severity:
         return result
@@ -181,35 +287,15 @@ def verify_questionable_qb(event: dict, side: str, injury: dict, season: int) ->
         pregame = kickoff.tzinfo is not None and datetime.now(timezone.utc) < kickoff
     except ValueError:
         pregame = False
-    if not team_id or not game_id or event.get("source") != "espn" or not pregame:
+    if not team_id or not game_id or not pregame:
         result["qb_verification"] = "UNAVAILABLE"
         return result
-    depth_url = (
-        "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/"
-        f"seasons/{season}/teams/{team_id}/depthcharts"
-    )
-    try:
-        depth = http_json(depth_url)
-    except Exception as exc:
-        warnings.warn(f"QB verification unavailable for {game_id} {side}: {exc}")
+    positions = (event[f"_{side}_depth"] if f"_{side}_depth" in event
+                 else depth_chart(event, side, season))
+    if positions is None:
         result["qb_verification"] = "UNAVAILABLE"
         return result
-    starters = set()
-    for chart in depth.get("items", []):
-        for position in chart.get("positions", []):
-            pos = position.get("position") or {}
-            if str(pos.get("abbreviation", "")).upper() != "QB":
-                continue
-            for entry in position.get("athletes", []):
-                if str(entry.get("rank")) != "1":
-                    continue
-                athlete = entry.get("athlete") or {}
-                ref = athlete.get("$ref", "")
-                match = re.search(r"/athletes/(\d+)", ref)
-                if match:
-                    starters.add(match.group(1))
-                elif athlete.get("id"):
-                    starters.add(str(athlete["id"]))
+    starters = depth_starters(positions, {"QB"})
     if len(starters) != 1:
         result["qb_verification"] = "UNCONFIRMED"
         return result
@@ -255,11 +341,20 @@ def pull_weather(event: dict) -> dict:
     lon = event.get("longitude")
     empty = {"wind_mph": None, "temperature_f": None, "precipitation_mm": None,
              "precip_probability": None}
+    fallback = {**empty, "wind_mph": event.get("forecast_wind_mph"),
+                "temperature_f": event.get("forecast_temperature_f")}
     if venue(event.get("roof_status")) == "INDOOR":
         return empty
     if lat is None or lon is None:
-        return {**empty, "wind_mph": event.get("forecast_wind_mph"),
-                "temperature_f": event.get("forecast_temperature_f")}
+        return fallback
+    kickoff = event.get("kickoff")
+    try:
+        parsed = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+        target = parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H") if parsed.tzinfo else None
+    except ValueError:
+        target = None
+    if target is None:
+        return fallback
     params = urlencode({
         "latitude": lat,
         "longitude": lon,
@@ -273,19 +368,13 @@ def pull_weather(event: dict) -> dict:
         data = http_json(f"https://api.open-meteo.com/v1/forecast?{params}")
     except Exception as exc:
         warnings.warn(f"Weather unavailable for {event.get('game_id')}: {exc}")
-        return empty
+        return fallback
     hourly = data.get("hourly", {})
     times = hourly.get("time", [])
-    kickoff = event.get("kickoff")
-    try:
-        parsed = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
-        target = parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H") if parsed.tzinfo else None
-    except ValueError:
-        target = None
     indices = [index for index, time in enumerate(times) if target and time[:13] == target]
     if not indices:
         warnings.warn(f"Kickoff-hour weather unavailable for {event.get('game_id')}")
-        return empty
+        return fallback
     index = indices[0]
     result = {}
     for key, column in (("wind_mph", "wind_speed_10m"), ("temperature_f", "temperature_2m"),

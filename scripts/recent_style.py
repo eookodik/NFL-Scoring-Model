@@ -170,6 +170,7 @@ def load_pace_profile(season: int, week: int) -> dict:
         profile[str(team).upper()] = {
             "plays_per_game": float(len(mine) / len(team_games)),
             "ypa": float(mine.pass_yards.sum() / attempts),
+            "yards_per_play": float(mine.yards_gained.mean()),
             "passing_yards_per_game": float(mine.pass_yards.sum() / len(team_games)),
             "epa_per_play": float(mine.epa.mean()),
             "pace_sec_per_snap": float(mine.neutral_pace.mean()) if timed and mine.neutral_pace.notna().any() else None,
@@ -177,11 +178,14 @@ def load_pace_profile(season: int, week: int) -> dict:
     if len(profile) == 32:
         epa = pd.Series({t: v["epa_per_play"] for t, v in profile.items()})
         pass_rank = pd.Series({t: v["passing_yards_per_game"] for t, v in profile.items()})
+        yards_rank = pd.Series({t: v["yards_per_play"] for t, v in profile.items()})
         pace = pd.Series({t: v["pace_sec_per_snap"] for t, v in profile.items()}).dropna()
         for team, value in epa.rank(ascending=False, method="min").items():
             profile[team]["off_epa_rank"] = int(value)
         for team, value in pass_rank.rank(ascending=False, method="min").items():
             profile[team]["passing_rank"] = int(value)
+        for team, value in yards_rank.rank(ascending=False, method="min").items():
+            profile[team]["yards_per_play_rank"] = int(value)
         if len(pace) == 32:
             for team, value in pace.rank(ascending=True, method="min").items():
                 profile[team]["pace_rank"] = int(value)

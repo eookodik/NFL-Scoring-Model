@@ -19,7 +19,7 @@ def test_indoor_games_ignore_forecast_weather():
 
 
 @pytest.mark.parametrize(("wind", "prob", "expected"), [
-    (14.9, 59, 0), (15, None, -2.0), (20, None, -3.5), (40, None, -3.5),
+    (14.9, 59, 0), (3, 1, 0), (15, None, -2.0), (20, None, -3.5), (40, None, -3.5),
     (None, 60, -1.5), (None, 100, -2.5), (None, 0.8, -2.0), (20, 100, -6.0),
 ])
 def test_forecast_weather_penalty(wind, prob, expected):
@@ -97,16 +97,21 @@ def test_blocked_grinder_requires_both_slow_and_stingy():
 
 @pytest.mark.parametrize(("spread", "favorite", "dog"), [(-11, "home", "away"), (11, "away", "home")])
 def test_blocked_run_clock_overrides_elite_blowout_exception(spread, favorite, dog):
-    base = {"spread": spread, "ensemble_projection": 60, f"{favorite}_ppg": 30}
-    for dog_context in ({f"{dog}_backup_qb": True}, {f"{dog}_off_epa_rank": 25},
-                        {f"{dog}_starting_qb_status": "OUT"}):
-        row = evaluate(**base, **dog_context)
-        assert "BLOCKED_RUN_CLOCK" in row["flags"]
-        assert "[BLOCKED: Run-Clock Script]" in row["reason_tags"]
-        assert row["decision"] == "PASS"
-    assert "BLOCKED_RUN_CLOCK" not in evaluate(**base, **{f"{dog}_off_epa_rank": 24})["flags"]
-    assert "BLOCKED_RUN_CLOCK" not in evaluate(**{**base, "spread": spread / 11 * 10.4},
-                                               **{f"{dog}_backup_qb": True})["flags"]
+    base = {"spread": spread, "ensemble_projection": 60, f"{favorite}_ppg": 30,
+            f"{favorite}_scoring_defense_rank": 10, f"{dog}_starting_qb_status": "OUT",
+            f"{dog}_starting_qb_name": "Starter"}
+    row = evaluate(**base)
+    assert "BLOCKED_RUN_CLOCK" in row["flags"]
+    assert "[BLOCKED: Run-Clock Script]" in row["reason_tags"]
+    assert row["decision"] == "PASS"
+    assert "BLOCKED_RUN_CLOCK" in evaluate(**{**base, "spread": spread / 11 * 10.5})["flags"]
+    for change in ({f"{dog}_starting_qb_name": None}, {f"{dog}_starting_qb_status": "DOUBTFUL"},
+                   {f"{favorite}_scoring_defense_rank": 11},
+                   {"spread": spread / 11 * 10.4}, {f"{dog}_qb_verification": "UNAVAILABLE"}):
+        assert "BLOCKED_RUN_CLOCK" not in evaluate(**{**base, **change})["flags"]
+    favorite_out = {**base, f"{dog}_starting_qb_status": "ACTIVE",
+                    f"{favorite}_starting_qb_status": "OUT", f"{favorite}_starting_qb_name": "Starter"}
+    assert "BLOCKED_RUN_CLOCK" not in evaluate(**favorite_out)["flags"]
 
 
 def test_weather_selects_kickoff_in_utc_not_unrelated_maximum(monkeypatch):
@@ -121,6 +126,106 @@ def test_weather_selects_kickoff_in_utc_not_unrelated_maximum(monkeypatch):
     event["kickoff"] = "2026-12-28T13:00:00-05:00"
     with pytest.warns(UserWarning, match="Kickoff-hour"):
         assert live_inputs.pull_weather(event)["wind_mph"] is None
+
+
+@pytest.mark.parametrize(("spread", "favorite", "dog"), [(-2, "home", "away"), (2, "away", "home")])
+def test_chase_script_replaces_negative_style_when_qb_is_established(spread, favorite, dog):
+    base = {"spread": spread, f"{favorite}_ppg": 26.5,
+            f"{dog}_starting_qb_status": "ACTIVE", "style_adjustment": -2}
+    row = evaluate(**base)
+    assert row["chase_script_boost"] == 1.5
+    assert row["effective_style_adjustment"] == 0
+    assert row["adjusted_projection"] == 46.5
+    assert evaluate(**{**base, f"{favorite}_ppg": 26.4})["chase_script_boost"] == 0
+    assert evaluate(**{**base, f"{dog}_starting_qb_status": None})["chase_script_boost"] == 0
+    assert evaluate(**{**base, "spread": spread / 2 * 1.9})["chase_script_boost"] == 0
+    explosive = {**base, f"{favorite}_ppg": 20, f"{favorite}_yards_per_play_rank": 1}
+    assert evaluate(**explosive)["chase_script_boost"] == 3
+
+
+def test_unknown_qb_does_not_apply_blind_penalty():
+    assert evaluate(starting_qb_status="OUT")["qb_deduction"] == 0
+    assert evaluate(away_starting_qb_status="OUT")["qb_deduction"] == 0
+    assert evaluate(away_starting_qb_status="OUT", away_starting_qb_name="QB",
+                    away_qb_verification="UNAVAILABLE")["qb_deduction"] == 0
+    inputs = {"away_starting_qb_status": "OUT", "away_starting_qb_name": "QB",
+              "home_starting_qb_status": "ACTIVE", "home_ppg": 26.5}
+    assert evaluate(**inputs)["qb_deduction"] == 3
+    assert evaluate(**{**inputs, "home_starting_qb_status": None})["qb_deduction"] == 6
+
+
+def test_home_venue_fallback_produces_clean_kickoff_weather(monkeypatch):
+    event = live_inputs.enrich_event({"home_team": "Buffalo Bills", "away_team": "Chicago Bears",
+                                     "kickoff": "2026-12-27T18:00:00Z"})
+    assert event["roof_status"] == "OUTDOOR"
+    monkeypatch.setattr(live_inputs, "http_json", lambda _: {"hourly": {
+        "time": ["2026-12-27T18:00"], "wind_speed_10m": [3], "temperature_2m": [48],
+        "precipitation": [0], "precipitation_probability": [10]}})
+    weather = live_inputs.pull_weather(event)
+    context = contextual_adjustments({**event, **weather})
+    assert context["weather_penalty"] == 0
+    assert not context["missing_inputs"]
+    neutral = live_inputs.enrich_event({"home_team": "BUF", "neutral_site": True})
+    assert "latitude" not in neutral and "roof_status" not in neutral
+
+
+def test_live_injuries_and_depth_charts_drive_opponent_attrition(monkeypatch):
+    def item(identifier, position, status="Out"):
+        return {"status": status, "athlete": {"id": identifier, "displayName": f"Player {identifier}",
+                "team": {"abbreviation": "BUF"}, "position": {"abbreviation": position}}}
+    feed = {"injuries": [{"team": {"abbreviation": "BUF"}, "injuries": [
+        item("1", "CB"), item("2", "FS"), item("3", "CB"), item("4", "QB")]}]}
+    positions = [
+        {"position": {"abbreviation": pos}, "athletes": [
+            {"rank": rank, "athlete": {"id": identifier}}]}
+        for pos, identifier, rank in [("CB", "1", 1), ("FS", "2", 1), ("CB", "3", 2),
+                                      ("QB", "4", 1), ("DE", "5", 1)]]
+    monkeypatch.setattr(live_inputs, "http_json", lambda _: feed)
+    report = live_inputs.pull_injuries()["BUF"]
+    defenders = live_inputs.verified_defenders(report, positions)
+    assert missing_starters(defenders) == {"db": 2, "front_seven": 0}
+    event = {"game_id": "g", "home_espn_team_id": "2", "kickoff": "2099-12-27T18:00:00Z",
+             "_home_depth": positions}
+    qb = live_inputs.verify_questionable_qb(event, "home", report, 2026)
+    assert qb["name"] == "Player 4" and qb["qb_verification"] == "STARTER_MATCHED"
+    row = evaluate(away_ypa=8, home_missing_starting_dbs=2, home_missing_front_seven=0,
+                   home_starting_qb_name=qb["name"], home_starting_qb_status=qb["starting_qb_status"],
+                   home_qb_verification=qb["qb_verification"], home_team="BUF")
+    assert row["contextual_adjustments"]["teams"]["away"]["defensive_attrition_boost"] == 2
+    assert row["qb_deduction"] == 6
+    assert "BUF QB Player 4 OUT" in "; ".join(production.slate_reasons(row))
+
+
+def test_slate_uses_live_defenders_and_confirmed_qb(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    event = {"game_id": "g", "away_team": "CIN", "home_team": "BUF",
+             "away_abbreviation": "CIN", "home_abbreviation": "BUF",
+             "kickoff": "2099-12-20T18:00:00Z"}
+    report = {"qb_injuries": [{"athlete_id": "q", "name": "Test QB",
+                               "starting_qb_status": "OUT", "backup_qb": True}],
+              "defenders": [{"athlete_id": str(i), "name": f"DB {i}", "position": "CB",
+                             "status": "OUT"} for i in (1, 2)]}
+    positions = [{"position": {"abbreviation": pos},
+                  "athletes": [{"rank": 1, "athlete": {"id": identifier}}]}
+                 for pos, identifier in (("CB", "1"), ("CB", "2"), ("DE", "3"), ("QB", "q"))]
+    monkeypatch.setattr(production, "detect_current_slate", lambda: (2026, 10, [event]))
+    monkeypatch.setattr(production, "load_predictions", lambda *_: pd.DataFrame([
+        {"away_team": "CIN", "home_team": "BUF", "projection": 45}]))
+    monkeypatch.setattr(production, "pull_fanduel_odds", lambda: ([], {}))
+    monkeypatch.setattr(production, "extract_fanduel_markets", lambda *_: {"cin@buf": {"fd_main": 45}})
+    monkeypatch.setattr(production, "update_market_log", lambda *_: [])
+    monkeypatch.setattr(production, "pull_injuries", lambda: {"BUF": report})
+    monkeypatch.setattr(production, "depth_chart", lambda *_: positions)
+    monkeypatch.setattr(production, "pull_weather", lambda _: {
+        "wind_mph": 3, "temperature_f": 48, "precip_probability": 10})
+    monkeypatch.setattr(production, "load_pace_profile", lambda *_: {"CIN": {"ypa": 8}})
+    row = production.build_slate(2026, 10)[0][0]
+    assert row["home_starting_qb_name"] == "Test QB"
+    assert row["home_missing_starting_dbs"] == 2
+    assert row["contextual_adjustments"]["teams"]["away"]["defensive_attrition_boost"] == 2
+    notes = production.full_slate_table([row])
+    assert "BUF QB Test QB OUT" in notes and "DB 1, DB 2" in notes
+    assert "48°F, 3 mph wind, 10% precipitation chance" in notes
 
 
 def test_slate_attrition_replaces_legacy_nudge(tmp_path, monkeypatch):
@@ -151,8 +256,8 @@ def test_slate_attrition_replaces_legacy_nudge(tmp_path, monkeypatch):
     assert row["contextual_adjustment"] == 2.0
     assert row["adjusted_projection"] == 45.75
     notes = production.full_slate_table(games)
-    assert "[BOOST: Secondary Attrition +2.0]" in notes
-    assert "AWAY_FORM=UNAVAILABLE" in notes
+    assert "CIN faces 2 missing starting secondary defenders (+2.0)" in notes
+    assert "CONTEXT_MISSING" not in notes
 
 
 def test_absolute_ranks_do_not_depend_on_red_zone_drives(tmp_path, monkeypatch):

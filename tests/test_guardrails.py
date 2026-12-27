@@ -37,7 +37,7 @@ def game(**updates):
 
 
 def test_qb_out_deducts_six_points():
-    result = game(starting_qb_status="OUT")
+    result = game(away_starting_qb_status="OUT", away_starting_qb_name="Starter")
     assert result["qb_deduction"] == 6.0
     assert result["adjusted_projection"] == pytest.approx(39.75)
     assert "QB_OUT" in result["flags"]
@@ -45,7 +45,7 @@ def test_qb_out_deducts_six_points():
 
 
 def test_doubtful_qb_deducts_four_and_a_half():
-    result = game(starting_qb_status="DOUBTFUL")
+    result = game(home_starting_qb_status="DOUBTFUL", home_starting_qb_name="Starter")
     assert result["qb_deduction"] == 4.5
     assert "QB_OUT" in result["flags"]
     assert result["decision"] == "PASS"
@@ -91,7 +91,8 @@ def test_elite_favorite_offense_downgrades_one_tier(spread, ppg):
     [
         {"home_ppg": 20.0, "league_ppg": 22.0},
         {"home_ppg": 27.0, "buy_down_over": 42.51},
-        {"home_ppg": 27.0, "starting_qb_status": "OUT"},
+        {"home_ppg": 27.0, "away_starting_qb_status": "OUT", "away_starting_qb_name": "Starter",
+         "home_scoring_defense_rank": 10},
         {},
     ],
 )
@@ -249,7 +250,8 @@ def test_tnf_low_scoring_suppression():
         away_bottom10_rz=True,
         wind_mph=18.0,
         spread=12.0,
-        starting_qb_status="OUT",
+        home_starting_qb_status="OUT",
+        home_starting_qb_name="Starter",
     )
     assert {"QB_OUT", "QB_PRESSURE", "RED_ZONE", "HIGH_WIND", "BLOWOUT"} <= set(result["flags"])
     assert result["decision"] != "TOP PRIORITY"
@@ -1239,6 +1241,7 @@ def test_missing_predictions_still_produce_a_pass_slate(tmp_path, monkeypatch):
     monkeypatch.setattr(production, "detect_current_slate", lambda: (2026, 15, events))
     monkeypatch.setattr(production, "pull_fanduel_odds", lambda: ([], {}))
     monkeypatch.setattr(production, "pull_injuries", lambda: {})
+    monkeypatch.setattr(production, "pull_weather", lambda _: {})
     monkeypatch.setattr(production, "update_market_log", lambda *_: [])
     Path("data/raw").mkdir(parents=True)
     pd.DataFrame([{"week": 15, "game_type": "REG", "away_team": "CHI", "home_team": "BUF"}]
