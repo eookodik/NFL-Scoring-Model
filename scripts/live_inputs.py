@@ -233,11 +233,21 @@ def depth_chart(event: dict, side: str, season: int) -> list[dict] | None:
         return None
 
 
+def position_abbreviation(row: dict) -> str:
+    position = row.get("position")
+    if isinstance(position, dict):
+        position = position.get("abbreviation")
+    elif not isinstance(position, str):
+        position = None
+    return str(position or row.get("abbreviation") or "").upper()
+
+
 def depth_starters(positions: list[dict], position_names: set[str]) -> set[str]:
     starters = set()
     for position in positions:
-        pos = position.get("position") or {}
-        abbreviation = str(pos.get("abbreviation") or position.get("abbreviation") or "").upper()
+        if not isinstance(position, dict):
+            continue
+        abbreviation = position_abbreviation(position)
         if abbreviation not in position_names:
             continue
         for entry in position.get("athletes", []):
@@ -256,8 +266,7 @@ def verified_defenders(injury: dict, positions: list[dict] | None) -> list[dict]
         return None
     secondary = {"CB", "CB1", "CB2", "LCB", "RCB", "S", "FS", "SS"}
     edge = {"DE", "EDGE", "OLB"}
-    listed = {str((row.get("position") or {}).get("abbreviation") or row.get("abbreviation") or "").upper()
-              for row in positions}
+    listed = {position_abbreviation(row) for row in positions if isinstance(row, dict)}
     if not (listed & secondary and listed & edge):
         return None
     secondary_starters = depth_starters(positions, secondary)
@@ -266,7 +275,7 @@ def verified_defenders(injury: dict, positions: list[dict] | None) -> list[dict]
         return None
     starters = secondary_starters | edge_starters
     return [{**row, "depth_chart_rank": 1} for row in injury.get("defenders", [])
-            if row.get("athlete_id") in starters]
+            if isinstance(row, dict) and row.get("athlete_id") in starters]
 
 
 def verify_questionable_qb(event: dict, side: str, injury: dict, season: int) -> dict:

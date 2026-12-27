@@ -196,6 +196,28 @@ def test_live_injuries_and_depth_charts_drive_opponent_attrition(monkeypatch):
     assert "BUF QB Player 4 OUT" in "; ".join(production.slate_reasons(row))
 
 
+@pytest.mark.parametrize("position_format", [
+    lambda pos: {"position": pos.lower(), "abbreviation": "QB"},
+    lambda pos: {"position": {"abbreviation": pos.lower()}, "abbreviation": "QB"},
+    lambda pos: {"position": {}, "abbreviation": pos},
+])
+def test_verified_defenders_handles_position_formats_and_invalid_rows(position_format):
+    positions = [
+        {**position_format(pos), "athletes": [{"rank": rank, "athlete": {"id": identifier}}]}
+        for pos, identifier, rank in [("CB", "1", 1), ("DE", "2", 1), ("CB", "3", 2)]
+    ]
+    positions.extend(["CB", None, {"position": 42}])
+    report = {"defenders": [
+        {"athlete_id": "1", "position": "CB"}, {"athlete_id": "2", "position": "DE"},
+        {"athlete_id": "3", "position": "CB"}, "invalid", None,
+    ]}
+    assert live_inputs.verified_defenders(report, positions) == [
+        {"athlete_id": "1", "position": "CB", "depth_chart_rank": 1},
+        {"athlete_id": "2", "position": "DE", "depth_chart_rank": 1},
+    ]
+    assert live_inputs.verified_defenders(report, positions[:1] + ["DE"]) is None
+
+
 def test_slate_uses_live_defenders_and_confirmed_qb(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     event = {"game_id": "g", "away_team": "CIN", "home_team": "BUF",
