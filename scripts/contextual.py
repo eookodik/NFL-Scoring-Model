@@ -59,7 +59,7 @@ def forecast_weather_penalty(weather):
         return result
     wind = number(weather.get("wind_mph"))
     probability = number(weather.get("precip_probability"))
-    if probability is not None and 0 < probability <= 1:
+    if probability is not None and 0 < probability < 1:
         probability *= 100
     if wind is not None and wind >= WIND_PENALTY_MPH:
         result["wind"] = -min(3.5, 2.0 + 0.3 * (wind - WIND_PENALTY_MPH))
@@ -85,6 +85,8 @@ def load_rolling_form(season, week):
                        & schedule.home_score.notna()].copy()
     if "game_type" in history:
         history = history[history.game_type.eq("REG")]
+    if history.empty:
+        return {}
     history = history.sort_values(["week", "gameday"] if "gameday" in history else ["week"])
     rows = []
     for game in history.to_dict("records"):
@@ -123,7 +125,7 @@ def missing_starters(defenders):
         if status not in {"OUT", "INACTIVE"} or number(row.get("depth_chart_rank")) != 1:
             continue
         position = str(row.get("position") or row.get("player_role") or "").upper()
-        group = ("db" if position in {"CB", "CB1", "CB2", "S", "FS", "SS"} else
+        group = ("db" if position in {"CB", "CB1", "CB2", "LCB", "RCB", "S", "FS", "SS"} else
                  "front_seven" if position in {"DE", "EDGE", "OLB"} else None)
         if group:
             groups[group].add(str(row.get("player_id") or row.get("athlete_id") or index))

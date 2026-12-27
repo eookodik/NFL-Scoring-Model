@@ -16,12 +16,16 @@ try:
     from .guardrails import classify_slate
     from .live_inputs import (
         detect_current_slate,
+        depth_chart,
+        depth_starters,
+        enrich_event,
         extract_fanduel_markets,
         pull_fanduel_odds,
         pull_injuries,
         pull_weather,
         update_market_log,
         verify_questionable_qb,
+        verified_defenders,
     )
     from .recent_style import load_pace_profile, load_recent_style, style_adjustment
     from .resolve_slate import TEAM_ALIASES, match_game, matchup_key, normalize_team
@@ -30,12 +34,16 @@ except ImportError:
     from guardrails import classify_slate
     from live_inputs import (
         detect_current_slate,
+        depth_chart,
+        depth_starters,
+        enrich_event,
         extract_fanduel_markets,
         pull_fanduel_odds,
         pull_injuries,
         pull_weather,
         update_market_log,
         verify_questionable_qb,
+        verified_defenders,
     )
     from recent_style import load_pace_profile, load_recent_style, style_adjustment
     from resolve_slate import TEAM_ALIASES, match_game, matchup_key, normalize_team
@@ -196,6 +204,9 @@ def load_matchup_abilities(season: int, week: int) -> tuple[dict, dict]:
     scoring = scores.groupby("team")[["pf", "pa"]].mean()
     scoring_teams = {str(team).upper(): {"ppg": _number(row.pf), "points_allowed": _number(row.pa)}
                      for team, row in scoring.iterrows()}
+    if len(scoring) == 32:
+        for team, rank in scoring["pa"].rank(ascending=True, method="min").items():
+            scoring_teams[str(team).upper()]["scoring_defense_rank"] = int(rank)
     if not features_path.exists():
         return scoring_teams, league
     features = pd.read_csv(features_path)
@@ -209,7 +220,7 @@ def load_matchup_abilities(season: int, week: int) -> tuple[dict, dict]:
     defense = history.groupby("defteam")["yards_per_play"].mean()
     teams = scoring_teams
     for team in scoring.index.intersection(offense.index).intersection(defense.index):
-        teams[str(team).upper()] = {
+        teams[str(team).upper()].update({
             "ppg": _number(scoring.loc[team, "pf"]),
             "points_allowed": _number(scoring.loc[team, "pa"]),
             "epa": _number(offense.loc[team, "epa"]),
@@ -217,7 +228,7 @@ def load_matchup_abilities(season: int, week: int) -> tuple[dict, dict]:
             "rz_td": _number(offense.loc[team, "rz_td"]),
             "plays": _number(offense.loc[team, "plays"]),
             "yards_allowed": _number(defense.loc[team]),
-        }
+        })
     league.update({
         "epa": _number(history["epa"].mean()),
         "yards_per_play": _number(history["yards_per_play"].mean()),
@@ -469,6 +480,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         event = match_game(prediction, events)
         if event is None:
             continue
+        event = enrich_event(event)
 
         away = str(prediction["away_team"])
         home = str(prediction["home_team"])
@@ -488,12 +500,25 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             str(event.get("home_abbreviation") or home),
             str(event.get("game_id")),
         )
-        away_injury = verify_questionable_qb(
-            event, "away", injuries.get(str(event.get("away_abbreviation") or "").upper()) or {}, season
-        )
-        home_injury = verify_questionable_qb(
-            event, "home", injuries.get(str(event.get("home_abbreviation") or "").upper()) or {}, season
-        )
+        team_injuries = {}
+        live_defenders = {}
+        for side in ("away", "home"):
+            team_key = normalize_team(event.get(f"{side}_abbreviation") or event.get(f"{side}_team") or "")
+            report = injuries.get(team_key)
+            positions = depth_chart(event, side, season) if report is not None else None
+            event[f"_{side}_depth"] = positions
+            live_defenders[side] = verified_defenders(report or {}, positions)
+            team_injuries[side] = verify_questionable_qb(event, side, report or {}, season) if report else {}
+            if team_injuries[side].get("qb_verification") in {"UNAVAILABLE", "UNCONFIRMED"}:
+                team_injuries[side]["starting_qb_status"] = None
+                team_injuries[side]["backup_qb"] = False
+            if (report is not None and not report.get("qb_injuries") and positions is not None
+                    and len(depth_starters(positions, {"QB"})) == 1):
+                team_injuries[side] = {"qb_verification": "STARTER_NOT_LISTED",
+                                       "starting_qb_status": "ACTIVE"}
+        away_injury, home_injury = team_injuries["away"], team_injuries["home"]
+        away_defenders += live_defenders["away"] or []
+        home_defenders += live_defenders["home"] or []
         severity = {"OUT": 2, "DOUBTFUL": 1}
         injury = max((away_injury, home_injury),
                      key=lambda item: severity.get(item.get("starting_qb_status"), 0))
@@ -545,6 +570,8 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "roof_status": event.get("roof_status"),
             "away_starting_qb_status": away_injury.get("starting_qb_status"),
             "home_starting_qb_status": home_injury.get("starting_qb_status"),
+            "away_starting_qb_name": away_injury.get("name"),
+            "home_starting_qb_name": home_injury.get("name"),
             "starting_qb_status": injury.get("starting_qb_status"),
             "backup_qb": injury.get("backup_qb", False),
             "opponent_top10_pressure": bool(away_context.get("opponent_top10_pressure") or home_context.get("opponent_top10_pressure")),
@@ -552,8 +579,8 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "home_bottom10_rz": bool(home_context.get("bottom10_rz")),
             "precip_probability": weather.get("precip_probability"),
             "surface": surfaces.get(matchup_key(away, home)),
-            "away_ppg": form_ppg(rolling, offense_ppg, away),
-            "home_ppg": form_ppg(rolling, offense_ppg, home),
+            "away_ppg": offense_ppg.get(away.upper()),
+            "home_ppg": offense_ppg.get(home.upper()),
             "league_ppg": league.get("ppg"),
         }
         for key, context_key in (("roof_status", "roof_status"), ("wind_mph", "forecast_wind_mph"),
@@ -576,9 +603,17 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
         ):
             stats = recent.get(team.upper(), {})
             counts = missing_starters(defenders)
+            game[f"{side}_missing_defenders"] = [
+                {"name": defender.get("name"), "position": defender.get("position")}
+                for defender in defenders
+                if isinstance(defender.get("name"), str)
+                and any(missing_starters([defender]).values())
+            ]
             game[f"{side}_rolling_form"] = rolling.get(team.upper())
             profile = pace.get(team.upper(), {})
             game[f"{side}_backup_qb"] = bool((away_injury if side == "away" else home_injury).get("backup_qb"))
+            game[f"{side}_scoring_defense_rank"] = abilities.get(team.upper(), {}).get("scoring_defense_rank")
+            game[f"{side}_yards_per_play_rank"] = profile.get("yards_per_play_rank")
             for key in ("ypa", "plays_per_game", "pace_sec_per_snap", "pace_rank", "off_epa_rank"):
                 game[f"{side}_{key}"] = (profile.get(key) if profile.get(key) is not None
                                          else _number(team_context.get(key)))
@@ -590,11 +625,11 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             game[f"{side}_missing_starting_dbs"] = (
                 _number(team_context.get("missing_starting_dbs"))
                 if _number(team_context.get("missing_starting_dbs")) is not None else
-                counts["db"] if defenders else None)
+                counts["db"] if defenders or live_defenders[side] is not None else None)
             game[f"{side}_missing_front_seven"] = (
                 _number(team_context.get("missing_front_seven"))
                 if _number(team_context.get("missing_front_seven")) is not None else
-                counts["front_seven"] if defenders else None)
+                counts["front_seven"] if defenders or live_defenders[side] is not None else None)
         # The grouped attrition boost replaces, rather than stacks with, legacy nudges.
         boosts = contextual_adjustments(game)["teams"]
         for side, nudge in (("away", away_nudge), ("home", home_nudge)):
@@ -659,55 +694,86 @@ def full_slate_table(games: list[dict]) -> str:
     for game in sorted(games, key=kickoff_sort_key):
         time = format_kickoff_et(game.get("kickoff"))
         edge = "N/A" if game["edge"] is None else f"{game['edge']:.2f}"
-        flags = list(game.get("reason_tags") or []) + list(game.get("flags") or [])
-        if "DATA_MISSING" in flags and game.get("missing_inputs"):
-            flags = [
-                f"DATA_MISSING ({', '.join(game['missing_inputs'])})"
-                if flag == "DATA_MISSING" else flag
-                for flag in flags
-            ]
-        bookmaker = game.get("market_bookmaker")
-        if bookmaker and bookmaker != "fanduel":
-            flags.append(f"MARKET_SOURCE={bookmaker}")
-        if game.get("projection_source") == "upstream_model":
-            flags.append("PROJECTION_SOURCE=upstream_model")
-        style = _number(game.get("style_adjustment"))
-        flags.append("STYLE_UNAVAILABLE" if style is None else f"STYLE={style:+.2f}")
-        context = game.get("contextual_adjustments")
-        if context:
-            flags.append(f"VENUE={context['venue']}")
-            flags.append(f"DOME_BOOST={context['dome_boost']:+.2f}")
-            flags.append(f"WEATHER_PENALTY={context['weather_penalty']:+.2f}")
-            for side, adjustments in context["teams"].items():
-                for key in ("form_adjustment", "defensive_attrition_boost"):
-                    flags.append(f"{side.upper()}_{key.upper()}={adjustments[key]:+.2f}")
-                form = adjustments.get("rolling_form")
-                flags.append(f"{side.upper()}_FORM=" + (
-                    f"{form['blended_ppg']:.1f} PPG (65% L5 {form['last5_ppg']:.1f} / 35% season), "
-                    f"{form['extreme_weather_games']} extreme-weather game(s) excluded"
-                    if form else "UNAVAILABLE"))
-                if adjustments.get("missing_inputs"):
-                    flags.append(f"{side.upper()}_CONTEXT_MISSING={','.join(adjustments['missing_inputs'])}")
-                legacy = _number(game.get(f"{side}_defense_injury_nudge")) or 0.0
-                if legacy:
-                    flags.append(f"{side.upper()}_LEGACY_DEFENSE_NUDGE={legacy:+.2f} (pre-blend)")
-            if context["missing_inputs"]:
-                flags.append(f"CONTEXT_MISSING={','.join(context['missing_inputs'])}")
-            flags.append(f"CAP_EFFECT={game['projection_cap_effect']:+.2f}"
-                         if game.get("projection_cap_effect") is not None else "CAP_EFFECT=N/A")
-        else:
-            flags.append("CONTEXT_UNAVAILABLE (historical ledger)")
-        for side in ("away", "home"):
-            verification = game.get(f"{side}_qb_verification")
-            if verification:
-                flags.append(f"{side.upper()}_QB_{verification}")
-        notes = ", ".join(flags) if flags else "None"
+        notes = "; ".join(slate_reasons(game)).replace("|", "/")
         lines.append(
             f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
             f"{_format_number(game['buy_down_over'])} | {_format_number(game['adjusted_projection'])} | "
             f"{edge} | {game['decision']} | {notes} |"
         )
     return "\n".join(lines)
+
+
+def slate_reasons(game: dict) -> list[str]:
+    flags = set(game.get("flags") or [])
+    reasons = []
+    projection, line = _number(game.get("adjusted_projection")), _number(game.get("buy_down_over"))
+    if projection is not None and line is not None:
+        action = "Passed" if game.get("decision") == "PASS" else "Play"
+        reasons.append(f"{action}: projected {projection:.1f} vs {line:.1f} line")
+    elif "DATA_MISSING" in flags:
+        reasons.append("Passed: projection or market line unavailable")
+    explanations = {
+        "GAME_LOCK": "Game already started",
+        "ANTI_STEAM": "Market total fell at least 1.5 points",
+        "BLOWOUT": "Large spread raises run-clock risk",
+        "BLOCKED_GRINDER": "Both teams play slowly and allow few points",
+        "BLOCKED_RUN_CLOCK": "Underdog starting QB out against a top-10 scoring defense",
+        "QB_PRESSURE": "Backup QB faces a high-pressure defense",
+        "RED_ZONE": "Both offenses struggle in the red zone",
+        "HIGH_WIND": "High wind reduces confidence",
+    }
+    reasons.extend(text for flag, text in explanations.items() if flag in flags)
+    roof = str(game.get("roof_status") or "").upper()
+    if roof in {"DOME", "DOMED", "INDOOR", "CLOSED"}:
+        reasons.append("Indoor dome")
+    elif roof in {"OUTDOOR", "OUTDOORS", "OPEN"}:
+        temp, wind, probability = (_number(game.get(key)) for key in
+                                    ("temperature_f", "wind_mph", "precip_probability"))
+        parts = []
+        if temp is not None:
+            parts.append(f"{temp:g}°F")
+        if wind is not None:
+            parts.append(f"{wind:g} mph wind")
+        if probability is not None:
+            pct = probability * 100 if 0 < probability < 1 else probability
+            parts.append(f"{pct:g}% precipitation chance")
+        reasons.append(", ".join(parts) if parts else "Outdoor weather unavailable")
+    else:
+        reasons.append("Stadium roof or weather unavailable")
+    named = []
+    uncertain = False
+    for side in ("away", "home"):
+        status = str(game.get(f"{side}_starting_qb_status") or "").upper()
+        name = game.get(f"{side}_starting_qb_name")
+        verification = game.get(f"{side}_qb_verification")
+        if name and status in {"OUT", "INACTIVE", "DOUBTFUL"} and verification not in {"UNAVAILABLE", "UNCONFIRMED"}:
+            named.append(f"{game.get(f'{side}_team', side.upper())} QB {name} {status}")
+        elif verification in {"UNAVAILABLE", "UNCONFIRMED"} or (not status and verification != "STARTER_NOT_LISTED"):
+            uncertain = True
+    reasons.extend(named)
+    if named and _number(game.get("qb_deduction")):
+        reasons.append(f"QB impact -{game['qb_deduction']:.1f} points")
+    if uncertain:
+        reasons.append("QB availability unconfirmed")
+    elif not named:
+        reasons.append("No key QB outs")
+    favorite = game.get("chase_script_favorite")
+    if favorite and game.get("chase_script_boost"):
+        team = game.get(f"{favorite}_team", favorite.upper())
+        rank = _number(game.get(f"{favorite}_yards_per_play_rank"))
+        driver = f"#{int(rank)} yards per play" if rank is not None and rank <= 8 else f"{game[f'{favorite}_ppg']:.1f} PPG"
+        reasons.append(f"{team} {driver} offense drives chase tempo (+{game['chase_script_boost']:.1f})")
+    context = game.get("contextual_adjustments") or {}
+    for side, data in context.get("teams", {}).items():
+        if data.get("defensive_attrition_boost"):
+            opponent = "home" if side == "away" else "away"
+            names = [entry["name"] for entry in game.get(f"{opponent}_missing_defenders", [])
+                     if entry.get("name") and
+                     ((str(entry.get("position") or "").upper() in {"CB", "LCB", "RCB", "S", "FS", "SS"})
+                      == (data["attrition_kind"] == "Secondary"))]
+            detail = f" ({', '.join(names)})" if names else ""
+            reasons.append(f"{game.get(f'{side}_team', side.upper())} faces {data['attrition_count']} missing starting {data['attrition_kind'].lower()} defenders{detail} (+{data['defensive_attrition_boost']:.1f})")
+    return reasons
 
 
 def build_parlays(games: list[dict]) -> list[list[dict]]:
