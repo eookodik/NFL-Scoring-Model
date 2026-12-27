@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-27T18:32:54+00:00",
+  "generated_at": "2026-12-27T19:50:45+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -2157,7 +2157,7 @@
       "home_qb_verification": null,
       "fd_main": 51.5,
       "buy_down_over": 48.5,
-      "spread": -3.0,
+      "spread": -2.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 51.5,
@@ -2388,8 +2388,8 @@
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 47.5,
-      "wind_mph": 2.2,
-      "temperature_f": 45.9,
+      "wind_mph": 2.8,
+      "temperature_f": 46.1,
       "precipitation_mm": 0.0,
       "roof_status": "outdoors",
       "away_starting_qb_status": "ACTIVE",
@@ -2615,9 +2615,9 @@
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 54.5,
-      "wind_mph": NaN,
-      "temperature_f": NaN,
-      "precipitation_mm": null,
+      "wind_mph": 3.8,
+      "temperature_f": 49.4,
+      "precipitation_mm": 0.0,
       "roof_status": "UNKNOWN",
       "away_starting_qb_status": "ACTIVE",
       "home_starting_qb_status": "ACTIVE",
@@ -2628,7 +2628,7 @@
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
-      "precip_probability": null,
+      "precip_probability": 0,
       "surface": "matrixturf",
       "away_ppg": 26.857142857142858,
       "home_ppg": 29.142857142857142,
@@ -2786,9 +2786,7 @@
         "total": -0.8828571428571443,
         "tags": [],
         "missing_inputs": [
-          "roof_status",
-          "wind_mph",
-          "precip_probability"
+          "roof_status"
         ]
       },
       "contextual_adjustment": -0.8828571428571443,
@@ -3076,9 +3074,9 @@
         "market_bookmaker": "fanduel",
         "spread_bookmaker": "fanduel",
         "first_observed_total": 54.5,
-        "wind_mph": NaN,
-        "temperature_f": NaN,
-        "precipitation_mm": null,
+        "wind_mph": 3.8,
+        "temperature_f": 49.4,
+        "precipitation_mm": 0.0,
         "roof_status": "UNKNOWN",
         "away_starting_qb_status": "ACTIVE",
         "home_starting_qb_status": "ACTIVE",
@@ -3089,7 +3087,7 @@
         "opponent_top10_pressure": false,
         "away_bottom10_rz": false,
         "home_bottom10_rz": false,
-        "precip_probability": null,
+        "precip_probability": 0,
         "surface": "matrixturf",
         "away_ppg": 26.857142857142858,
         "home_ppg": 29.142857142857142,
@@ -3247,9 +3245,7 @@
           "total": -0.8828571428571443,
           "tags": [],
           "missing_inputs": [
-            "roof_status",
-            "wind_mph",
-            "precip_probability"
+            "roof_status"
           ]
         },
         "contextual_adjustment": -0.8828571428571443,
@@ -3307,8 +3303,8 @@
         "market_bookmaker": "fanduel",
         "spread_bookmaker": "fanduel",
         "first_observed_total": 47.5,
-        "wind_mph": 2.2,
-        "temperature_f": 45.9,
+        "wind_mph": 2.8,
+        "temperature_f": 46.1,
         "precipitation_mm": 0.0,
         "roof_status": "outdoors",
         "away_starting_qb_status": "ACTIVE",
@@ -3758,6 +3754,6 @@
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-27T18:32:54+00:00"
+    "generated_at": "2026-12-27T19:50:45+00:00"
   }
 }
