@@ -1,20 +1,18 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-27T19:50:45+00:00
+**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-27T22:39:24+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
 | Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---:|---|---:|---:|---:|---:|---|
-| Sun 4:25 PM | #2 | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY |
 | Sun 8:20 PM | #1 | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY |
-| Mon 8:15 PM | #3 | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
+| Mon 8:15 PM | #2 | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
 
 ## 2. TOP PRIORITY and STRONG LEAN
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY |
 | Sun 8:20 PM | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY |
 | Mon 8:15 PM | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
 
@@ -22,7 +20,7 @@
 
 - Odds API status: OK
 - Odds API status code: 200
-- Odds API events returned: 10
+- Odds API events returned: 4
 - ESPN events: 0
 - Schedule fallback events: 16
 - ODDS_API_KEY: present
@@ -44,7 +42,6 @@
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY |
 | Sun 8:20 PM | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY |
 | Mon 8:15 PM | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
 
@@ -68,7 +65,7 @@ _No secondary LEANs._
 | Sun 1:00 PM | LAC @ MIA | 42.5 | 39.5 | 39.3 | -0.25 | PASS | Passed: projected 39.3 vs 39.5 line; Game already started; Outdoor weather unavailable; QB availability unconfirmed |
 | Sun 1:00 PM | NE @ NYJ | 40.5 | 37.5 | 40.7 | 3.18 | PASS | Passed: projected 40.7 vs 37.5 line; Game already started; Outdoor weather unavailable; QB availability unconfirmed |
 | Sun 1:00 PM | TB @ ATL | 40.5 | 37.5 | 38.0 | 0.46 | PASS | Passed: projected 38.0 vs 37.5 line; Game already started; Market total fell at least 1.5 points; Stadium roof or weather unavailable; QB availability unconfirmed |
-| Sun 4:05 PM | TEN @ LV | 51.5 | 48.5 | 50.7 | 2.18 | PASS | Passed: projected 50.7 vs 48.5 line; Indoor dome; No key QB outs |
-| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY | Play: projected 49.5 vs 44.5 line; 46.1°F, 2.8 mph wind, 0% precipitation chance; No key QB outs; SF #3 yards per play offense drives chase tempo (+3.0) |
+| Sun 4:05 PM | TEN @ LV | 51.5 | 48.5 | 50.7 | 2.18 | PASS | Passed: projected 50.7 vs 48.5 line; Game already started; Indoor dome; No key QB outs |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | PASS | Passed: projected 49.5 vs 44.5 line; Game already started; 46.1°F, 2.8 mph wind, 0% precipitation chance; No key QB outs; SF #3 yards per play offense drives chase tempo (+3.0) |
 | Sun 8:20 PM | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY | Play: projected 58.5 vs 53.5 line; Stadium roof or weather unavailable; No key QB outs; JAX 26.9 PPG offense drives chase tempo (+1.5) |
 | Mon 8:15 PM | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN | Play: projected 51.9 vs 47.5 line; Indoor dome; No key QB outs |

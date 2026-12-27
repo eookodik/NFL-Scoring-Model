@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-27T19:50:45+00:00",
+  "generated_at": "2026-12-27T22:39:24+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -2338,10 +2338,13 @@
       "edge": 2.1817379971902824,
       "favorite_offense_ppg": 24.214285714285715,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873153",
@@ -2565,10 +2568,13 @@
       "edge": 4.98170831981605,
       "favorite_offense_ppg": 30.5,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "TOP PRIORITY",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873154",
@@ -2615,8 +2621,8 @@
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 54.5,
-      "wind_mph": 3.8,
-      "temperature_f": 49.4,
+      "wind_mph": 4.5,
+      "temperature_f": 49.5,
       "precipitation_mm": 0.0,
       "roof_status": "UNKNOWN",
       "away_starting_qb_status": "ACTIVE",
@@ -3074,8 +3080,8 @@
         "market_bookmaker": "fanduel",
         "spread_bookmaker": "fanduel",
         "first_observed_total": 54.5,
-        "wind_mph": 3.8,
-        "temperature_f": 49.4,
+        "wind_mph": 4.5,
+        "temperature_f": 49.5,
         "precipitation_mm": 0.0,
         "roof_status": "UNKNOWN",
         "away_starting_qb_status": "ACTIVE",
@@ -3252,233 +3258,6 @@
         "projection_cap_effect": -0.7424706108054693,
         "edge": 5.0,
         "favorite_offense_ppg": 26.857142857142858,
-        "elite_blowout_override": false,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "TOP PRIORITY",
-        "top_tier": true
-      },
-      {
-        "game_id": "401873153",
-        "kickoff": "2026-12-27T16:25:00-05:00",
-        "away_team": "SF",
-        "home_team": "KC",
-        "matchup": "SF @ KC",
-        "ensemble_projection": 57.05826185069279,
-        "model_projection": 50.97865749604016,
-        "projection_source": "matchup_ability",
-        "away_projection": 33.167814343839055,
-        "home_projection": 23.890447506853732,
-        "away_defense_injury_nudge": 0.0,
-        "home_defense_injury_nudge": 0.0,
-        "style_adjustment": -0.5049398770052979,
-        "away_recent_style": {
-          "explosive_rate": 0.056291390728476824,
-          "red_zone_td_rate": 0.6818181818181818,
-          "pass_explosive_allowed_rate": 0.07389162561576355,
-          "offense_games": 5,
-          "defense_games": 5,
-          "explosive_rank": 20,
-          "passing_rank": 4
-        },
-        "home_recent_style": {
-          "explosive_rate": 0.038834951456310676,
-          "red_zone_td_rate": 0.4666666666666667,
-          "pass_explosive_allowed_rate": 0.03225806451612903,
-          "offense_games": 5,
-          "defense_games": 5,
-          "explosive_rank": 32,
-          "passing_rank": 15
-        },
-        "recent_style_league": {
-          "explosive_rate": 0.05887861596018956,
-          "red_zone_td_rate": 0.5711422973794783,
-          "pass_explosive_allowed_rate": 0.08832183867431749
-        },
-        "away_qb_verification": null,
-        "home_qb_verification": null,
-        "fd_main": 47.5,
-        "buy_down_over": 44.5,
-        "spread": 2.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": 47.5,
-        "wind_mph": 2.8,
-        "temperature_f": 46.1,
-        "precipitation_mm": 0.0,
-        "roof_status": "outdoors",
-        "away_starting_qb_status": "ACTIVE",
-        "home_starting_qb_status": "ACTIVE",
-        "away_starting_qb_name": "Kurtis Rourke",
-        "home_starting_qb_name": "Patrick Mahomes",
-        "starting_qb_status": "ACTIVE",
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "precip_probability": 0,
-        "surface": "grass",
-        "away_ppg": 30.5,
-        "home_ppg": 24.142857142857142,
-        "league_ppg": 23.113839285714285,
-        "away_missing_defenders": [],
-        "away_rolling_form": {
-          "games": 5,
-          "season_games": 14,
-          "raw_ppg": 29.2,
-          "season_ppg": 30.5,
-          "last5_ppg": 29.2,
-          "normalized_ppg": 29.2,
-          "blended_ppg": 29.655,
-          "allowed_ppg": 16.6,
-          "extreme_weather_games": 0,
-          "adjustment": -0.8449999999999989,
-          "game_ids": [
-            "2026_11_MIN_SF",
-            "2026_12_SEA_SF",
-            "2026_13_SF_NYG",
-            "2026_14_LA_SF",
-            "2026_15_SF_LAC"
-          ]
-        },
-        "away_backup_qb": false,
-        "away_scoring_defense_rank": 7,
-        "away_yards_per_play_rank": 3,
-        "away_ypa": 7.8121212121212125,
-        "away_plays_per_game": 60.4,
-        "away_pace_sec_per_snap": 29.65811965811966,
-        "away_pace_rank": 22,
-        "away_off_epa_rank": 2,
-        "away_passing_rank": 4,
-        "away_explosive_rank": 20,
-        "away_points_allowed": 19.928571428571427,
-        "away_missing_starting_dbs": null,
-        "away_missing_front_seven": null,
-        "home_missing_defenders": [],
-        "home_rolling_form": {
-          "games": 5,
-          "season_games": 14,
-          "raw_ppg": 20.2,
-          "season_ppg": 24.142857142857142,
-          "last5_ppg": 20.2,
-          "normalized_ppg": 20.2,
-          "blended_ppg": 21.58,
-          "allowed_ppg": 16.6,
-          "extreme_weather_games": 0,
-          "adjustment": -2.562857142857144,
-          "game_ids": [
-            "2026_11_ARI_KC",
-            "2026_12_KC_BUF",
-            "2026_13_KC_LA",
-            "2026_14_KC_CIN",
-            "2026_15_NE_KC"
-          ]
-        },
-        "home_backup_qb": false,
-        "home_scoring_defense_rank": 4,
-        "home_yards_per_play_rank": 15,
-        "home_ypa": 6.398876404494382,
-        "home_plays_per_game": 61.8,
-        "home_pace_sec_per_snap": 27.282608695652176,
-        "home_pace_rank": 4,
-        "home_off_epa_rank": 11,
-        "home_passing_rank": 15,
-        "home_explosive_rank": 32,
-        "home_points_allowed": 17.071428571428573,
-        "home_missing_starting_dbs": null,
-        "home_missing_front_seven": null,
-        "reason_tags": [],
-        "qb_deduction": 0,
-        "chase_script_boost": 3.0,
-        "chase_script_favorite": "away",
-        "effective_style_adjustment": 0.0,
-        "adjusted_projection": 49.48170831981605,
-        "contextual_adjustments": {
-          "venue": "OUTDOOR",
-          "weather": {
-            "wind": 0.0,
-            "precipitation": 0.0
-          },
-          "dome_boost": 0.0,
-          "weather_penalty": 0.0,
-          "teams": {
-            "away": {
-              "form_adjustment": -0.8449999999999989,
-              "defensive_attrition_boost": 0.0,
-              "attrition_kind": null,
-              "attrition_count": 0,
-              "rolling_form": {
-                "games": 5,
-                "season_games": 14,
-                "raw_ppg": 29.2,
-                "season_ppg": 30.5,
-                "last5_ppg": 29.2,
-                "normalized_ppg": 29.2,
-                "blended_ppg": 29.655,
-                "allowed_ppg": 16.6,
-                "extreme_weather_games": 0,
-                "adjustment": -0.8449999999999989,
-                "game_ids": [
-                  "2026_11_MIN_SF",
-                  "2026_12_SEA_SF",
-                  "2026_13_SF_NYG",
-                  "2026_14_LA_SF",
-                  "2026_15_SF_LAC"
-                ]
-              },
-              "ypa": 7.8121212121212125,
-              "passing_rank": 4.0,
-              "missing_opponent_dbs": null,
-              "missing_opponent_front_seven": null,
-              "total": -0.8449999999999989,
-              "missing_inputs": [
-                "opponent_missing_starting_dbs",
-                "opponent_missing_front_seven"
-              ]
-            },
-            "home": {
-              "form_adjustment": -2.562857142857144,
-              "defensive_attrition_boost": 0.0,
-              "attrition_kind": null,
-              "attrition_count": 0,
-              "rolling_form": {
-                "games": 5,
-                "season_games": 14,
-                "raw_ppg": 20.2,
-                "season_ppg": 24.142857142857142,
-                "last5_ppg": 20.2,
-                "normalized_ppg": 20.2,
-                "blended_ppg": 21.58,
-                "allowed_ppg": 16.6,
-                "extreme_weather_games": 0,
-                "adjustment": -2.562857142857144,
-                "game_ids": [
-                  "2026_11_ARI_KC",
-                  "2026_12_KC_BUF",
-                  "2026_13_KC_LA",
-                  "2026_14_KC_CIN",
-                  "2026_15_NE_KC"
-                ]
-              },
-              "ypa": 6.398876404494382,
-              "passing_rank": 15.0,
-              "missing_opponent_dbs": null,
-              "missing_opponent_front_seven": null,
-              "total": -2.562857142857144,
-              "missing_inputs": [
-                "opponent_missing_starting_dbs",
-                "opponent_missing_front_seven"
-              ]
-            }
-          },
-          "total": -3.407857142857143,
-          "tags": [],
-          "missing_inputs": []
-        },
-        "contextual_adjustment": -3.407857142857143,
-        "projection_cap_effect": 0.0,
-        "edge": 4.98170831981605,
-        "favorite_offense_ppg": 30.5,
         "elite_blowout_override": false,
         "flags": [],
         "missing_inputs": [],
@@ -3724,7 +3503,7 @@
     "odds_fallback_events": 0,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 10,
+    "odds_events_returned": 4,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -3745,15 +3524,15 @@
       "BUF @ DEN (buf@den)"
     ],
     "sample_odds_matchups": [
-      "New England Patriots @ New York Jets (ne@nyj)",
-      "Arizona Cardinals @ New Orleans Saints (ari@no)",
-      "Tampa Bay Buccaneers @ Atlanta Falcons (tb@atl)"
+      "Tennessee Titans @ Las Vegas Raiders (ten@lv)",
+      "San Francisco 49ers @ Kansas City Chiefs (sf@kc)",
+      "Jacksonville Jaguars @ Dallas Cowboys (jax@dal)"
     ],
     "sample_prediction_keys": [
       "hou@phi",
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-27T19:50:45+00:00"
+    "generated_at": "2026-12-27T22:39:24+00:00"
   }
 }
