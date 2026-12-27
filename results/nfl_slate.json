@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-26T22:25:28+00:00",
+  "generated_at": "2026-12-27T02:34:47+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -376,10 +376,13 @@
       "edge": 1.0392589155754308,
       "favorite_offense_ppg": 19.857142857142858,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873148",
@@ -664,7 +667,7 @@
       "home_qb_verification": null,
       "fd_main": 41.5,
       "buy_down_over": 38.5,
-      "spread": 3.0,
+      "spread": 3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 42.5,
@@ -902,8 +905,8 @@
       },
       "away_qb_verification": null,
       "home_qb_verification": null,
-      "fd_main": 55.5,
-      "buy_down_over": 52.5,
+      "fd_main": 54.5,
+      "buy_down_over": 51.5,
       "spread": 3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
@@ -918,7 +921,7 @@
       "home_ppg": 29.142857142857142,
       "league_ppg": 23.113839285714285,
       "qb_deduction": 0.0,
-      "adjusted_projection": 57.5,
+      "adjusted_projection": 56.5,
       "edge": 5.0,
       "favorite_offense_ppg": 26.857142857142858,
       "elite_blowout_override": false,
@@ -1025,8 +1028,8 @@
         },
         "away_qb_verification": null,
         "home_qb_verification": null,
-        "fd_main": 55.5,
-        "buy_down_over": 52.5,
+        "fd_main": 54.5,
+        "buy_down_over": 51.5,
         "spread": 3.5,
         "market_bookmaker": "fanduel",
         "spread_bookmaker": "fanduel",
@@ -1041,7 +1044,7 @@
         "home_ppg": 29.142857142857142,
         "league_ppg": 23.113839285714285,
         "qb_deduction": 0.0,
-        "adjusted_projection": 57.5,
+        "adjusted_projection": 56.5,
         "edge": 5.0,
         "favorite_offense_ppg": 26.857142857142858,
         "elite_blowout_override": false,
@@ -1182,7 +1185,7 @@
     "odds_fallback_events": 0,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 26,
+    "odds_events_returned": 25,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -1203,15 +1206,15 @@
       "BUF @ DEN (buf@den)"
     ],
     "sample_odds_matchups": [
-      "Cincinnati Bengals @ Indianapolis Colts (cin@ind)",
       "Washington Commanders @ Minnesota Vikings (was@min)",
-      "Arizona Cardinals @ New Orleans Saints (ari@no)"
+      "Arizona Cardinals @ New Orleans Saints (ari@no)",
+      "Tampa Bay Buccaneers @ Atlanta Falcons (tb@atl)"
     ],
     "sample_prediction_keys": [
       "hou@phi",
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-26T22:25:28+00:00"
+    "generated_at": "2026-12-27T02:34:47+00:00"
   }
 }
