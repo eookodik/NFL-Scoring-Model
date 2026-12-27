@@ -1,26 +1,28 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-27T17:27:15+00:00
+**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-27T18:32:54+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
 | Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---:|---|---:|---:|---:|---:|---|
-| Sun 8:20 PM | #1 | JAX @ DAL | 55.5 | 52.5 | 57.0 | 4.49 | STRONG LEAN |
-| Mon 8:15 PM | #2 | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
+| Sun 4:25 PM | #2 | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY |
+| Sun 8:20 PM | #1 | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY |
+| Mon 8:15 PM | #3 | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
 
 ## 2. TOP PRIORITY and STRONG LEAN
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Sun 8:20 PM | JAX @ DAL | 55.5 | 52.5 | 57.0 | 4.49 | STRONG LEAN |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY |
+| Sun 8:20 PM | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY |
 | Mon 8:15 PM | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
 
 ## Live odds audit
 
 - Odds API status: OK
 - Odds API status code: 200
-- Odds API events returned: 26
+- Odds API events returned: 10
 - ESPN events: 0
 - Schedule fallback events: 16
 - ODDS_API_KEY: present
@@ -42,7 +44,8 @@
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Sun 8:20 PM | JAX @ DAL | 55.5 | 52.5 | 57.0 | 4.49 | STRONG LEAN |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY |
+| Sun 8:20 PM | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY |
 | Mon 8:15 PM | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
 
 ## 4. Secondary LEANS
@@ -53,19 +56,19 @@ _No secondary LEANs._
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision | Guardrail / Notes |
 |---|---|---:|---:|---:|---:|---|---|
-| Thu 8:15 PM | HOU @ PHI | 35.5 | 32.5 | 36.1 | 3.60 | PASS | GAME_LOCK, STYLE=-0.62, VENUE=UNKNOWN, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+0.00, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=UNAVAILABLE, AWAY_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=+0.00, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=UNAVAILABLE, HOME_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=roof_status,wind_mph,precip_probability, CAP_EFFECT=+0.00 |
-| Fri 1:00 PM | GB @ CHI | 47.5 | 44.5 | 48.7 | 4.23 | PASS | ANTI_STEAM, GAME_LOCK, STYLE=+0.00, VENUE=UNKNOWN, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+0.00, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=UNAVAILABLE, AWAY_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=+0.00, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=UNAVAILABLE, HOME_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=roof_status,wind_mph,precip_probability, CAP_EFFECT=+0.00 |
-| Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 48.5 | -1.00 | PASS | QB_OUT, GAME_LOCK, STYLE=+0.59, VENUE=UNKNOWN, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+0.00, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=UNAVAILABLE, AWAY_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=+0.00, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=UNAVAILABLE, HOME_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=roof_status,wind_mph,precip_probability, CAP_EFFECT=-0.05, HOME_QB_UNAVAILABLE |
-| Fri 8:15 PM | LA @ SEA | 38.5 | 35.5 | 38.7 | 3.22 | PASS | ANTI_STEAM, GAME_LOCK, STYLE=-0.27, VENUE=UNKNOWN, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+0.00, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=UNAVAILABLE, AWAY_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=+0.00, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=UNAVAILABLE, HOME_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=roof_status,wind_mph,precip_probability, CAP_EFFECT=+0.00 |
-| Sat 4:30 PM | CIN @ IND | 53.5 | 50.5 | 52.3 | 1.79 | PASS | GAME_LOCK, STYLE=-0.39, VENUE=UNKNOWN, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+0.00, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=UNAVAILABLE, AWAY_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=+0.00, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=UNAVAILABLE, HOME_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=roof_status,wind_mph,precip_probability, CAP_EFFECT=+0.00 |
-| Sat 8:00 PM | WAS @ MIN | 42.5 | 39.5 | 40.5 | 1.04 | PASS | GAME_LOCK, STYLE=+0.00, VENUE=UNKNOWN, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+0.00, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=UNAVAILABLE, AWAY_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=+0.00, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=UNAVAILABLE, HOME_CONTEXT_MISSING=passing_rank,ypa,rolling_form,plays_per_game,opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=roof_status,wind_mph,precip_probability, CAP_EFFECT=+0.00 |
-| Sun 1:00 PM | ARI @ NO | 44.5 | 41.5 | 36.8 | -4.67 | PASS | QB_OUT, STYLE=+0.25, VENUE=INDOOR, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=-1.33, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=17.3 PPG (65% L5 16.6 / 35% season), 0 extreme-weather game(s) excluded, AWAY_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=-0.27, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=21.9 PPG (65% L5 21.8 / 35% season), 0 extreme-weather game(s) excluded, HOME_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, CAP_EFFECT=+0.00, AWAY_QB_UNAVAILABLE, HOME_QB_UNAVAILABLE |
-| Sun 1:00 PM | CAR @ PIT | 42.5 | 39.5 | 38.1 | -1.44 | PASS | QB_OUT, STYLE=+0.00, VENUE=OUTDOOR, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+3.00, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=34.5 PPG (65% L5 37.4 / 35% season), 0 extreme-weather game(s) excluded, AWAY_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=-2.67, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=17.0 PPG (65% L5 15.6 / 35% season), 0 extreme-weather game(s) excluded, HOME_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=wind_mph,precip_probability, CAP_EFFECT=+0.00, AWAY_QB_UNAVAILABLE, HOME_QB_UNAVAILABLE |
-| Sun 1:00 PM | CLE @ BAL | 42.5 | 39.5 | 38.3 | -1.15 | PASS | QB_OUT, STYLE=+0.06, VENUE=OUTDOOR, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+1.47, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=20.6 PPG (65% L5 21.4 / 35% season), 0 extreme-weather game(s) excluded, AWAY_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=+1.34, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=23.5 PPG (65% L5 24.2 / 35% season), 0 extreme-weather game(s) excluded, HOME_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=wind_mph,precip_probability, CAP_EFFECT=+0.00, AWAY_QB_UNAVAILABLE |
-| Sun 1:00 PM | LAC @ MIA | 42.5 | 39.5 | 33.3 | -6.25 | PASS | QB_OUT, STYLE=-0.67, VENUE=OUTDOOR, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+2.34, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=20.3 PPG (65% L5 21.6 / 35% season), 0 extreme-weather game(s) excluded, AWAY_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=-1.77, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=13.2 PPG (65% L5 12.2 / 35% season), 0 extreme-weather game(s) excluded, HOME_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=wind_mph,precip_probability, CAP_EFFECT=+0.00, AWAY_QB_UNAVAILABLE, HOME_QB_UNAVAILABLE |
-| Sun 1:00 PM | NE @ NYJ | 40.5 | 37.5 | 34.7 | -2.82 | PASS | QB_OUT, STYLE=+0.00, VENUE=OUTDOOR, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=-1.19, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=21.2 PPG (65% L5 20.6 / 35% season), 0 extreme-weather game(s) excluded, AWAY_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=+1.50, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=23.0 PPG (65% L5 23.8 / 35% season), 0 extreme-weather game(s) excluded, HOME_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=wind_mph,precip_probability, CAP_EFFECT=+0.00, AWAY_QB_UNAVAILABLE |
-| Sun 1:00 PM | TB @ ATL | 40.5 | 37.5 | 32.0 | -5.54 | PASS | QB_OUT, ANTI_STEAM, STYLE=+0.00, VENUE=UNKNOWN, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+0.15, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=22.7 PPG (65% L5 22.8 / 35% season), 0 extreme-weather game(s) excluded, AWAY_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=-2.54, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=16.2 PPG (65% L5 14.8 / 35% season), 0 extreme-weather game(s) excluded, HOME_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=roof_status,wind_mph,precip_probability, CAP_EFFECT=+0.00, AWAY_QB_UNAVAILABLE, HOME_QB_UNAVAILABLE |
-| Sun 4:05 PM | TEN @ LV | 51.5 | 48.5 | 50.7 | 2.18 | PASS | STYLE=+0.00, VENUE=INDOOR, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=+2.36, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=22.9 PPG (65% L5 24.2 / 35% season), 0 extreme-weather game(s) excluded, AWAY_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=-2.61, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=21.6 PPG (65% L5 20.2 / 35% season), 0 extreme-weather game(s) excluded, HOME_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, CAP_EFFECT=+0.00 |
-| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 46.0 | 1.48 | PASS | STYLE=-0.50, VENUE=OUTDOOR, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=-0.84, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=29.7 PPG (65% L5 29.2 / 35% season), 0 extreme-weather game(s) excluded, AWAY_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=-2.56, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=21.6 PPG (65% L5 20.2 / 35% season), 0 extreme-weather game(s) excluded, HOME_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=wind_mph,precip_probability, CAP_EFFECT=+0.00 |
-| Sun 8:20 PM | JAX @ DAL | 55.5 | 52.5 | 57.0 | 4.49 | STRONG LEAN | STYLE=+0.00, VENUE=UNKNOWN, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=-3.00, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=23.3 PPG (65% L5 21.4 / 35% season), 0 extreme-weather game(s) excluded, AWAY_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=+2.12, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=31.3 PPG (65% L5 32.4 / 35% season), 0 extreme-weather game(s) excluded, HOME_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, CONTEXT_MISSING=roof_status,wind_mph,precip_probability, CAP_EFFECT=+0.00 |
-| Mon 8:15 PM | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN | STYLE=+0.00, VENUE=INDOOR, DOME_BOOST=+0.00, WEATHER_PENALTY=+0.00, AWAY_FORM_ADJUSTMENT=-0.15, AWAY_DEFENSIVE_ATTRITION_BOOST=+0.00, AWAY_FORM=22.3 PPG (65% L5 22.2 / 35% season), 0 extreme-weather game(s) excluded, AWAY_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, HOME_FORM_ADJUSTMENT=+0.10, HOME_DEFENSIVE_ATTRITION_BOOST=+0.00, HOME_FORM=28.7 PPG (65% L5 28.8 / 35% season), 0 extreme-weather game(s) excluded, HOME_CONTEXT_MISSING=opponent_missing_starting_dbs,opponent_missing_front_seven, CAP_EFFECT=+0.00 |
+| Thu 8:15 PM | HOU @ PHI | 35.5 | 32.5 | 36.1 | 3.60 | PASS | Passed: projected 36.1 vs 32.5 line; Game already started; Stadium roof or weather unavailable; QB availability unconfirmed |
+| Fri 1:00 PM | GB @ CHI | 47.5 | 44.5 | 48.7 | 4.23 | PASS | Passed: projected 48.7 vs 44.5 line; Game already started; Market total fell at least 1.5 points; Stadium roof or weather unavailable; QB availability unconfirmed |
+| Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | PASS | Passed: projected 54.5 vs 49.5 line; Game already started; Stadium roof or weather unavailable; QB availability unconfirmed |
+| Fri 8:15 PM | LA @ SEA | 38.5 | 35.5 | 38.7 | 3.22 | PASS | Passed: projected 38.7 vs 35.5 line; Game already started; Market total fell at least 1.5 points; Stadium roof or weather unavailable; QB availability unconfirmed |
+| Sat 4:30 PM | CIN @ IND | 53.5 | 50.5 | 52.3 | 1.79 | PASS | Passed: projected 52.3 vs 50.5 line; Game already started; Stadium roof or weather unavailable; QB availability unconfirmed |
+| Sat 8:00 PM | WAS @ MIN | 42.5 | 39.5 | 40.5 | 1.04 | PASS | Passed: projected 40.5 vs 39.5 line; Game already started; Stadium roof or weather unavailable; QB availability unconfirmed |
+| Sun 1:00 PM | ARI @ NO | 44.5 | 41.5 | 42.8 | 1.33 | PASS | Passed: projected 42.8 vs 41.5 line; Game already started; Indoor dome; QB availability unconfirmed |
+| Sun 1:00 PM | CAR @ PIT | 42.5 | 39.5 | 44.1 | 4.56 | PASS | Passed: projected 44.1 vs 39.5 line; Game already started; Outdoor weather unavailable; QB availability unconfirmed |
+| Sun 1:00 PM | CLE @ BAL | 42.5 | 39.5 | 44.3 | 4.85 | PASS | Passed: projected 44.3 vs 39.5 line; Game already started; Outdoor weather unavailable; QB availability unconfirmed |
+| Sun 1:00 PM | LAC @ MIA | 42.5 | 39.5 | 39.3 | -0.25 | PASS | Passed: projected 39.3 vs 39.5 line; Game already started; Outdoor weather unavailable; QB availability unconfirmed |
+| Sun 1:00 PM | NE @ NYJ | 40.5 | 37.5 | 40.7 | 3.18 | PASS | Passed: projected 40.7 vs 37.5 line; Game already started; Outdoor weather unavailable; QB availability unconfirmed |
+| Sun 1:00 PM | TB @ ATL | 40.5 | 37.5 | 38.0 | 0.46 | PASS | Passed: projected 38.0 vs 37.5 line; Game already started; Market total fell at least 1.5 points; Stadium roof or weather unavailable; QB availability unconfirmed |
+| Sun 4:05 PM | TEN @ LV | 51.5 | 48.5 | 50.7 | 2.18 | PASS | Passed: projected 50.7 vs 48.5 line; Indoor dome; No key QB outs |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY | Play: projected 49.5 vs 44.5 line; 45.9°F, 2.2 mph wind, 0% precipitation chance; No key QB outs; SF #3 yards per play offense drives chase tempo (+3.0) |
+| Sun 8:20 PM | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY | Play: projected 58.5 vs 53.5 line; Stadium roof or weather unavailable; No key QB outs; JAX 26.9 PPG offense drives chase tempo (+1.5) |
+| Mon 8:15 PM | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN | Play: projected 51.9 vs 47.5 line; Indoor dome; No key QB outs |

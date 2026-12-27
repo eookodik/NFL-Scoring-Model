@@ -1,28 +1,28 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-27T17:27:15+00:00
-
-**Saved pre-fix snapshot:** Projections and decisions below have not been recalculated with the corrected inputs.
+**Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-27T18:32:54+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
 | Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---:|---|---:|---:|---:|---:|---|
-| Sun 8:20 PM | #1 | JAX @ DAL | 55.5 | 52.5 | 57.0 | 4.49 | STRONG LEAN |
-| Mon 8:15 PM | #2 | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
+| Sun 4:25 PM | #2 | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY |
+| Sun 8:20 PM | #1 | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY |
+| Mon 8:15 PM | #3 | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
 
 ## 2. TOP PRIORITY and STRONG LEAN
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Sun 8:20 PM | JAX @ DAL | 55.5 | 52.5 | 57.0 | 4.49 | STRONG LEAN |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY |
+| Sun 8:20 PM | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY |
 | Mon 8:15 PM | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
 
 ## Live odds audit
 
 - Odds API status: OK
 - Odds API status code: 200
-- Odds API events returned: 26
+- Odds API events returned: 10
 - ESPN events: 0
 - Schedule fallback events: 16
 - ODDS_API_KEY: present
@@ -44,7 +44,8 @@
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---|---:|---:|---:|---:|---|
-| Sun 8:20 PM | JAX @ DAL | 55.5 | 52.5 | 57.0 | 4.49 | STRONG LEAN |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY |
+| Sun 8:20 PM | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY |
 | Mon 8:15 PM | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN |
 
 ## 4. Secondary LEANS
@@ -53,23 +54,21 @@ _No secondary LEANs._
 
 ## Full Week Slate Breakdown
 
-Notes below use the saved slate snapshot; missing historical weather and injury details remain unconfirmed.
-
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision | Guardrail / Notes |
 |---|---|---:|---:|---:|---:|---|---|
 | Thu 8:15 PM | HOU @ PHI | 35.5 | 32.5 | 36.1 | 3.60 | PASS | Passed: projected 36.1 vs 32.5 line; Game already started; Stadium roof or weather unavailable; QB availability unconfirmed |
 | Fri 1:00 PM | GB @ CHI | 47.5 | 44.5 | 48.7 | 4.23 | PASS | Passed: projected 48.7 vs 44.5 line; Game already started; Market total fell at least 1.5 points; Stadium roof or weather unavailable; QB availability unconfirmed |
-| Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 48.5 | -1.00 | PASS | Passed: projected 48.5 vs 49.5 line; Game already started; Stadium roof or weather unavailable; QB availability unconfirmed |
+| Fri 4:30 PM | BUF @ DEN | 52.5 | 49.5 | 54.5 | 5.00 | PASS | Passed: projected 54.5 vs 49.5 line; Game already started; Stadium roof or weather unavailable; QB availability unconfirmed |
 | Fri 8:15 PM | LA @ SEA | 38.5 | 35.5 | 38.7 | 3.22 | PASS | Passed: projected 38.7 vs 35.5 line; Game already started; Market total fell at least 1.5 points; Stadium roof or weather unavailable; QB availability unconfirmed |
 | Sat 4:30 PM | CIN @ IND | 53.5 | 50.5 | 52.3 | 1.79 | PASS | Passed: projected 52.3 vs 50.5 line; Game already started; Stadium roof or weather unavailable; QB availability unconfirmed |
 | Sat 8:00 PM | WAS @ MIN | 42.5 | 39.5 | 40.5 | 1.04 | PASS | Passed: projected 40.5 vs 39.5 line; Game already started; Stadium roof or weather unavailable; QB availability unconfirmed |
-| Sun 1:00 PM | ARI @ NO | 44.5 | 41.5 | 36.8 | -4.67 | PASS | Passed: projected 36.8 vs 41.5 line; Indoor dome; QB availability unconfirmed |
-| Sun 1:00 PM | CAR @ PIT | 42.5 | 39.5 | 38.1 | -1.44 | PASS | Passed: projected 38.1 vs 39.5 line; Outdoor weather unavailable; QB availability unconfirmed |
-| Sun 1:00 PM | CLE @ BAL | 42.5 | 39.5 | 38.3 | -1.15 | PASS | Passed: projected 38.3 vs 39.5 line; Outdoor weather unavailable; QB availability unconfirmed |
-| Sun 1:00 PM | LAC @ MIA | 42.5 | 39.5 | 33.3 | -6.25 | PASS | Passed: projected 33.3 vs 39.5 line; Outdoor weather unavailable; QB availability unconfirmed |
-| Sun 1:00 PM | NE @ NYJ | 40.5 | 37.5 | 34.7 | -2.82 | PASS | Passed: projected 34.7 vs 37.5 line; Outdoor weather unavailable; QB availability unconfirmed |
-| Sun 1:00 PM | TB @ ATL | 40.5 | 37.5 | 32.0 | -5.54 | PASS | Passed: projected 32.0 vs 37.5 line; Market total fell at least 1.5 points; Stadium roof or weather unavailable; QB availability unconfirmed |
+| Sun 1:00 PM | ARI @ NO | 44.5 | 41.5 | 42.8 | 1.33 | PASS | Passed: projected 42.8 vs 41.5 line; Game already started; Indoor dome; QB availability unconfirmed |
+| Sun 1:00 PM | CAR @ PIT | 42.5 | 39.5 | 44.1 | 4.56 | PASS | Passed: projected 44.1 vs 39.5 line; Game already started; Outdoor weather unavailable; QB availability unconfirmed |
+| Sun 1:00 PM | CLE @ BAL | 42.5 | 39.5 | 44.3 | 4.85 | PASS | Passed: projected 44.3 vs 39.5 line; Game already started; Outdoor weather unavailable; QB availability unconfirmed |
+| Sun 1:00 PM | LAC @ MIA | 42.5 | 39.5 | 39.3 | -0.25 | PASS | Passed: projected 39.3 vs 39.5 line; Game already started; Outdoor weather unavailable; QB availability unconfirmed |
+| Sun 1:00 PM | NE @ NYJ | 40.5 | 37.5 | 40.7 | 3.18 | PASS | Passed: projected 40.7 vs 37.5 line; Game already started; Outdoor weather unavailable; QB availability unconfirmed |
+| Sun 1:00 PM | TB @ ATL | 40.5 | 37.5 | 38.0 | 0.46 | PASS | Passed: projected 38.0 vs 37.5 line; Game already started; Market total fell at least 1.5 points; Stadium roof or weather unavailable; QB availability unconfirmed |
 | Sun 4:05 PM | TEN @ LV | 51.5 | 48.5 | 50.7 | 2.18 | PASS | Passed: projected 50.7 vs 48.5 line; Indoor dome; No key QB outs |
-| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 46.0 | 1.48 | PASS | Passed: projected 46.0 vs 44.5 line; Outdoor weather unavailable; No key QB outs |
-| Sun 8:20 PM | JAX @ DAL | 55.5 | 52.5 | 57.0 | 4.49 | STRONG LEAN | Play: projected 57.0 vs 52.5 line; Stadium roof or weather unavailable; No key QB outs |
+| Sun 4:25 PM | SF @ KC | 47.5 | 44.5 | 49.5 | 4.98 | TOP PRIORITY | Play: projected 49.5 vs 44.5 line; 45.9°F, 2.2 mph wind, 0% precipitation chance; No key QB outs; SF #3 yards per play offense drives chase tempo (+3.0) |
+| Sun 8:20 PM | JAX @ DAL | 56.5 | 53.5 | 58.5 | 5.00 | TOP PRIORITY | Play: projected 58.5 vs 53.5 line; Stadium roof or weather unavailable; No key QB outs; JAX 26.9 PPG offense drives chase tempo (+1.5) |
 | Mon 8:15 PM | NYG @ DET | 50.5 | 47.5 | 51.9 | 4.40 | STRONG LEAN | Play: projected 51.9 vs 47.5 line; Indoor dome; No key QB outs |

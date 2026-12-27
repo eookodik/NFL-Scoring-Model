@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-27T17:27:15+00:00",
+  "generated_at": "2026-12-27T18:32:54+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -53,7 +53,7 @@
       "away_ppg": 23.142857142857142,
       "home_ppg": 18.642857142857142,
       "league_ppg": 23.113839285714285,
-      "qb_deduction": 0.0,
+      "qb_deduction": 0,
       "adjusted_projection": 36.1044301508924,
       "edge": 3.604430150892398,
       "favorite_offense_ppg": 23.142857142857142,
@@ -125,7 +125,10 @@
         ]
       },
       "contextual_adjustment": 0.0,
-      "projection_cap_effect": 0.0
+      "projection_cap_effect": 0.0,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": -0.6235803046824954
     },
     {
       "game_id": "401873141",
@@ -177,7 +180,7 @@
       "away_ppg": 24.071428571428573,
       "home_ppg": 27.5,
       "league_ppg": 23.113839285714285,
-      "qb_deduction": 0.0,
+      "qb_deduction": 0,
       "adjusted_projection": 48.72909406128984,
       "edge": 4.229094061289842,
       "favorite_offense_ppg": 27.5,
@@ -250,7 +253,10 @@
         ]
       },
       "contextual_adjustment": 0.0,
-      "projection_cap_effect": 0.0
+      "projection_cap_effect": 0.0,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": 0.0
     },
     {
       "game_id": "401873142",
@@ -302,13 +308,12 @@
       "away_ppg": 30.285714285714285,
       "home_ppg": 24.071428571428573,
       "league_ppg": 23.113839285714285,
-      "qb_deduction": 6.0,
-      "adjusted_projection": 48.5,
-      "edge": -1.0,
+      "qb_deduction": 0,
+      "adjusted_projection": 54.5,
+      "edge": 5.0,
       "favorite_offense_ppg": 30.285714285714285,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT",
         "GAME_LOCK"
       ],
       "missing_inputs": [],
@@ -375,7 +380,10 @@
         ]
       },
       "contextual_adjustment": 0.0,
-      "projection_cap_effect": -0.04593644277477438
+      "projection_cap_effect": -0.04593644277477438,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": 0.588733664951892
     },
     {
       "game_id": "401873143",
@@ -427,7 +435,7 @@
       "away_ppg": 23.285714285714285,
       "home_ppg": 24.214285714285715,
       "league_ppg": 23.113839285714285,
-      "qb_deduction": 0.0,
+      "qb_deduction": 0,
       "adjusted_projection": 38.71888645525687,
       "edge": 3.2188864552568717,
       "favorite_offense_ppg": 24.214285714285715,
@@ -500,7 +508,10 @@
         ]
       },
       "contextual_adjustment": 0.0,
-      "projection_cap_effect": 0.0
+      "projection_cap_effect": 0.0,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": -0.2722117595070884
     },
     {
       "game_id": "401873145",
@@ -552,7 +563,7 @@
       "away_ppg": 26.928571428571427,
       "home_ppg": 20.142857142857142,
       "league_ppg": 23.113839285714285,
-      "qb_deduction": 0.0,
+      "qb_deduction": 0,
       "adjusted_projection": 52.28741959030664,
       "edge": 1.7874195903066408,
       "favorite_offense_ppg": 26.928571428571427,
@@ -624,7 +635,10 @@
         ]
       },
       "contextual_adjustment": 0.0,
-      "projection_cap_effect": 0.0
+      "projection_cap_effect": 0.0,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": -0.3896212048159526
     },
     {
       "game_id": "401873147",
@@ -676,7 +690,7 @@
       "away_ppg": 22.0,
       "home_ppg": 19.857142857142858,
       "league_ppg": 23.113839285714285,
-      "qb_deduction": 0.0,
+      "qb_deduction": 0,
       "adjusted_projection": 40.53925891557543,
       "edge": 1.0392589155754308,
       "favorite_offense_ppg": 19.857142857142858,
@@ -748,7 +762,10 @@
         ]
       },
       "contextual_adjustment": 0.0,
-      "projection_cap_effect": 0.0
+      "projection_cap_effect": 0.0,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": 0.0
     },
     {
       "game_id": "401873148",
@@ -872,8 +889,8 @@
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
       "reason_tags": [],
-      "qb_deduction": 6.0,
-      "adjusted_projection": 36.83319449847221,
+      "qb_deduction": 0,
+      "adjusted_projection": 42.83319449847221,
       "contextual_adjustments": {
         "venue": "INDOOR",
         "weather": {
@@ -958,15 +975,19 @@
       },
       "contextual_adjustment": -1.597142857142856,
       "projection_cap_effect": 0.0,
-      "edge": -4.66680550152779,
+      "edge": 1.33319449847221,
       "favorite_offense_ppg": 21.945,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": 0.25090898653408644
     },
     {
       "game_id": "401873151",
@@ -1090,8 +1111,8 @@
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
       "reason_tags": [],
-      "qb_deduction": 6.0,
-      "adjusted_projection": 34.678656251388176,
+      "qb_deduction": 0,
+      "adjusted_projection": 40.678656251388176,
       "contextual_adjustments": {
         "venue": "OUTDOOR",
         "weather": {
@@ -1179,15 +1200,19 @@
       },
       "contextual_adjustment": 0.3064285714285724,
       "projection_cap_effect": 0.0,
-      "edge": -2.821343748611824,
+      "edge": 3.178656251388176,
       "favorite_offense_ppg": 22.995,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": 0.0
     },
     {
       "game_id": "401873144",
@@ -1311,8 +1336,8 @@
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
       "reason_tags": [],
-      "qb_deduction": 6.0,
-      "adjusted_projection": 38.06234775061733,
+      "qb_deduction": 0,
+      "adjusted_projection": 44.06234775061733,
       "contextual_adjustments": {
         "venue": "OUTDOOR",
         "weather": {
@@ -1400,15 +1425,19 @@
       },
       "contextual_adjustment": 0.32571428571428385,
       "projection_cap_effect": 0.0,
-      "edge": -1.4376522493826727,
+      "edge": 4.562347750617327,
       "favorite_offense_ppg": 34.459999999999994,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": 0.0
     },
     {
       "game_id": "401873149",
@@ -1532,8 +1561,8 @@
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
       "reason_tags": [],
-      "qb_deduction": 6.0,
-      "adjusted_projection": 38.34806984205521,
+      "qb_deduction": 0,
+      "adjusted_projection": 44.34806984205521,
       "contextual_adjustments": {
         "venue": "OUTDOOR",
         "weather": {
@@ -1621,15 +1650,19 @@
       },
       "contextual_adjustment": 2.804285714285715,
       "projection_cap_effect": 0.0,
-      "edge": -1.1519301579447898,
+      "edge": 4.84806984205521,
       "favorite_offense_ppg": 23.48,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": 0.05757373854772024
     },
     {
       "game_id": "401873146",
@@ -1753,8 +1786,8 @@
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
       "reason_tags": [],
-      "qb_deduction": 6.0,
-      "adjusted_projection": 31.960119407515975,
+      "qb_deduction": 0,
+      "adjusted_projection": 37.960119407515975,
       "contextual_adjustments": {
         "venue": "UNKNOWN",
         "weather": {
@@ -1843,16 +1876,20 @@
       },
       "contextual_adjustment": -2.3957142857142877,
       "projection_cap_effect": 0.0,
-      "edge": -5.539880592484025,
+      "edge": 0.46011940751597535,
       "favorite_offense_ppg": 22.72,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT",
-        "ANTI_STEAM"
+        "ANTI_STEAM",
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": 0.0
     },
     {
       "game_id": "401873150",
@@ -1976,8 +2013,8 @@
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
       "reason_tags": [],
-      "qb_deduction": 6.0,
-      "adjusted_projection": 33.253632146869094,
+      "qb_deduction": 0,
+      "adjusted_projection": 39.253632146869094,
       "contextual_adjustments": {
         "venue": "OUTDOOR",
         "weather": {
@@ -2065,15 +2102,19 @@
       },
       "contextual_adjustment": 0.5664285714285704,
       "projection_cap_effect": 0.0,
-      "edge": -6.246367853130906,
+      "edge": -0.2463678531309057,
       "favorite_offense_ppg": 20.34,
       "elite_blowout_override": false,
       "flags": [
-        "QB_OUT"
+        "GAME_LOCK"
       ],
       "missing_inputs": [],
       "decision": "PASS",
-      "top_tier": false
+      "top_tier": false,
+      "game_locked": true,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": -0.6684464185201038
     },
     {
       "game_id": "401873152",
@@ -2126,6 +2167,8 @@
       "roof_status": "dome",
       "away_starting_qb_status": "ACTIVE",
       "home_starting_qb_status": "ACTIVE",
+      "away_starting_qb_name": "Cam Ward",
+      "home_starting_qb_name": "Aidan O'Connell",
       "starting_qb_status": "ACTIVE",
       "backup_qb": false,
       "opponent_top10_pressure": false,
@@ -2133,9 +2176,10 @@
       "home_bottom10_rz": false,
       "precip_probability": null,
       "surface": "grass",
-      "away_ppg": 22.93,
-      "home_ppg": 21.605,
+      "away_ppg": 20.571428571428573,
+      "home_ppg": 24.214285714285715,
       "league_ppg": 23.113839285714285,
+      "away_missing_defenders": [],
       "away_rolling_form": {
         "games": 5,
         "season_games": 14,
@@ -2156,6 +2200,8 @@
         ]
       },
       "away_backup_qb": false,
+      "away_scoring_defense_rank": 29,
+      "away_yards_per_play_rank": 17,
       "away_ypa": 6.396739130434782,
       "away_plays_per_game": 66.8,
       "away_pace_sec_per_snap": 26.522222222222222,
@@ -2166,6 +2212,7 @@
       "away_points_allowed": 28.0,
       "away_missing_starting_dbs": null,
       "away_missing_front_seven": null,
+      "home_missing_defenders": [],
       "home_rolling_form": {
         "games": 5,
         "season_games": 14,
@@ -2186,6 +2233,8 @@
         ]
       },
       "home_backup_qb": false,
+      "home_scoring_defense_rank": 30,
+      "home_yards_per_play_rank": 27,
       "home_ypa": 5.226519337016574,
       "home_plays_per_game": 63.2,
       "home_pace_sec_per_snap": 29.39097744360902,
@@ -2197,7 +2246,10 @@
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
       "reason_tags": [],
-      "qb_deduction": 0.0,
+      "qb_deduction": 0,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": 0.0,
       "adjusted_projection": 50.68173799719028,
       "contextual_adjustments": {
         "venue": "INDOOR",
@@ -2284,7 +2336,7 @@
       "contextual_adjustment": -0.2507142857142881,
       "projection_cap_effect": 0.0,
       "edge": 2.1817379971902824,
-      "favorite_offense_ppg": 21.605,
+      "favorite_offense_ppg": 24.214285714285715,
       "elite_blowout_override": false,
       "flags": [],
       "missing_inputs": [],
@@ -2336,22 +2388,25 @@
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 47.5,
-      "wind_mph": NaN,
-      "temperature_f": NaN,
-      "precipitation_mm": null,
+      "wind_mph": 2.2,
+      "temperature_f": 45.9,
+      "precipitation_mm": 0.0,
       "roof_status": "outdoors",
       "away_starting_qb_status": "ACTIVE",
       "home_starting_qb_status": "ACTIVE",
+      "away_starting_qb_name": "Kurtis Rourke",
+      "home_starting_qb_name": "Patrick Mahomes",
       "starting_qb_status": "ACTIVE",
       "backup_qb": false,
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
-      "precip_probability": null,
+      "precip_probability": 0,
       "surface": "grass",
-      "away_ppg": 29.655,
-      "home_ppg": 21.58,
+      "away_ppg": 30.5,
+      "home_ppg": 24.142857142857142,
       "league_ppg": 23.113839285714285,
+      "away_missing_defenders": [],
       "away_rolling_form": {
         "games": 5,
         "season_games": 14,
@@ -2372,6 +2427,8 @@
         ]
       },
       "away_backup_qb": false,
+      "away_scoring_defense_rank": 7,
+      "away_yards_per_play_rank": 3,
       "away_ypa": 7.8121212121212125,
       "away_plays_per_game": 60.4,
       "away_pace_sec_per_snap": 29.65811965811966,
@@ -2382,6 +2439,7 @@
       "away_points_allowed": 19.928571428571427,
       "away_missing_starting_dbs": null,
       "away_missing_front_seven": null,
+      "home_missing_defenders": [],
       "home_rolling_form": {
         "games": 5,
         "season_games": 14,
@@ -2402,6 +2460,8 @@
         ]
       },
       "home_backup_qb": false,
+      "home_scoring_defense_rank": 4,
+      "home_yards_per_play_rank": 15,
       "home_ypa": 6.398876404494382,
       "home_plays_per_game": 61.8,
       "home_pace_sec_per_snap": 27.282608695652176,
@@ -2413,8 +2473,11 @@
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
       "reason_tags": [],
-      "qb_deduction": 0.0,
-      "adjusted_projection": 45.97676844281075,
+      "qb_deduction": 0,
+      "chase_script_boost": 3.0,
+      "chase_script_favorite": "away",
+      "effective_style_adjustment": 0.0,
+      "adjusted_projection": 49.48170831981605,
       "contextual_adjustments": {
         "venue": "OUTDOOR",
         "weather": {
@@ -2495,20 +2558,17 @@
         },
         "total": -3.407857142857143,
         "tags": [],
-        "missing_inputs": [
-          "wind_mph",
-          "precip_probability"
-        ]
+        "missing_inputs": []
       },
       "contextual_adjustment": -3.407857142857143,
       "projection_cap_effect": 0.0,
-      "edge": 1.4767684428107515,
-      "favorite_offense_ppg": 29.655,
+      "edge": 4.98170831981605,
+      "favorite_offense_ppg": 30.5,
       "elite_blowout_override": false,
       "flags": [],
       "missing_inputs": [],
-      "decision": "PASS",
-      "top_tier": false
+      "decision": "TOP PRIORITY",
+      "top_tier": true
     },
     {
       "game_id": "401873154",
@@ -2549,8 +2609,8 @@
       },
       "away_qb_verification": null,
       "home_qb_verification": null,
-      "fd_main": 55.5,
-      "buy_down_over": 52.5,
+      "fd_main": 56.5,
+      "buy_down_over": 53.5,
       "spread": 3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
@@ -2561,6 +2621,8 @@
       "roof_status": "UNKNOWN",
       "away_starting_qb_status": "ACTIVE",
       "home_starting_qb_status": "ACTIVE",
+      "away_starting_qb_name": "Quinn Ewers",
+      "home_starting_qb_name": "Dak Prescott",
       "starting_qb_status": "ACTIVE",
       "backup_qb": false,
       "opponent_top10_pressure": false,
@@ -2568,9 +2630,10 @@
       "home_bottom10_rz": false,
       "precip_probability": null,
       "surface": "matrixturf",
-      "away_ppg": 23.310000000000002,
-      "home_ppg": 31.259999999999998,
+      "away_ppg": 26.857142857142858,
+      "home_ppg": 29.142857142857142,
       "league_ppg": 23.113839285714285,
+      "away_missing_defenders": [],
       "away_rolling_form": {
         "games": 5,
         "season_games": 14,
@@ -2591,6 +2654,8 @@
         ]
       },
       "away_backup_qb": false,
+      "away_scoring_defense_rank": 3,
+      "away_yards_per_play_rank": 29,
       "away_ypa": 5.182857142857143,
       "away_plays_per_game": 63.2,
       "away_pace_sec_per_snap": 29.69465648854962,
@@ -2601,6 +2666,7 @@
       "away_points_allowed": 16.642857142857142,
       "away_missing_starting_dbs": null,
       "away_missing_front_seven": null,
+      "home_missing_defenders": [],
       "home_rolling_form": {
         "games": 5,
         "season_games": 14,
@@ -2621,6 +2687,8 @@
         ]
       },
       "home_backup_qb": false,
+      "home_scoring_defense_rank": 31,
+      "home_yards_per_play_rank": 7,
       "home_ypa": 7.394285714285714,
       "home_plays_per_game": 63.2,
       "home_pace_sec_per_snap": 25.965217391304346,
@@ -2632,8 +2700,11 @@
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
       "reason_tags": [],
-      "qb_deduction": 0.0,
-      "adjusted_projection": 56.99247061080547,
+      "qb_deduction": 0,
+      "chase_script_boost": 1.5,
+      "chase_script_favorite": "away",
+      "effective_style_adjustment": 0.0,
+      "adjusted_projection": 58.5,
       "contextual_adjustments": {
         "venue": "UNKNOWN",
         "weather": {
@@ -2721,13 +2792,13 @@
         ]
       },
       "contextual_adjustment": -0.8828571428571443,
-      "projection_cap_effect": 0.0,
-      "edge": 4.492470610805469,
-      "favorite_offense_ppg": 23.310000000000002,
+      "projection_cap_effect": -0.7424706108054693,
+      "edge": 5.0,
+      "favorite_offense_ppg": 26.857142857142858,
       "elite_blowout_override": false,
       "flags": [],
       "missing_inputs": [],
-      "decision": "STRONG LEAN",
+      "decision": "TOP PRIORITY",
       "top_tier": true
     },
     {
@@ -2781,6 +2852,8 @@
       "roof_status": "dome",
       "away_starting_qb_status": "INJURED RESERVE",
       "home_starting_qb_status": "ACTIVE",
+      "away_starting_qb_name": "Jaxson Dart",
+      "home_starting_qb_name": "Jared Goff",
       "starting_qb_status": "INJURED RESERVE",
       "backup_qb": false,
       "opponent_top10_pressure": false,
@@ -2788,9 +2861,10 @@
       "home_bottom10_rz": false,
       "precip_probability": null,
       "surface": "fieldturf",
-      "away_ppg": 22.279999999999998,
-      "home_ppg": 28.745,
+      "away_ppg": 22.428571428571427,
+      "home_ppg": 28.642857142857142,
       "league_ppg": 23.113839285714285,
+      "away_missing_defenders": [],
       "away_rolling_form": {
         "games": 5,
         "season_games": 14,
@@ -2811,6 +2885,8 @@
         ]
       },
       "away_backup_qb": false,
+      "away_scoring_defense_rank": 18,
+      "away_yards_per_play_rank": 23,
       "away_ypa": 5.621794871794871,
       "away_plays_per_game": 56.4,
       "away_pace_sec_per_snap": 28.627906976744185,
@@ -2821,6 +2897,7 @@
       "away_points_allowed": 23.428571428571427,
       "away_missing_starting_dbs": null,
       "away_missing_front_seven": null,
+      "home_missing_defenders": [],
       "home_rolling_form": {
         "games": 5,
         "season_games": 14,
@@ -2841,6 +2918,8 @@
         ]
       },
       "home_backup_qb": false,
+      "home_scoring_defense_rank": 16,
+      "home_yards_per_play_rank": 2,
       "home_ypa": 7.949367088607595,
       "home_plays_per_game": 60.6,
       "home_pace_sec_per_snap": 28.644329896907216,
@@ -2852,7 +2931,10 @@
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
       "reason_tags": [],
-      "qb_deduction": 0.0,
+      "qb_deduction": 0,
+      "chase_script_boost": 0.0,
+      "chase_script_favorite": null,
+      "effective_style_adjustment": 0.0,
       "adjusted_projection": 51.89809641336962,
       "contextual_adjustments": {
         "venue": "INDOOR",
@@ -2939,7 +3021,7 @@
       "contextual_adjustment": -0.04642857142857082,
       "projection_cap_effect": 0.0,
       "edge": 4.398096413369622,
-      "favorite_offense_ppg": 28.745,
+      "favorite_offense_ppg": 28.642857142857142,
       "elite_blowout_override": false,
       "flags": [],
       "missing_inputs": [],
@@ -2988,8 +3070,8 @@
         },
         "away_qb_verification": null,
         "home_qb_verification": null,
-        "fd_main": 55.5,
-        "buy_down_over": 52.5,
+        "fd_main": 56.5,
+        "buy_down_over": 53.5,
         "spread": 3.5,
         "market_bookmaker": "fanduel",
         "spread_bookmaker": "fanduel",
@@ -3000,6 +3082,8 @@
         "roof_status": "UNKNOWN",
         "away_starting_qb_status": "ACTIVE",
         "home_starting_qb_status": "ACTIVE",
+        "away_starting_qb_name": "Quinn Ewers",
+        "home_starting_qb_name": "Dak Prescott",
         "starting_qb_status": "ACTIVE",
         "backup_qb": false,
         "opponent_top10_pressure": false,
@@ -3007,9 +3091,10 @@
         "home_bottom10_rz": false,
         "precip_probability": null,
         "surface": "matrixturf",
-        "away_ppg": 23.310000000000002,
-        "home_ppg": 31.259999999999998,
+        "away_ppg": 26.857142857142858,
+        "home_ppg": 29.142857142857142,
         "league_ppg": 23.113839285714285,
+        "away_missing_defenders": [],
         "away_rolling_form": {
           "games": 5,
           "season_games": 14,
@@ -3030,6 +3115,8 @@
           ]
         },
         "away_backup_qb": false,
+        "away_scoring_defense_rank": 3,
+        "away_yards_per_play_rank": 29,
         "away_ypa": 5.182857142857143,
         "away_plays_per_game": 63.2,
         "away_pace_sec_per_snap": 29.69465648854962,
@@ -3040,6 +3127,7 @@
         "away_points_allowed": 16.642857142857142,
         "away_missing_starting_dbs": null,
         "away_missing_front_seven": null,
+        "home_missing_defenders": [],
         "home_rolling_form": {
           "games": 5,
           "season_games": 14,
@@ -3060,6 +3148,8 @@
           ]
         },
         "home_backup_qb": false,
+        "home_scoring_defense_rank": 31,
+        "home_yards_per_play_rank": 7,
         "home_ypa": 7.394285714285714,
         "home_plays_per_game": 63.2,
         "home_pace_sec_per_snap": 25.965217391304346,
@@ -3071,8 +3161,11 @@
         "home_missing_starting_dbs": null,
         "home_missing_front_seven": null,
         "reason_tags": [],
-        "qb_deduction": 0.0,
-        "adjusted_projection": 56.99247061080547,
+        "qb_deduction": 0,
+        "chase_script_boost": 1.5,
+        "chase_script_favorite": "away",
+        "effective_style_adjustment": 0.0,
+        "adjusted_projection": 58.5,
         "contextual_adjustments": {
           "venue": "UNKNOWN",
           "weather": {
@@ -3160,13 +3253,240 @@
           ]
         },
         "contextual_adjustment": -0.8828571428571443,
-        "projection_cap_effect": 0.0,
-        "edge": 4.492470610805469,
-        "favorite_offense_ppg": 23.310000000000002,
+        "projection_cap_effect": -0.7424706108054693,
+        "edge": 5.0,
+        "favorite_offense_ppg": 26.857142857142858,
         "elite_blowout_override": false,
         "flags": [],
         "missing_inputs": [],
-        "decision": "STRONG LEAN",
+        "decision": "TOP PRIORITY",
+        "top_tier": true
+      },
+      {
+        "game_id": "401873153",
+        "kickoff": "2026-12-27T16:25:00-05:00",
+        "away_team": "SF",
+        "home_team": "KC",
+        "matchup": "SF @ KC",
+        "ensemble_projection": 57.05826185069279,
+        "model_projection": 50.97865749604016,
+        "projection_source": "matchup_ability",
+        "away_projection": 33.167814343839055,
+        "home_projection": 23.890447506853732,
+        "away_defense_injury_nudge": 0.0,
+        "home_defense_injury_nudge": 0.0,
+        "style_adjustment": -0.5049398770052979,
+        "away_recent_style": {
+          "explosive_rate": 0.056291390728476824,
+          "red_zone_td_rate": 0.6818181818181818,
+          "pass_explosive_allowed_rate": 0.07389162561576355,
+          "offense_games": 5,
+          "defense_games": 5,
+          "explosive_rank": 20,
+          "passing_rank": 4
+        },
+        "home_recent_style": {
+          "explosive_rate": 0.038834951456310676,
+          "red_zone_td_rate": 0.4666666666666667,
+          "pass_explosive_allowed_rate": 0.03225806451612903,
+          "offense_games": 5,
+          "defense_games": 5,
+          "explosive_rank": 32,
+          "passing_rank": 15
+        },
+        "recent_style_league": {
+          "explosive_rate": 0.05887861596018956,
+          "red_zone_td_rate": 0.5711422973794783,
+          "pass_explosive_allowed_rate": 0.08832183867431749
+        },
+        "away_qb_verification": null,
+        "home_qb_verification": null,
+        "fd_main": 47.5,
+        "buy_down_over": 44.5,
+        "spread": 2.5,
+        "market_bookmaker": "fanduel",
+        "spread_bookmaker": "fanduel",
+        "first_observed_total": 47.5,
+        "wind_mph": 2.2,
+        "temperature_f": 45.9,
+        "precipitation_mm": 0.0,
+        "roof_status": "outdoors",
+        "away_starting_qb_status": "ACTIVE",
+        "home_starting_qb_status": "ACTIVE",
+        "away_starting_qb_name": "Kurtis Rourke",
+        "home_starting_qb_name": "Patrick Mahomes",
+        "starting_qb_status": "ACTIVE",
+        "backup_qb": false,
+        "opponent_top10_pressure": false,
+        "away_bottom10_rz": false,
+        "home_bottom10_rz": false,
+        "precip_probability": 0,
+        "surface": "grass",
+        "away_ppg": 30.5,
+        "home_ppg": 24.142857142857142,
+        "league_ppg": 23.113839285714285,
+        "away_missing_defenders": [],
+        "away_rolling_form": {
+          "games": 5,
+          "season_games": 14,
+          "raw_ppg": 29.2,
+          "season_ppg": 30.5,
+          "last5_ppg": 29.2,
+          "normalized_ppg": 29.2,
+          "blended_ppg": 29.655,
+          "allowed_ppg": 16.6,
+          "extreme_weather_games": 0,
+          "adjustment": -0.8449999999999989,
+          "game_ids": [
+            "2026_11_MIN_SF",
+            "2026_12_SEA_SF",
+            "2026_13_SF_NYG",
+            "2026_14_LA_SF",
+            "2026_15_SF_LAC"
+          ]
+        },
+        "away_backup_qb": false,
+        "away_scoring_defense_rank": 7,
+        "away_yards_per_play_rank": 3,
+        "away_ypa": 7.8121212121212125,
+        "away_plays_per_game": 60.4,
+        "away_pace_sec_per_snap": 29.65811965811966,
+        "away_pace_rank": 22,
+        "away_off_epa_rank": 2,
+        "away_passing_rank": 4,
+        "away_explosive_rank": 20,
+        "away_points_allowed": 19.928571428571427,
+        "away_missing_starting_dbs": null,
+        "away_missing_front_seven": null,
+        "home_missing_defenders": [],
+        "home_rolling_form": {
+          "games": 5,
+          "season_games": 14,
+          "raw_ppg": 20.2,
+          "season_ppg": 24.142857142857142,
+          "last5_ppg": 20.2,
+          "normalized_ppg": 20.2,
+          "blended_ppg": 21.58,
+          "allowed_ppg": 16.6,
+          "extreme_weather_games": 0,
+          "adjustment": -2.562857142857144,
+          "game_ids": [
+            "2026_11_ARI_KC",
+            "2026_12_KC_BUF",
+            "2026_13_KC_LA",
+            "2026_14_KC_CIN",
+            "2026_15_NE_KC"
+          ]
+        },
+        "home_backup_qb": false,
+        "home_scoring_defense_rank": 4,
+        "home_yards_per_play_rank": 15,
+        "home_ypa": 6.398876404494382,
+        "home_plays_per_game": 61.8,
+        "home_pace_sec_per_snap": 27.282608695652176,
+        "home_pace_rank": 4,
+        "home_off_epa_rank": 11,
+        "home_passing_rank": 15,
+        "home_explosive_rank": 32,
+        "home_points_allowed": 17.071428571428573,
+        "home_missing_starting_dbs": null,
+        "home_missing_front_seven": null,
+        "reason_tags": [],
+        "qb_deduction": 0,
+        "chase_script_boost": 3.0,
+        "chase_script_favorite": "away",
+        "effective_style_adjustment": 0.0,
+        "adjusted_projection": 49.48170831981605,
+        "contextual_adjustments": {
+          "venue": "OUTDOOR",
+          "weather": {
+            "wind": 0.0,
+            "precipitation": 0.0
+          },
+          "dome_boost": 0.0,
+          "weather_penalty": 0.0,
+          "teams": {
+            "away": {
+              "form_adjustment": -0.8449999999999989,
+              "defensive_attrition_boost": 0.0,
+              "attrition_kind": null,
+              "attrition_count": 0,
+              "rolling_form": {
+                "games": 5,
+                "season_games": 14,
+                "raw_ppg": 29.2,
+                "season_ppg": 30.5,
+                "last5_ppg": 29.2,
+                "normalized_ppg": 29.2,
+                "blended_ppg": 29.655,
+                "allowed_ppg": 16.6,
+                "extreme_weather_games": 0,
+                "adjustment": -0.8449999999999989,
+                "game_ids": [
+                  "2026_11_MIN_SF",
+                  "2026_12_SEA_SF",
+                  "2026_13_SF_NYG",
+                  "2026_14_LA_SF",
+                  "2026_15_SF_LAC"
+                ]
+              },
+              "ypa": 7.8121212121212125,
+              "passing_rank": 4.0,
+              "missing_opponent_dbs": null,
+              "missing_opponent_front_seven": null,
+              "total": -0.8449999999999989,
+              "missing_inputs": [
+                "opponent_missing_starting_dbs",
+                "opponent_missing_front_seven"
+              ]
+            },
+            "home": {
+              "form_adjustment": -2.562857142857144,
+              "defensive_attrition_boost": 0.0,
+              "attrition_kind": null,
+              "attrition_count": 0,
+              "rolling_form": {
+                "games": 5,
+                "season_games": 14,
+                "raw_ppg": 20.2,
+                "season_ppg": 24.142857142857142,
+                "last5_ppg": 20.2,
+                "normalized_ppg": 20.2,
+                "blended_ppg": 21.58,
+                "allowed_ppg": 16.6,
+                "extreme_weather_games": 0,
+                "adjustment": -2.562857142857144,
+                "game_ids": [
+                  "2026_11_ARI_KC",
+                  "2026_12_KC_BUF",
+                  "2026_13_KC_LA",
+                  "2026_14_KC_CIN",
+                  "2026_15_NE_KC"
+                ]
+              },
+              "ypa": 6.398876404494382,
+              "passing_rank": 15.0,
+              "missing_opponent_dbs": null,
+              "missing_opponent_front_seven": null,
+              "total": -2.562857142857144,
+              "missing_inputs": [
+                "opponent_missing_starting_dbs",
+                "opponent_missing_front_seven"
+              ]
+            }
+          },
+          "total": -3.407857142857143,
+          "tags": [],
+          "missing_inputs": []
+        },
+        "contextual_adjustment": -3.407857142857143,
+        "projection_cap_effect": 0.0,
+        "edge": 4.98170831981605,
+        "favorite_offense_ppg": 30.5,
+        "elite_blowout_override": false,
+        "flags": [],
+        "missing_inputs": [],
+        "decision": "TOP PRIORITY",
         "top_tier": true
       },
       {
@@ -3220,6 +3540,8 @@
         "roof_status": "dome",
         "away_starting_qb_status": "INJURED RESERVE",
         "home_starting_qb_status": "ACTIVE",
+        "away_starting_qb_name": "Jaxson Dart",
+        "home_starting_qb_name": "Jared Goff",
         "starting_qb_status": "INJURED RESERVE",
         "backup_qb": false,
         "opponent_top10_pressure": false,
@@ -3227,9 +3549,10 @@
         "home_bottom10_rz": false,
         "precip_probability": null,
         "surface": "fieldturf",
-        "away_ppg": 22.279999999999998,
-        "home_ppg": 28.745,
+        "away_ppg": 22.428571428571427,
+        "home_ppg": 28.642857142857142,
         "league_ppg": 23.113839285714285,
+        "away_missing_defenders": [],
         "away_rolling_form": {
           "games": 5,
           "season_games": 14,
@@ -3250,6 +3573,8 @@
           ]
         },
         "away_backup_qb": false,
+        "away_scoring_defense_rank": 18,
+        "away_yards_per_play_rank": 23,
         "away_ypa": 5.621794871794871,
         "away_plays_per_game": 56.4,
         "away_pace_sec_per_snap": 28.627906976744185,
@@ -3260,6 +3585,7 @@
         "away_points_allowed": 23.428571428571427,
         "away_missing_starting_dbs": null,
         "away_missing_front_seven": null,
+        "home_missing_defenders": [],
         "home_rolling_form": {
           "games": 5,
           "season_games": 14,
@@ -3280,6 +3606,8 @@
           ]
         },
         "home_backup_qb": false,
+        "home_scoring_defense_rank": 16,
+        "home_yards_per_play_rank": 2,
         "home_ypa": 7.949367088607595,
         "home_plays_per_game": 60.6,
         "home_pace_sec_per_snap": 28.644329896907216,
@@ -3291,7 +3619,10 @@
         "home_missing_starting_dbs": null,
         "home_missing_front_seven": null,
         "reason_tags": [],
-        "qb_deduction": 0.0,
+        "qb_deduction": 0,
+        "chase_script_boost": 0.0,
+        "chase_script_favorite": null,
+        "effective_style_adjustment": 0.0,
         "adjusted_projection": 51.89809641336962,
         "contextual_adjustments": {
           "venue": "INDOOR",
@@ -3378,7 +3709,7 @@
         "contextual_adjustment": -0.04642857142857082,
         "projection_cap_effect": 0.0,
         "edge": 4.398096413369622,
-        "favorite_offense_ppg": 28.745,
+        "favorite_offense_ppg": 28.642857142857142,
         "elite_blowout_override": false,
         "flags": [],
         "missing_inputs": [],
@@ -3397,7 +3728,7 @@
     "odds_fallback_events": 0,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 26,
+    "odds_events_returned": 10,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -3418,15 +3749,15 @@
       "BUF @ DEN (buf@den)"
     ],
     "sample_odds_matchups": [
+      "New England Patriots @ New York Jets (ne@nyj)",
       "Arizona Cardinals @ New Orleans Saints (ari@no)",
-      "Tampa Bay Buccaneers @ Atlanta Falcons (tb@atl)",
-      "Cleveland Browns @ Baltimore Ravens (cle@bal)"
+      "Tampa Bay Buccaneers @ Atlanta Falcons (tb@atl)"
     ],
     "sample_prediction_keys": [
       "hou@phi",
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-27T17:27:15+00:00"
+    "generated_at": "2026-12-27T18:32:54+00:00"
   }
 }
