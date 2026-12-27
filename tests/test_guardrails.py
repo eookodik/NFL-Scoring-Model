@@ -154,7 +154,8 @@ def test_league_scoring_available_without_play_by_play(tmp_path, monkeypatch):
          "away_score": 30, "home_score": 20},
     ]).to_csv("data/raw/schedule_2026.csv", index=False)
     teams, league = production.load_matchup_abilities(2026, 2)
-    assert teams == {}
+    assert teams == {"A": {"ppg": 30, "points_allowed": 20},
+                     "B": {"ppg": 20, "points_allowed": 30}}
     assert league == {"ppg": 25}
 
 

@@ -41,9 +41,11 @@ def load_recent_style(season: int, week: int) -> tuple[dict, dict]:
     keys = ["game_id", "posteam", "defteam"]
     pbp["explosive"] = pbp.yards_gained.ge(20).where(pbp.yards_gained.notna())
     pbp["pass_explosive"] = pbp.explosive.where(pbp.play_type.eq("pass"))
+    pbp["passing_yards"] = pbp.yards_gained.where(pbp.play_type.eq("pass"), 0)
     plays = pbp.groupby(keys).agg(
         explosive=("explosive", "sum"), plays=("explosive", "count"),
         pass_explosive=("pass_explosive", "sum"), passes=("pass_explosive", "count"),
+        passing_yards=("passing_yards", "sum"),
     ).reset_index()
     drives = pbp[pbp.drive.notna()].copy()
     drives["rz"] = drives.yardline_100.le(20).where(drives.yardline_100.notna())
@@ -65,6 +67,12 @@ def load_recent_style(season: int, week: int) -> tuple[dict, dict]:
                             right_on=["game_id", "team"])
     off_totals = offense.groupby("posteam")[["explosive", "plays", "rz_td", "rz_drives"]].sum()
     def_totals = defense.groupby("defteam")[["pass_explosive", "passes"]].sum()
+    ranks = offense.groupby("posteam").agg(
+        explosive=("explosive", "sum"), plays=("plays", "sum"),
+        passing_yards=("passing_yards", "mean"), games=("game_id", "nunique"))
+    ranks = ranks[ranks.games.eq(team_games.groupby("team").size()) & ranks.plays.gt(0)]
+    explosive_ranks = (ranks.explosive / ranks.plays).rank(ascending=False, method="min")
+    passing_ranks = ranks.passing_yards.rank(ascending=False, method="min")
     teams = {}
     for team in off_totals.index.intersection(def_totals.index):
         off, deff = off_totals.loc[team], def_totals.loc[team]
@@ -80,9 +88,17 @@ def load_recent_style(season: int, week: int) -> tuple[dict, dict]:
                 "defense_games": int(defense.defteam.eq(team).sum()),
             }
     if not teams:
-        return {}, {}
-    league = {key: sum(row[key] for row in teams.values()) / len(teams)
-              for key in ("explosive_rate", "red_zone_td_rate", "pass_explosive_allowed_rate")}
+        league = {}
+    else:
+        league = {key: sum(row[key] for row in teams.values()) / len(teams)
+                  for key in ("explosive_rate", "red_zone_td_rate", "pass_explosive_allowed_rate")}
+    # Absolute NFL ranks require the full 32-team field, independent of red-zone availability.
+    if len(ranks) == 32:
+        for team in ranks.index:
+            teams.setdefault(str(team).upper(), {}).update({
+                "explosive_rank": int(explosive_ranks.loc[team]),
+                "passing_rank": int(passing_ranks.loc[team]),
+            })
     return teams, league
 
 

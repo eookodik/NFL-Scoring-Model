@@ -1,5 +1,9 @@
 # Latest NFL slate
 
+**Context model update:** Future evaluations log last-five weather restoration, indoor boosts, defensive attrition, outdoor weather deductions, missing inputs, cap effects, and `SLOW_GRINDER` / `RUN_CLOCK_SCRIPT` in each Full Week Slate row and the JSON ledger. Context points are applied after the market blend, before the existing +5.00 edge cap. See `NFL_INSTRUCTIONS.md` for thresholds and required evidence.
+
+**Historical context coverage:** All 16 game rows below are `CONTEXT_UNAVAILABLE (historical ledger)`. This saved slate predates the contextual upgrade; no new boosts, weather values, health assumptions, or recommendations have been fabricated from unavailable inputs. Started games remain frozen; the next production run evaluates upcoming games with the upgraded math.
+
 **Season:** 2026  |  **Week:** 16  |  **Updated:** 2026-12-27T02:34:47+00:00
 
 ## 1. Best Individual Straight Bets to Play Today

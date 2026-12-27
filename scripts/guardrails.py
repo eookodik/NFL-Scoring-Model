@@ -6,12 +6,17 @@ from datetime import datetime, timezone
 import math
 from typing import Iterable, Mapping
 
+try:
+    from .contextual import contextual_adjustments, confirmed, venue
+except ImportError:
+    from contextual import contextual_adjustments, confirmed, venue
 
 TOP_PRIORITY = "TOP PRIORITY"
 STRONG_LEAN = "STRONG LEAN"
 LEAN = "LEAN"
 PASS = "PASS"
-HARD_GUARDRAILS = {"QB_OUT", "ANTI_STEAM", "BLOWOUT", "DATA_MISSING", "GAME_LOCK"}
+HARD_GUARDRAILS = {"QB_OUT", "ANTI_STEAM", "BLOWOUT", "DATA_MISSING", "GAME_LOCK",
+                   "SLOW_GRINDER", "RUN_CLOCK_SCRIPT"}
 MODERATE_GUARDRAILS = {"QB_PRESSURE", "RED_ZONE", "HIGH_WIND"}
 TOP_PRIORITY_EDGE = 4.50
 STRONG_LEAN_EDGE = 3.50
@@ -89,6 +94,8 @@ def apply_guardrails(game: Mapping) -> dict:
     projection = _number(row.get("ensemble_projection"), _number(row.get("projection")))
     buy_down = _number(row.get("buy_down_over"))
     main_total = _number(row.get("fd_main"))
+    context = contextual_adjustments(row)
+    uncapped_projection = projection
     if projection is not None and main_total is not None:
         projection = 0.25 * projection + 0.75 * main_total
         upper_bound = main_total + 5.0
@@ -96,7 +103,12 @@ def apply_guardrails(game: Mapping) -> dict:
             upper_bound = min(upper_bound, buy_down + 5.0)
         style = _number(row.get("style_adjustment"), 0.0)
         projection += min(2.5, max(-2.5, style))
+        projection += context["total"]
+        uncapped_projection = projection
         projection = min(max(projection, main_total - 5.0), upper_bound)
+    elif projection is not None:
+        projection += context["total"]
+        uncapped_projection = projection
     if projection is not None:
         projection -= qb_deduction
 
@@ -113,14 +125,31 @@ def apply_guardrails(game: Mapping) -> dict:
         flags.append("RED_ZONE")
 
     wind = _number(row.get("wind_mph"))
-    if wind is not None and wind >= 15:
+    if wind is not None and wind >= 15 and venue(row.get("roof_status")) != "INDOOR":
         flags.append("HIGH_WIND")
+
+    if venue(row.get("roof_status")) == "OUTDOOR" and all(
+        _number(row.get(f"{side}_points_allowed")) is not None
+        and _number(row.get(f"{side}_points_allowed")) <= 19.5
+        and _number(row.get(f"{side}_explosive_rank")) is not None
+        and 23 <= _number(row.get(f"{side}_explosive_rank")) <= 32
+        for side in ("away", "home")
+    ):
+        flags.append("SLOW_GRINDER")
 
     signed_spread = _number(row.get("spread"), 0.0)
     spread = abs(signed_spread)
     favorite_ppg = favorite_offense_ppg(row, signed_spread)
     if spread >= 10.5:
         flags.append("BLOWOUT")
+        favorite = "home" if signed_spread < 0 else "away"
+        underdog = "away" if favorite == "home" else "home"
+        allowed = _number(row.get(f"{favorite}_points_allowed"))
+        depleted = confirmed(row.get(f"{underdog}_offense_depleted")) or str(
+            row.get(f"{underdog}_starting_qb_status") or ""
+        ).upper() in {"OUT", "DOUBTFUL", "INACTIVE"}
+        if allowed is not None and allowed <= 19.5 and depleted:
+            flags.append("RUN_CLOCK_SCRIPT")
 
     projection_input = row.get("ensemble_projection")
     if _number(projection_input) is None:
@@ -193,6 +222,10 @@ def apply_guardrails(game: Mapping) -> dict:
     row.update({
         "qb_deduction": qb_deduction,
         "adjusted_projection": projection,
+        "contextual_adjustments": context,
+        "contextual_adjustment": context["total"],
+        "projection_cap_effect": None if projection is None or uncapped_projection is None else
+            projection + qb_deduction - uncapped_projection,
         "edge": edge,
         "favorite_offense_ppg": favorite_ppg,
         "elite_blowout_override": high_offense_blowout,

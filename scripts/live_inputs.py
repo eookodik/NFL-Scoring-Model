@@ -94,7 +94,9 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
                     "away_abbreviation": str(game.get("away_team")),
                     "home_abbreviation": str(game.get("home_team")),
                     "venue": None,
-                    "roof_status": "OUTDOOR",
+                    "roof_status": game.get("roof") if pd.notna(game.get("roof")) else "UNKNOWN",
+                    "forecast_wind_mph": game.get("wind"),
+                    "forecast_temperature_f": game.get("temp"),
                     "latitude": None,
                     "longitude": None,
                     "spread": None,
@@ -245,32 +247,51 @@ def verify_questionable_qb(event: dict, side: str, injury: dict, season: int) ->
 
 
 def pull_weather(event: dict) -> dict:
+    try:
+        from .contextual import venue
+    except ImportError:
+        from contextual import venue
     lat = event.get("latitude")
     lon = event.get("longitude")
-    if lat is None or lon is None or event.get("roof_status") == "DOME":
-        return {"wind_mph": None}
+    empty = {"wind_mph": None, "temperature_f": None, "precipitation_mm": None}
+    if venue(event.get("roof_status")) == "INDOOR":
+        return empty
+    if lat is None or lon is None:
+        return {**empty, "wind_mph": event.get("forecast_wind_mph"),
+                "temperature_f": event.get("forecast_temperature_f")}
     params = urlencode({
         "latitude": lat,
         "longitude": lon,
-        "hourly": "wind_speed_10m",
-        "forecast_days": 3,
+        "hourly": "wind_speed_10m,temperature_2m,precipitation",
+        "forecast_days": 8,
+        "timezone": "UTC",
         "temperature_unit": "fahrenheit",
         "wind_speed_unit": "mph",
     })
     try:
         data = http_json(f"https://api.open-meteo.com/v1/forecast?{params}")
-    except Exception:
-        return {"wind_mph": None}
+    except Exception as exc:
+        warnings.warn(f"Weather unavailable for {event.get('game_id')}: {exc}")
+        return empty
     hourly = data.get("hourly", {})
     times = hourly.get("time", [])
-    speeds = hourly.get("wind_speed_10m", [])
     kickoff = event.get("kickoff")
-    target = kickoff[:13] if isinstance(kickoff, str) else None
-    if target:
-        exact = [v for t, v in zip(times, speeds) if t[:13] == target[:13]]
-        if exact:
-            return {"wind_mph": max(exact)}
-    return {"wind_mph": max(speeds) if speeds else None}
+    try:
+        parsed = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+        target = parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H") if parsed.tzinfo else None
+    except ValueError:
+        target = None
+    indices = [index for index, time in enumerate(times) if target and time[:13] == target]
+    if not indices:
+        warnings.warn(f"Kickoff-hour weather unavailable for {event.get('game_id')}")
+        return empty
+    index = indices[0]
+    result = {}
+    for key, column in (("wind_mph", "wind_speed_10m"), ("temperature_f", "temperature_2m"),
+                        ("precipitation_mm", "precipitation")):
+        values = hourly.get(column, [])
+        result[key] = values[index] if index < len(values) else None
+    return result
 
 
 def pull_fanduel_odds() -> tuple[list[dict], dict]:
