@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-27T22:39:24+00:00",
+  "generated_at": "2026-12-28T02:53:08+00:00",
   "games": [
     {
       "game_id": "401873140",
@@ -2800,10 +2800,13 @@
       "edge": 5.0,
       "favorite_offense_ppg": 26.857142857142858,
       "elite_blowout_override": false,
-      "flags": [],
+      "flags": [
+        "GAME_LOCK"
+      ],
       "missing_inputs": [],
-      "decision": "TOP PRIORITY",
-      "top_tier": true
+      "decision": "PASS",
+      "top_tier": false,
+      "game_locked": true
     },
     {
       "game_id": "401873155",
@@ -2846,7 +2849,7 @@
       "home_qb_verification": null,
       "fd_main": 50.5,
       "buy_down_over": 47.5,
-      "spread": -5.5,
+      "spread": -6.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 49.5,
@@ -3033,466 +3036,7 @@
       "top_tier": true
     }
   ],
-  "parlays": [
-    [
-      {
-        "game_id": "401873154",
-        "kickoff": "2026-12-27T20:20:00-05:00",
-        "away_team": "JAX",
-        "home_team": "DAL",
-        "matchup": "JAX @ DAL",
-        "ensemble_projection": 65.00131101465044,
-        "model_projection": 49.97886071601678,
-        "projection_source": "matchup_ability",
-        "away_projection": 35.2568095072732,
-        "home_projection": 29.744501507377237,
-        "away_defense_injury_nudge": 0.0,
-        "home_defense_injury_nudge": 0.0,
-        "style_adjustment": 0.0,
-        "away_recent_style": {
-          "explosive_rate": 0.04430379746835443,
-          "red_zone_td_rate": 0.5263157894736842,
-          "pass_explosive_allowed_rate": 0.078125,
-          "offense_games": 5,
-          "defense_games": 5,
-          "explosive_rank": 28,
-          "passing_rank": 26
-        },
-        "home_recent_style": {
-          "explosive_rate": 0.06962025316455696,
-          "red_zone_td_rate": 0.8888888888888888,
-          "pass_explosive_allowed_rate": 0.1476510067114094,
-          "offense_games": 5,
-          "defense_games": 5,
-          "explosive_rank": 8,
-          "passing_rank": 3
-        },
-        "recent_style_league": {
-          "explosive_rate": 0.05887861596018956,
-          "red_zone_td_rate": 0.5711422973794783,
-          "pass_explosive_allowed_rate": 0.08832183867431749
-        },
-        "away_qb_verification": null,
-        "home_qb_verification": null,
-        "fd_main": 56.5,
-        "buy_down_over": 53.5,
-        "spread": 3.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": 54.5,
-        "wind_mph": 4.5,
-        "temperature_f": 49.5,
-        "precipitation_mm": 0.0,
-        "roof_status": "UNKNOWN",
-        "away_starting_qb_status": "ACTIVE",
-        "home_starting_qb_status": "ACTIVE",
-        "away_starting_qb_name": "Quinn Ewers",
-        "home_starting_qb_name": "Dak Prescott",
-        "starting_qb_status": "ACTIVE",
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "precip_probability": 0,
-        "surface": "matrixturf",
-        "away_ppg": 26.857142857142858,
-        "home_ppg": 29.142857142857142,
-        "league_ppg": 23.113839285714285,
-        "away_missing_defenders": [],
-        "away_rolling_form": {
-          "games": 5,
-          "season_games": 14,
-          "raw_ppg": 21.4,
-          "season_ppg": 26.857142857142858,
-          "last5_ppg": 21.4,
-          "normalized_ppg": 21.4,
-          "blended_ppg": 23.310000000000002,
-          "allowed_ppg": 17.8,
-          "extreme_weather_games": 0,
-          "adjustment": -3.0,
-          "game_ids": [
-            "2026_11_JAX_NYG",
-            "2026_12_TEN_JAX",
-            "2026_13_JAX_CHI",
-            "2026_14_PIT_JAX",
-            "2026_15_JAX_HOU"
-          ]
-        },
-        "away_backup_qb": false,
-        "away_scoring_defense_rank": 3,
-        "away_yards_per_play_rank": 29,
-        "away_ypa": 5.182857142857143,
-        "away_plays_per_game": 63.2,
-        "away_pace_sec_per_snap": 29.69465648854962,
-        "away_pace_rank": 23,
-        "away_off_epa_rank": 28,
-        "away_passing_rank": 26,
-        "away_explosive_rank": 28,
-        "away_points_allowed": 16.642857142857142,
-        "away_missing_starting_dbs": null,
-        "away_missing_front_seven": null,
-        "home_missing_defenders": [],
-        "home_rolling_form": {
-          "games": 5,
-          "season_games": 14,
-          "raw_ppg": 32.4,
-          "season_ppg": 29.142857142857142,
-          "last5_ppg": 32.4,
-          "normalized_ppg": 32.4,
-          "blended_ppg": 31.259999999999998,
-          "allowed_ppg": 36.2,
-          "extreme_weather_games": 0,
-          "adjustment": 2.1171428571428557,
-          "game_ids": [
-            "2026_10_SF_DAL",
-            "2026_11_TEN_DAL",
-            "2026_12_PHI_DAL",
-            "2026_13_DAL_SEA",
-            "2026_15_DAL_LA"
-          ]
-        },
-        "home_backup_qb": false,
-        "home_scoring_defense_rank": 31,
-        "home_yards_per_play_rank": 7,
-        "home_ypa": 7.394285714285714,
-        "home_plays_per_game": 63.2,
-        "home_pace_sec_per_snap": 25.965217391304346,
-        "home_pace_rank": 1,
-        "home_off_epa_rank": 3,
-        "home_passing_rank": 3,
-        "home_explosive_rank": 8,
-        "home_points_allowed": 29.785714285714285,
-        "home_missing_starting_dbs": null,
-        "home_missing_front_seven": null,
-        "reason_tags": [],
-        "qb_deduction": 0,
-        "chase_script_boost": 1.5,
-        "chase_script_favorite": "away",
-        "effective_style_adjustment": 0.0,
-        "adjusted_projection": 58.5,
-        "contextual_adjustments": {
-          "venue": "UNKNOWN",
-          "weather": {
-            "wind": 0.0,
-            "precipitation": 0.0
-          },
-          "dome_boost": 0.0,
-          "weather_penalty": 0.0,
-          "teams": {
-            "away": {
-              "form_adjustment": -3.0,
-              "defensive_attrition_boost": 0.0,
-              "attrition_kind": null,
-              "attrition_count": 0,
-              "rolling_form": {
-                "games": 5,
-                "season_games": 14,
-                "raw_ppg": 21.4,
-                "season_ppg": 26.857142857142858,
-                "last5_ppg": 21.4,
-                "normalized_ppg": 21.4,
-                "blended_ppg": 23.310000000000002,
-                "allowed_ppg": 17.8,
-                "extreme_weather_games": 0,
-                "adjustment": -3.0,
-                "game_ids": [
-                  "2026_11_JAX_NYG",
-                  "2026_12_TEN_JAX",
-                  "2026_13_JAX_CHI",
-                  "2026_14_PIT_JAX",
-                  "2026_15_JAX_HOU"
-                ]
-              },
-              "ypa": 5.182857142857143,
-              "passing_rank": 26.0,
-              "missing_opponent_dbs": null,
-              "missing_opponent_front_seven": null,
-              "total": -3.0,
-              "missing_inputs": [
-                "opponent_missing_starting_dbs",
-                "opponent_missing_front_seven"
-              ]
-            },
-            "home": {
-              "form_adjustment": 2.1171428571428557,
-              "defensive_attrition_boost": 0.0,
-              "attrition_kind": null,
-              "attrition_count": 0,
-              "rolling_form": {
-                "games": 5,
-                "season_games": 14,
-                "raw_ppg": 32.4,
-                "season_ppg": 29.142857142857142,
-                "last5_ppg": 32.4,
-                "normalized_ppg": 32.4,
-                "blended_ppg": 31.259999999999998,
-                "allowed_ppg": 36.2,
-                "extreme_weather_games": 0,
-                "adjustment": 2.1171428571428557,
-                "game_ids": [
-                  "2026_10_SF_DAL",
-                  "2026_11_TEN_DAL",
-                  "2026_12_PHI_DAL",
-                  "2026_13_DAL_SEA",
-                  "2026_15_DAL_LA"
-                ]
-              },
-              "ypa": 7.394285714285714,
-              "passing_rank": 3.0,
-              "missing_opponent_dbs": null,
-              "missing_opponent_front_seven": null,
-              "total": 2.1171428571428557,
-              "missing_inputs": [
-                "opponent_missing_starting_dbs",
-                "opponent_missing_front_seven"
-              ]
-            }
-          },
-          "total": -0.8828571428571443,
-          "tags": [],
-          "missing_inputs": [
-            "roof_status"
-          ]
-        },
-        "contextual_adjustment": -0.8828571428571443,
-        "projection_cap_effect": -0.7424706108054693,
-        "edge": 5.0,
-        "favorite_offense_ppg": 26.857142857142858,
-        "elite_blowout_override": false,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "TOP PRIORITY",
-        "top_tier": true
-      },
-      {
-        "game_id": "401873155",
-        "kickoff": "2026-12-28T20:15:00-05:00",
-        "away_team": "NYG",
-        "home_team": "DET",
-        "matchup": "NYG @ DET",
-        "ensemble_projection": 56.27809993919277,
-        "model_projection": 48.59980857966697,
-        "projection_source": "matchup_ability",
-        "away_projection": 21.391227013975577,
-        "home_projection": 34.8868729252172,
-        "away_defense_injury_nudge": 0.0,
-        "home_defense_injury_nudge": 0.0,
-        "style_adjustment": 0.0,
-        "away_recent_style": {
-          "explosive_rate": 0.06028368794326241,
-          "red_zone_td_rate": 0.625,
-          "pass_explosive_allowed_rate": 0.08695652173913043,
-          "offense_games": 5,
-          "defense_games": 5,
-          "explosive_rank": 14,
-          "passing_rank": 28
-        },
-        "home_recent_style": {
-          "explosive_rate": 0.07590759075907591,
-          "red_zone_td_rate": 0.7058823529411765,
-          "pass_explosive_allowed_rate": 0.05,
-          "offense_games": 5,
-          "defense_games": 5,
-          "explosive_rank": 4,
-          "passing_rank": 6
-        },
-        "recent_style_league": {
-          "explosive_rate": 0.05887861596018956,
-          "red_zone_td_rate": 0.5711422973794783,
-          "pass_explosive_allowed_rate": 0.08832183867431749
-        },
-        "away_qb_verification": null,
-        "home_qb_verification": null,
-        "fd_main": 50.5,
-        "buy_down_over": 47.5,
-        "spread": -5.5,
-        "market_bookmaker": "fanduel",
-        "spread_bookmaker": "fanduel",
-        "first_observed_total": 49.5,
-        "wind_mph": null,
-        "temperature_f": null,
-        "precipitation_mm": null,
-        "roof_status": "dome",
-        "away_starting_qb_status": "INJURED RESERVE",
-        "home_starting_qb_status": "ACTIVE",
-        "away_starting_qb_name": "Jaxson Dart",
-        "home_starting_qb_name": "Jared Goff",
-        "starting_qb_status": "INJURED RESERVE",
-        "backup_qb": false,
-        "opponent_top10_pressure": false,
-        "away_bottom10_rz": false,
-        "home_bottom10_rz": false,
-        "precip_probability": null,
-        "surface": "fieldturf",
-        "away_ppg": 22.428571428571427,
-        "home_ppg": 28.642857142857142,
-        "league_ppg": 23.113839285714285,
-        "away_missing_defenders": [],
-        "away_rolling_form": {
-          "games": 5,
-          "season_games": 14,
-          "raw_ppg": 22.2,
-          "season_ppg": 22.428571428571427,
-          "last5_ppg": 22.2,
-          "normalized_ppg": 22.2,
-          "blended_ppg": 22.279999999999998,
-          "allowed_ppg": 26.4,
-          "extreme_weather_games": 0,
-          "adjustment": -0.14857142857142946,
-          "game_ids": [
-            "2026_11_JAX_NYG",
-            "2026_12_NYG_IND",
-            "2026_13_SF_NYG",
-            "2026_14_NYG_SEA",
-            "2026_15_CLE_NYG"
-          ]
-        },
-        "away_backup_qb": false,
-        "away_scoring_defense_rank": 18,
-        "away_yards_per_play_rank": 23,
-        "away_ypa": 5.621794871794871,
-        "away_plays_per_game": 56.4,
-        "away_pace_sec_per_snap": 28.627906976744185,
-        "away_pace_rank": 10,
-        "away_off_epa_rank": 16,
-        "away_passing_rank": 28,
-        "away_explosive_rank": 14,
-        "away_points_allowed": 23.428571428571427,
-        "away_missing_starting_dbs": null,
-        "away_missing_front_seven": null,
-        "home_missing_defenders": [],
-        "home_rolling_form": {
-          "games": 5,
-          "season_games": 14,
-          "raw_ppg": 28.8,
-          "season_ppg": 28.642857142857142,
-          "last5_ppg": 28.8,
-          "normalized_ppg": 28.8,
-          "blended_ppg": 28.745,
-          "allowed_ppg": 24.0,
-          "extreme_weather_games": 0,
-          "adjustment": 0.10214285714285865,
-          "game_ids": [
-            "2026_11_TB_DET",
-            "2026_12_CHI_DET",
-            "2026_13_DET_ATL",
-            "2026_14_TEN_DET",
-            "2026_15_DET_MIN"
-          ]
-        },
-        "home_backup_qb": false,
-        "home_scoring_defense_rank": 16,
-        "home_yards_per_play_rank": 2,
-        "home_ypa": 7.949367088607595,
-        "home_plays_per_game": 60.6,
-        "home_pace_sec_per_snap": 28.644329896907216,
-        "home_pace_rank": 11,
-        "home_off_epa_rank": 5,
-        "home_passing_rank": 6,
-        "home_explosive_rank": 4,
-        "home_points_allowed": 22.785714285714285,
-        "home_missing_starting_dbs": null,
-        "home_missing_front_seven": null,
-        "reason_tags": [],
-        "qb_deduction": 0,
-        "chase_script_boost": 0.0,
-        "chase_script_favorite": null,
-        "effective_style_adjustment": 0.0,
-        "adjusted_projection": 51.89809641336962,
-        "contextual_adjustments": {
-          "venue": "INDOOR",
-          "weather": {
-            "wind": 0.0,
-            "precipitation": 0.0
-          },
-          "dome_boost": 0.0,
-          "weather_penalty": 0.0,
-          "teams": {
-            "away": {
-              "form_adjustment": -0.14857142857142946,
-              "defensive_attrition_boost": 0.0,
-              "attrition_kind": null,
-              "attrition_count": 0,
-              "rolling_form": {
-                "games": 5,
-                "season_games": 14,
-                "raw_ppg": 22.2,
-                "season_ppg": 22.428571428571427,
-                "last5_ppg": 22.2,
-                "normalized_ppg": 22.2,
-                "blended_ppg": 22.279999999999998,
-                "allowed_ppg": 26.4,
-                "extreme_weather_games": 0,
-                "adjustment": -0.14857142857142946,
-                "game_ids": [
-                  "2026_11_JAX_NYG",
-                  "2026_12_NYG_IND",
-                  "2026_13_SF_NYG",
-                  "2026_14_NYG_SEA",
-                  "2026_15_CLE_NYG"
-                ]
-              },
-              "ypa": 5.621794871794871,
-              "passing_rank": 28.0,
-              "missing_opponent_dbs": null,
-              "missing_opponent_front_seven": null,
-              "total": -0.14857142857142946,
-              "missing_inputs": [
-                "opponent_missing_starting_dbs",
-                "opponent_missing_front_seven"
-              ]
-            },
-            "home": {
-              "form_adjustment": 0.10214285714285865,
-              "defensive_attrition_boost": 0.0,
-              "attrition_kind": null,
-              "attrition_count": 0,
-              "rolling_form": {
-                "games": 5,
-                "season_games": 14,
-                "raw_ppg": 28.8,
-                "season_ppg": 28.642857142857142,
-                "last5_ppg": 28.8,
-                "normalized_ppg": 28.8,
-                "blended_ppg": 28.745,
-                "allowed_ppg": 24.0,
-                "extreme_weather_games": 0,
-                "adjustment": 0.10214285714285865,
-                "game_ids": [
-                  "2026_11_TB_DET",
-                  "2026_12_CHI_DET",
-                  "2026_13_DET_ATL",
-                  "2026_14_TEN_DET",
-                  "2026_15_DET_MIN"
-                ]
-              },
-              "ypa": 7.949367088607595,
-              "passing_rank": 6.0,
-              "missing_opponent_dbs": null,
-              "missing_opponent_front_seven": null,
-              "total": 0.10214285714285865,
-              "missing_inputs": [
-                "opponent_missing_starting_dbs",
-                "opponent_missing_front_seven"
-              ]
-            }
-          },
-          "total": -0.04642857142857082,
-          "tags": [],
-          "missing_inputs": []
-        },
-        "contextual_adjustment": -0.04642857142857082,
-        "projection_cap_effect": 0.0,
-        "edge": 4.398096413369622,
-        "favorite_offense_ppg": 28.642857142857142,
-        "elite_blowout_override": false,
-        "flags": [],
-        "missing_inputs": [],
-        "decision": "STRONG LEAN",
-        "top_tier": true
-      }
-    ]
-  ],
+  "parlays": [],
   "audit": {
     "season": 2026,
     "week": 16,
@@ -3503,7 +3047,7 @@
     "odds_fallback_events": 0,
     "odds_api_status": "OK",
     "odds_api_status_code": 200,
-    "odds_events_returned": 4,
+    "odds_events_returned": 16,
     "odds_sample_bookmaker_keys": [
       "betmgm",
       "betonlineag",
@@ -3524,15 +3068,15 @@
       "BUF @ DEN (buf@den)"
     ],
     "sample_odds_matchups": [
-      "Tennessee Titans @ Las Vegas Raiders (ten@lv)",
-      "San Francisco 49ers @ Kansas City Chiefs (sf@kc)",
-      "Jacksonville Jaguars @ Dallas Cowboys (jax@dal)"
+      "Jacksonville Jaguars @ Dallas Cowboys (jax@dal)",
+      "New York Giants @ Detroit Lions (nyg@det)",
+      "Baltimore Ravens @ Cincinnati Bengals (bal@cin)"
     ],
     "sample_prediction_keys": [
       "hou@phi",
       "gb@chi",
       "buf@den"
     ],
-    "generated_at": "2026-12-27T22:39:24+00:00"
+    "generated_at": "2026-12-28T02:53:08+00:00"
   }
 }
