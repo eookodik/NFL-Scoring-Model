@@ -7,26 +7,27 @@ Lines are model-recommended totals, not verified sportsbook offers.
 Week 13 picks are a retrospective transcription, not independently verified as pre-kickoff.
 Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS withdraws a pick.
 
-## Last Slate (2026-12-24)
+## Last Slate (2026-12-27)
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 0 | 0 | 0 | 0 | — |
+| TOP PRIORITY | 1 | 1 | 0 | 0 | 50.0% |
 | PLAY | 0 | 0 | 0 | 0 | — |
-| STRONG LEAN | 0 | 1 | 0 | 0 | 0.0% |
+| STRONG LEAN | 0 | 0 | 0 | 0 | — |
 | LEAN | 0 | 0 | 0 | 0 | — |
 
 | Matchup | Pick | Tier | Score | Total | Result |
 |---|---|---|---:|---:|---|
-| HOU @ PHI | OVER 32.5 | STRONG LEAN | 17-13 | 30 | LOSS |
+| SF @ KC | OVER 44.5 | TOP PRIORITY | 9-20 | 29 | LOSS |
+| JAX @ DAL | OVER 53.5 | TOP PRIORITY | 30-24 | 54 | WIN |
 
 ## Current NFL Week (16)
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 0 | 0 | 0 | 0 | — |
+| TOP PRIORITY | 1 | 1 | 0 | 0 | 50.0% |
 | PLAY | 0 | 0 | 0 | 0 | — |
-| STRONG LEAN | 0 | 1 | 0 | 2 | 0.0% |
+| STRONG LEAN | 0 | 1 | 0 | 1 | 0.0% |
 | LEAN | 0 | 0 | 0 | 0 | — |
 
 ## Week 13–14 Historical
@@ -64,9 +65,9 @@ Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS
 
 | Tier | W | L | P | Pending | Win % |
 |---|---:|---:|---:|---:|---:|
-| TOP PRIORITY | 5 | 1 | 0 | 0 | 83.3% |
+| TOP PRIORITY | 6 | 2 | 0 | 0 | 75.0% |
 | PLAY | 1 | 0 | 0 | 0 | 100.0% |
-| STRONG LEAN | 8 | 4 | 0 | 2 | 66.7% |
+| STRONG LEAN | 8 | 4 | 0 | 1 | 66.7% |
 | LEAN | 3 | 2 | 0 | 0 | 60.0% |
 
 **Pending verification:** 1 pick(s) have no matching completed ESPN score.
