@@ -1,15 +1,16 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 17  |  **Updated:** 2026-12-30T21:26:41+00:00
+**Season:** 2026  |  **Week:** 17  |  **Updated:** 2026-12-31T00:00:40+00:00
 
 ## 1. Best Individual Straight Bets to Play Today
 
 | Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |
 |---|---:|---|---:|---:|---:|---:|---|
-| Sun 1:00 PM | #4 | NO @ ATL | 44.5 | 41.5 | 44.7 | 3.24 | LEAN |
-| Sun 1:00 PM | #2 | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN |
+| Sun 1:00 PM | #5 | NO @ ATL | 44.5 | 41.5 | 44.7 | 3.24 | LEAN |
+| Sun 1:00 PM | #3 | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN |
 | Sun 1:00 PM | #1 | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY |
-| Sun 8:20 PM | #3 | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | LEAN |
+| Sun 4:25 PM | #2 | DET @ CHI | 50.5 | 47.5 | 52.5 | 5.00 | TOP PRIORITY |
+| Sun 8:20 PM | #4 | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | LEAN |
 
 ## 2. TOP PRIORITY and STRONG LEAN
 
@@ -17,6 +18,7 @@
 |---|---|---:|---:|---:|---:|---|
 | Sun 1:00 PM | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN |
 | Sun 1:00 PM | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY |
+| Sun 4:25 PM | DET @ CHI | 50.5 | 47.5 | 52.5 | 5.00 | TOP PRIORITY |
 
 ## Live odds audit
 
@@ -46,6 +48,7 @@
 |---|---|---:|---:|---:|---:|---|
 | Sun 1:00 PM | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN |
 | Sun 1:00 PM | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY |
+| Sun 4:25 PM | DET @ CHI | 50.5 | 47.5 | 52.5 | 5.00 | TOP PRIORITY |
 
 ## 4. Secondary LEANS
 
@@ -58,19 +61,19 @@
 
 | Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision | Guardrail / Notes |
 |---|---|---:|---:|---:|---:|---|---|
-| Thu 8:15 PM | BAL @ CIN | 51.5 | 48.5 | 52.1 | 3.63 | PASS | Passed: projected 52.1 vs 48.5 line; Large spread raises run-clock risk; 34°F, 2.5 mph wind, 1% precipitation chance; QB availability unconfirmed |
-| Sat 4:30 PM | WAS @ JAX | 43.5 | 40.5 | 44.1 | 3.59 | PASS | Passed: projected 44.1 vs 40.5 line; Market total fell at least 1.5 points; 67°F, 5.8 mph wind, 0% precipitation chance; No key QB outs; JAX 27.1 PPG offense drives chase tempo (+1.5) |
+| Thu 8:15 PM | BAL @ CIN | 51.5 | 48.5 | 52.1 | 3.63 | PASS | Passed: projected 52.1 vs 48.5 line; Large spread raises run-clock risk; 34°F, 2.5 mph wind, 0% precipitation chance; QB availability unconfirmed |
+| Sat 4:30 PM | WAS @ JAX | 43.5 | 40.5 | 44.1 | 3.59 | PASS | Passed: projected 44.1 vs 40.5 line; Market total fell at least 1.5 points; 66.9°F, 5.6 mph wind, 0% precipitation chance; No key QB outs; JAX 27.1 PPG offense drives chase tempo (+1.5) |
 | Sat 8:00 PM | KC @ LAC | 43.5 | 40.5 | 41.5 | 0.97 | PASS | Passed: projected 41.5 vs 40.5 line; Indoor dome; No key QB outs |
-| Sun 1:00 PM | BUF @ MIA | 43.5 | 40.5 | 43.1 | 2.61 | PASS | Passed: projected 43.1 vs 40.5 line; Large spread raises run-clock risk; 73°F, 10 mph wind, 1% precipitation chance; No key QB outs |
-| Sun 1:00 PM | IND @ CLE | 40.5 | 37.5 | 38.6 | 1.09 | PASS | Passed: projected 38.6 vs 37.5 line; 39.9°F, 6.5 mph wind, 0% precipitation chance; No key QB outs |
-| Sun 1:00 PM | LA @ TB | 40.5 | 37.5 | 38.5 | 1.04 | PASS | Passed: projected 38.5 vs 37.5 line; 68.5°F, 6.5 mph wind, 0% precipitation chance; No key QB outs |
-| Sun 1:00 PM | MIN @ NYJ | 38.5 | 35.5 | 40.3 | 4.83 | PASS | Passed: projected 40.3 vs 35.5 line; Both teams play slowly and allow few points; 40.4°F, 10.5 mph wind, 1% precipitation chance; QB availability unconfirmed |
+| Sun 1:00 PM | BUF @ MIA | 43.5 | 40.5 | 43.1 | 2.61 | PASS | Passed: projected 43.1 vs 40.5 line; Large spread raises run-clock risk; 71.6°F, 8.5 mph wind, 1% precipitation chance; No key QB outs |
+| Sun 1:00 PM | IND @ CLE | 40.5 | 37.5 | 38.6 | 1.09 | PASS | Passed: projected 38.6 vs 37.5 line; 40.5°F, 6.6 mph wind, 0% precipitation chance; No key QB outs |
+| Sun 1:00 PM | LA @ TB | 40.5 | 37.5 | 38.5 | 1.04 | PASS | Passed: projected 38.5 vs 37.5 line; 68.7°F, 6.5 mph wind, 0% precipitation chance; No key QB outs |
+| Sun 1:00 PM | MIN @ NYJ | 38.5 | 35.5 | 40.3 | 4.83 | PASS | Passed: projected 40.3 vs 35.5 line; Both teams play slowly and allow few points; 41°F, 12.3 mph wind, 1% precipitation chance; QB availability unconfirmed |
 | Sun 1:00 PM | NO @ ATL | 44.5 | 41.5 | 44.7 | 3.24 | LEAN | Play: projected 44.7 vs 41.5 line; Stadium roof or weather unavailable; No key QB outs |
 | Sun 1:00 PM | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN | Play: projected 54.3 vs 50.5 line; Stadium roof or weather unavailable; QB availability unconfirmed |
-| Sun 1:00 PM | PIT @ TEN | 38.5 | 35.5 | 34.5 | -1.01 | PASS | Passed: projected 34.5 vs 35.5 line; 51.9°F, 4.7 mph wind, 8% precipitation chance; QB availability unconfirmed |
-| Sun 1:00 PM | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY | Play: projected 47.5 vs 42.5 line; 47.7°F, 4.8 mph wind, 0% precipitation chance; No key QB outs |
+| Sun 1:00 PM | PIT @ TEN | 38.5 | 35.5 | 34.5 | -1.01 | PASS | Passed: projected 34.5 vs 35.5 line; 59.3°F, 6.3 mph wind, 8% precipitation chance; QB availability unconfirmed |
+| Sun 1:00 PM | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY | Play: projected 47.5 vs 42.5 line; 47.8°F, 4.4 mph wind, 0% precipitation chance; No key QB outs |
 | Sun 4:05 PM | LV @ ARI | 46.5 | 43.5 | 44.2 | 0.73 | PASS | Passed: projected 44.2 vs 43.5 line; Stadium roof or weather unavailable; QB availability unconfirmed |
-| Sun 4:25 PM | DET @ CHI | 49.5 | 46.5 | 51.5 | 5.00 | PASS | Passed: projected 51.5 vs 46.5 line; Market total fell at least 1.5 points; 41.4°F, 11.9 mph wind, 5% precipitation chance; No key QB outs; CHI #7 yards per play offense drives chase tempo (+1.5) |
-| Sun 4:25 PM | PHI @ SF | 40.5 | 37.5 | 42.5 | 5.00 | PASS | Passed: projected 42.5 vs 37.5 line; Market total fell at least 1.5 points; Large spread raises run-clock risk; 52.7°F, 9.4 mph wind, 87% precipitation chance; No key QB outs; SF #5 yards per play offense drives chase tempo (+2.0) |
-| Sun 8:20 PM | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | LEAN | Play: projected 38.8 vs 35.5 line; 28.5°F, 9.1 mph wind, 1% precipitation chance; QB availability unconfirmed |
-| Mon 8:15 PM | HOU @ GB | 42.5 | 39.5 | 41.4 | 1.88 | PASS | Passed: projected 41.4 vs 39.5 line; High wind reduces confidence; 36.8°F, 18.7 mph wind, 29% precipitation chance; No key QB outs; GB #3 yards per play offense drives chase tempo (+3.0) |
+| Sun 4:25 PM | DET @ CHI | 50.5 | 47.5 | 52.5 | 5.00 | TOP PRIORITY | Play: projected 52.5 vs 47.5 line; 42.2°F, 12.1 mph wind, 5% precipitation chance; No key QB outs; CHI #7 yards per play offense drives chase tempo (+1.5) |
+| Sun 4:25 PM | PHI @ SF | 40.5 | 37.5 | 42.5 | 5.00 | PASS | Passed: projected 42.5 vs 37.5 line; Market total fell at least 1.5 points; Large spread raises run-clock risk; 55.1°F, 3.5 mph wind, 87% precipitation chance; No key QB outs; SF #5 yards per play offense drives chase tempo (+2.0) |
+| Sun 8:20 PM | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | LEAN | Play: projected 38.8 vs 35.5 line; 29.3°F, 8.4 mph wind, 1% precipitation chance; QB availability unconfirmed |
+| Mon 8:15 PM | HOU @ GB | 42.5 | 39.5 | 41.8 | 2.30 | PASS | Passed: projected 41.8 vs 39.5 line; High wind reduces confidence; 37.1°F, 17.3 mph wind, 29% precipitation chance; No key QB outs; GB #3 yards per play offense drives chase tempo (+3.0) |
