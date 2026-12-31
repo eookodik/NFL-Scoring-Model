@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.guardrails import apply_guardrails
+from scripts.guardrails import apply_guardrails, composite_tier
 from scripts import guardrails, live_inputs, production, resolve_slate
 from scripts.production import (
     actionable_straight_bets,
@@ -51,24 +51,25 @@ def test_doubtful_qb_deducts_four_and_a_half():
     assert result["decision"] == "PASS"
 
 
-def test_anti_steam_downgrades_to_pass():
+def test_anti_steam_reduces_score_without_veto():
     result = game(first_observed_total=47.0, fd_main=45.0, buy_down_over=42.0)
-    assert "ANTI_STEAM" in result["flags"]
-    assert result["decision"] == "PASS"
+    assert result["composite_score"] < game()["composite_score"]
+    assert result["decision"] != "PASS"
+    assert "ANTI_STEAM" not in result["flags"]
 
 
-def test_blowout_excludes_top_tier():
+def test_spread_reduces_score_without_veto():
     result = game(spread=11.0, ensemble_projection=50.0)
-    assert "BLOWOUT" in result["flags"]
-    assert result["decision"] == "PASS"
-    assert result["top_tier"] is False
+    assert result["composite_score"] < game(spread=3, ensemble_projection=50)["composite_score"]
+    assert result["decision"] != "PASS"
+    assert "BLOWOUT" not in result["flags"]
 
 
 @pytest.mark.parametrize(
     ("spread", "ppg"),
     [(-11.0, {"home_ppg": 27.0}), (11.0, {"away_ppg": 28.5})],
 )
-def test_elite_favorite_offense_downgrades_one_tier(spread, ppg):
+def test_favorite_offense_contributes_continuously(spread, ppg):
     result = game(
         ensemble_projection=54.0,
         fd_main=45.5,
@@ -79,11 +80,12 @@ def test_elite_favorite_offense_downgrades_one_tier(spread, ppg):
     )
 
     assert result["edge"] == pytest.approx(5.0)
-    assert "BLOWOUT" in result["flags"]
-    assert "BLOWOUT_HIGH_OFFENSE" in result["flags"]
-    assert result["elite_blowout_override"] is True
-    assert result["decision"] == "STRONG LEAN"
-    assert result["top_tier"] is True
+    weaker = game(ensemble_projection=54, fd_main=45.5, buy_down_over=42.5,
+                  spread=spread, first_observed_total=45.5,
+                  **{key: value - 1 for key, value in ppg.items()})
+    assert result["composite_score"] > weaker["composite_score"]
+    assert result["decision"] != "PASS"
+    assert result["elite_blowout_override"] is False
 
 
 @pytest.mark.parametrize(
@@ -91,12 +93,10 @@ def test_elite_favorite_offense_downgrades_one_tier(spread, ppg):
     [
         {"home_ppg": 20.0, "league_ppg": 22.0},
         {"home_ppg": 27.0, "buy_down_over": 42.51},
-        {"home_ppg": 27.0, "away_starting_qb_status": "OUT", "away_starting_qb_name": "Starter",
-         "home_scoring_defense_rank": 10},
         {},
     ],
 )
-def test_elite_blowout_exception_has_narrow_bounds(updates):
+def test_old_blowout_bounds_no_longer_veto(updates):
     inputs = {
         "ensemble_projection": 54.0,
         "fd_main": 45.0,
@@ -106,21 +106,21 @@ def test_elite_blowout_exception_has_narrow_bounds(updates):
     }
     inputs.update(updates)
     result = game(**inputs)
-    assert result["decision"] == "PASS"
+    assert result["decision"] != "PASS"
+    assert not set(result["flags"]) & {"BLOWOUT", "BLOCKED_RUN_CLOCK"}
 
 
-def test_blowout_exception_does_not_promote_weak_edges_and_stacks_with_moderate_flags():
+def test_weak_projection_and_combined_risks_lower_scores():
     assert game(spread=-11, home_ppg=27, ensemble_projection=41)["decision"] == "PASS"
     result = game(spread=-11, home_ppg=27, ensemble_projection=53, wind_mph=16)
-    assert result["decision"] == "LEAN"
-    assert "BLOWOUT_HIGH_OFFENSE" in result["flags"]
+    assert result["composite_score"] < game(spread=-11, home_ppg=27, ensemble_projection=53)["composite_score"]
+    assert result["decision"] != "PASS"
 
 
 def test_above_average_non_elite_favorite_is_not_hard_blocked():
     result = game(spread=-11, home_ppg=24, league_ppg=22, ensemble_projection=53)
-    assert result["decision"] == "TOP PRIORITY"
-    assert "BLOWOUT" in result["flags"]
-    assert "BLOWOUT_HIGH_OFFENSE" not in result["flags"]
+    assert result["decision"] != "PASS"
+    assert "BLOWOUT" not in result["flags"]
 
 
 def test_scoring_ppg_uses_completed_games_before_current_week():
@@ -253,7 +253,8 @@ def test_tnf_low_scoring_suppression():
         home_starting_qb_status="OUT",
         home_starting_qb_name="Starter",
     )
-    assert {"QB_OUT", "QB_PRESSURE", "RED_ZONE", "HIGH_WIND", "BLOWOUT"} <= set(result["flags"])
+    assert result["flags"] == ["QB_OUT"]
+    assert result["composite_components"]["matchup"] < game()["composite_components"]["matchup"]
     assert result["decision"] != "TOP PRIORITY"
     assert result["top_tier"] is False
 
@@ -264,18 +265,120 @@ def test_game_lock_freezes_action():
     assert result["decision"] == "PASS"
 
 
-def test_recalibrated_edge_thresholds():
-    assert game(ensemble_projection=51)["edge"] == pytest.approx(4.5)
-    assert game(ensemble_projection=51)["decision"] == "TOP PRIORITY"
-    assert game(ensemble_projection=47)["decision"] == "STRONG LEAN"
-    assert game(ensemble_projection=43)["decision"] == "LEAN"
-    assert game(ensemble_projection=42.9)["decision"] == "PASS"
+@pytest.mark.parametrize(("score", "tier"), [
+    (0, "PASS"), (57.99, "PASS"), (58, "LEAN"), (64.99, "LEAN"),
+    (65, "STRONG LEAN"), (74.99, "STRONG LEAN"), (75, "TOP PRIORITY"),
+    (100, "TOP PRIORITY"),
+])
+def test_composite_tier_boundaries(score, tier):
+    assert composite_tier(score) == tier
 
 
-def test_moderate_guardrail_downgrades_one_tier():
-    assert game(ensemble_projection=51, wind_mph=16)["decision"] == "STRONG LEAN"
-    assert game(ensemble_projection=47, wind_mph=16)["decision"] == "LEAN"
-    assert game(ensemble_projection=43, wind_mph=16)["decision"] == "PASS"
+def test_wind_and_steam_are_smooth_not_binary_downgrades():
+    for key, threshold in (("wind_mph", 15), ("first_observed_total", 46.5),
+                           ("precip_probability", 1), ("precip_probability", 60)):
+        lower = game(**{key: threshold - 0.01})
+        upper = game(**{key: threshold + 0.01})
+        assert 0 < lower["composite_score"] - upper["composite_score"] < 0.02
+        assert lower["decision"] == upper["decision"] != "PASS"
+
+
+def test_probability_and_weighted_components_drive_decision():
+    low = game(model_win_probability=0.5, ensemble_projection=51)
+    high = game(model_win_probability=0.7, ensemble_projection=51)
+    assert high["composite_score"] - low["composite_score"] == pytest.approx(12.5)
+    assert high["decision"] == "TOP PRIORITY"
+    assert high["model_win_probability"] == 0.7
+    assert high["composite_score"] == pytest.approx(sum(
+        high["composite_components"][key] * weight
+        for key, weight in {"edge": .35, "probability": .25, "matchup": .25, "market": .15}.items()
+    ))
+    unknown = game()
+    assert unknown["probability_source"] == "normal_total_sigma_14"
+    assert "over_price" in unknown["scoring_missing_inputs"]
+    assert apply_guardrails(unknown)["composite_score"] == unknown["composite_score"]
+
+
+def test_odds_value_uses_main_price_without_inventing_alternate_odds():
+    expensive = game(over_price=-150, under_price=120)
+    cheaper = game(over_price=100, under_price=-110)
+    assert cheaper["composite_components"]["market"] > expensive["composite_components"]["market"]
+    assert game(over_price=None)["composite_components"]["market"] == 50
+    assert "over_price" in game(over_price=0)["scoring_missing_inputs"]
+
+
+def test_high_total_division_chase_softens_spread_penalty():
+    inputs = {"away_team": "DET", "home_team": "CHI", "fd_main": 54,
+              "buy_down_over": 51, "ensemble_projection": 62, "spread": -12,
+              "away_passing_rank": 1, "home_passing_rank": 1, "model_win_probability": .75}
+    division = game(**inputs)
+    nondivision = game(**{**inputs, "away_team": "BUF"})
+    low_total = game(**{**inputs, "fd_main": 44, "buy_down_over": 41})
+    assert division["script_penalty"] < nondivision["script_penalty"]
+    assert division["script_penalty"] < low_total["script_penalty"]
+    assert division["decision"] == "TOP PRIORITY"
+    assert division["composite_score"] > nondivision["composite_score"]
+
+
+def test_strong_composite_can_play_below_old_edge_cutoff_and_through_risks():
+    strong = {f"{side}_{key}": value for side in ("away", "home") for key, value in
+              (("explosive_rank", 1), ("passing_rank", 1), ("off_epa_rank", 1),
+               ("ppg", 30), ("plays_per_game", 70), ("pace_sec_per_snap", 25),
+               ("points_allowed", 28))}
+    weak_edge = game(ensemble_projection=42.9, model_win_probability=.8, **strong)
+    assert weak_edge["edge"] < 2.5
+    assert weak_edge["decision"] == "TOP PRIORITY"
+    risks = game(ensemble_projection=100, fd_main=54, buy_down_over=51,
+                 away_team="DET", home_team="CHI", spread=-12, first_observed_total=57,
+                 roof_status="OUTDOOR", wind_mph=40, precip_probability=100,
+                 model_win_probability=.8, **strong)
+    assert risks["decision"] == "TOP PRIORITY"
+    assert risks["flags"] == []
+
+
+def test_verified_main_prices_match_selected_book_and_exact_line():
+    event = {"away_team": "DET", "home_team": "CHI"}
+    markets = {"market_bookmaker": "fanduel", "fd_main": 54}
+    odds = [{**event, "bookmakers": [
+        {"key": "draftkings", "markets": [{"key": "totals", "outcomes": [
+            {"name": "Over", "point": 54, "price": -200}]}]},
+        {"key": "fanduel", "markets": [{"key": "totals", "outcomes": [
+            {"name": "Over", "point": 51, "price": -150},
+            {"name": "Over", "point": 54, "price": -110},
+            {"name": "Under", "point": 54, "price": -105}]}]},
+    ]}]
+    assert production.main_line_prices(event, markets, odds) == {"over_price": -110, "under_price": -105}
+    assert production.main_line_prices({**event, "away_team": "BUF"}, markets, odds) == {
+        "over_price": None, "under_price": None}
+
+
+def test_full_slate_keeps_columns_with_one_compact_scored_note():
+    rows = [game(matchup="DET @ CHI"), game(matchup="BUF @ NE", game_locked=True),
+            game(matchup="NYG @ DAL", buy_down_over=None)]
+    table = production.full_slate_table(rows).splitlines()
+    assert table[0] == "| ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier | Notes |"
+    assert len(table) == 5
+    for line in table[2:]:
+        cells = [cell.strip() for cell in line.split("|")[1:-1]]
+        assert len(cells) == 8
+        assert "(" in cells[6] and ")" in cells[6]
+        assert 6 <= len(cells[7].split()) <= 10
+        assert not any(character.isdigit() for character in cells[7])
+        assert "<br" not in line
+
+
+def test_composite_ranks_outrank_edge_for_parlay_selection():
+    rows = [{"decision": "STRONG LEAN", "composite_score": score, "edge": edge, "game_id": name}
+            for name, score, edge in [("low", 66, 5), ("high", 74, 3), ("middle", 70, 4)]]
+    assert [row["game_id"] for row in build_parlays(rows)[0]] == ["high", "middle", "low"]
+
+
+@pytest.mark.parametrize("projection", [-10000, 10000])
+def test_composite_stays_bounded_for_extreme_inputs(projection):
+    row = game(ensemble_projection=projection, spread=1000, wind_mph=1000,
+               first_observed_total=10000)
+    assert 0 <= row["composite_score"] <= 100
+    assert all(0 <= value <= 100 for value in row["composite_components"].values())
 
 
 def test_market_anchor_calibrates_and_caps_outlying_projection():
@@ -344,6 +447,7 @@ def test_straight_bet_report_has_rank_and_uses_chronological_et(tmp_path, monkey
             ensemble_projection=47.0,
         )
         row["edge"] = {"SUN NIGHT": 4.0, "SUN AFTERNOON": 3.0, "SUN EARLY": 2.0}[matchup]
+        row["composite_score"] = {"SUN NIGHT": 73, "SUN AFTERNOON": 72, "SUN EARLY": 71}[matchup]
         report_games.append(row)
     write_outputs(report_games, {
         "season": 2026,
@@ -361,7 +465,8 @@ def test_straight_bet_report_has_rank_and_uses_chronological_et(tmp_path, monkey
 
     report = Path("results/README.md").read_text()
     section = report.split("## 2. TOP PRIORITY", 1)[0]
-    assert "| Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |" in section
+    assert "| ET | Rank | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |" in section
+    assert "STRONG LEAN (73.0)" in section
     assert section.index("Sun 1:00 PM | #3 | SUN EARLY") < section.index("Sun 4:25 PM | #2 | SUN AFTERNOON")
     assert section.index("Sun 4:25 PM | #2 | SUN AFTERNOON") < section.index("Sun 8:20 PM | #1 | SUN NIGHT")
 
@@ -536,7 +641,7 @@ def test_parlay_tables_include_kickoff_and_sort_each_ticket_chronologically(tmp_
 
     report = Path("results/README.md").read_text()
     parlay_section = report.split("## 3. Ranked zero-overlap parlays", 1)[1]
-    assert "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |" in parlay_section
+    assert "| ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |" in parlay_section
     assert parlay_section.index("Sun 1:00 PM | EARLY") < parlay_section.index("Sun 8:20 PM | LATE")
 
 

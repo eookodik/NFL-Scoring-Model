@@ -35,6 +35,25 @@ def test_pregame_decisions_and_lock_handling():
     assert list(grading.slate_decisions(*snapshot("PASS", None), published, "test"))[0].tier == "PASS"
 
 
+def test_compact_scored_readme_preserves_grading_and_withdrawals():
+    text, _ = snapshot()
+    published = grading.timestamp("2026-12-13T17:01:00Z")
+    def readme(tier, line, notes):
+        return ("## Full Week Slate Breakdown\n"
+                "| Matchup | Buy-3 | Tier | Notes |\n"
+                "|---|---|---|---|\n"
+                f"| LA @ SF | {line} | {tier} | {notes} |\n")
+    pick = next(grading.slate_decisions(text, readme("STRONG LEAN (72.4)", "41.5", "Edge supports scoring"),
+                                       published, "test"))
+    assert pick.tier == "STRONG LEAN" and pick.line == Decimal("41.5")
+    withdrawn = next(grading.slate_decisions(text, readme("PASS (54.0)", "N/A", "Weak composite"),
+                                            published, "test"))
+    assert withdrawn.tier == "PASS" and withdrawn.line is None
+    assert list(grading.slate_decisions(
+        text, readme("PASS (72.4)", "41.5", "Already started; retained solely for historical tracking"),
+        published, "test")) == []
+
+
 def test_recorded_csv_includes_retrospective_picks_with_real_publication_time():
     text = ("matchup,kickoff_et,market_total,rating\n"
             "JAX-CHI,2026-12-06 13:00,42.5,PLAY\n"

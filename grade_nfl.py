@@ -77,8 +77,9 @@ def parse_tables(markdown: str) -> dict[str, dict[str, str]]:
             if not line.startswith("|"):
                 continue
             cells = [cell.strip() for cell in line.strip("|").split("|")]
-            if "Matchup" in cells and "Decision" in cells:
-                header = cells
+            if "Matchup" in cells and ("Decision" in cells or "Tier" in cells):
+                aliases = {"Tier": "Decision", "Buy-3": "Buy-Down Over", "Notes": "Guardrail / Notes"}
+                header = [aliases.get(cell, cell) for cell in cells]
             elif header and len(cells) == len(header):
                 row = dict(zip(header, cells))
                 if "@" in row["Matchup"]:
@@ -100,13 +101,15 @@ def slate_decisions(text: str, markdown: str, published: datetime, source: str):
         if row:
             seen.add(key)
         tier = (row["Decision"] if row else game["decision"]).strip().upper()
+        tier = re.sub(r"\s+\(\d+(?:\.\d+)?\)$", "", tier)
         line = (row.get("Buy-Down Over") if row else game.get("buy_down_over"))
         side = "OVER"
         kickoff = timestamp(game["kickoff"], ET)
         if (observed >= kickoff or game.get("game_locked")
                 or "GAME_LOCK" in (game.get("flags") or [])
                 or "GAME_LOCK" in (row or {}).get("Guardrail / Notes", "")
-                or "Game already started" in (row or {}).get("Guardrail / Notes", "")):
+                or "Game already started" in (row or {}).get("Guardrail / Notes", "")
+                or "Already started;" in (row or {}).get("Guardrail / Notes", "")):
             continue
         if tier in TIERS and (line is None or str(line).strip() in ("", "N/A")):
             raise ValueError(f"{source}: {key} has a {tier} decision without a total")
