@@ -83,28 +83,31 @@ def test_indoor_dome_boost_tiers_and_conditions():
     assert evaluate(**{**pace, "away_plays_per_game": 63.9})["contextual_adjustment"] == 0
 
 
-def test_blocked_grinder_requires_both_slow_and_stingy():
+def test_grinder_evidence_softly_lowers_matchup_score():
     base = {f"{side}_{key}": value for side in ("away", "home") for key, value in
             (("pace_sec_per_snap", 29.5), ("pace_rank", 23),
              ("rolling_form", {"allowed_ppg": 20.5}))}
     row = evaluate(**base)
-    assert "BLOCKED_GRINDER" in row["flags"] and row["decision"] == "PASS"
-    assert "[BLOCKED: Slow Grinder]" in row["reason_tags"]
+    assert row["composite_components"]["matchup"] < evaluate()["composite_components"]["matchup"]
+    assert "BLOCKED_GRINDER" not in row["flags"]
+    assert not any("BLOCKED" in tag for tag in row["reason_tags"])
     for change in ({"away_pace_sec_per_snap": 29.4}, {"home_pace_rank": 22},
                    {"home_rolling_form": {"allowed_ppg": 20.6}}, {"away_rolling_form": None}):
-        assert "BLOCKED_GRINDER" not in evaluate(**{**base, **change})["flags"]
+        changed = evaluate(**{**base, **change})
+        assert changed["composite_components"]["matchup"] >= row["composite_components"]["matchup"]
+        assert "BLOCKED_GRINDER" not in changed["flags"]
 
 
 @pytest.mark.parametrize(("spread", "favorite", "dog"), [(-11, "home", "away"), (11, "away", "home")])
-def test_blocked_run_clock_overrides_elite_blowout_exception(spread, favorite, dog):
+def test_run_clock_is_continuous_even_with_underdog_qb_out(spread, favorite, dog):
     base = {"spread": spread, "ensemble_projection": 60, f"{favorite}_ppg": 30,
             f"{favorite}_scoring_defense_rank": 10, f"{dog}_starting_qb_status": "OUT",
             f"{dog}_starting_qb_name": "Starter"}
     row = evaluate(**base)
-    assert "BLOCKED_RUN_CLOCK" in row["flags"]
-    assert "[BLOCKED: Run-Clock Script]" in row["reason_tags"]
-    assert row["decision"] == "PASS"
-    assert "BLOCKED_RUN_CLOCK" in evaluate(**{**base, "spread": spread / 11 * 10.5})["flags"]
+    assert "BLOCKED_RUN_CLOCK" not in row["flags"]
+    assert row["script_penalty"] > evaluate(**{**base, f"{dog}_starting_qb_name": None})["script_penalty"]
+    assert row["composite_score"] < evaluate(**{**base, f"{dog}_starting_qb_status": "ACTIVE"})["composite_score"]
+    assert not any("BLOCKED" in tag for tag in row["reason_tags"])
     for change in ({f"{dog}_starting_qb_name": None}, {f"{dog}_starting_qb_status": "DOUBTFUL"},
                    {f"{favorite}_scoring_defense_rank": 11},
                    {"spread": spread / 11 * 10.4}, {f"{dog}_qb_verification": "UNAVAILABLE"}):
@@ -245,7 +248,7 @@ def test_slate_uses_live_defenders_and_confirmed_qb(tmp_path, monkeypatch):
     assert row["home_starting_qb_name"] == "Test QB"
     assert row["home_missing_starting_dbs"] == 2
     assert row["contextual_adjustments"]["teams"]["away"]["defensive_attrition_boost"] == 2
-    notes = production.full_slate_table([row])
+    notes = "; ".join(production.slate_reasons(row))
     assert "BUF QB Test QB OUT" in notes and "DB 1, DB 2" in notes
     assert "48°F, 3 mph wind, 10% precipitation chance" in notes
 
@@ -277,7 +280,7 @@ def test_slate_attrition_replaces_legacy_nudge(tmp_path, monkeypatch):
     assert row["away_defense_injury_nudge"] == 0
     assert row["contextual_adjustment"] == 2.0
     assert row["adjusted_projection"] == 45.75
-    notes = production.full_slate_table(games)
+    notes = "; ".join(production.slate_reasons(row))
     assert "CIN faces 2 missing starting secondary defenders (+2.0)" in notes
     assert "CONTEXT_MISSING" not in notes
 

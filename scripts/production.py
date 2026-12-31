@@ -295,6 +295,29 @@ def market_lines_for_event(live_markets: dict[str, dict], event: dict) -> dict:
     }
 
 
+def main_line_prices(event: dict, market_lines: dict, odds_events: list[dict]) -> dict:
+    """Read prices only from the already-selected bookmaker and exact main line."""
+    prices = {"over_price": None, "under_price": None}
+    for odds_event in odds_events:
+        if matchup_key(odds_event.get("away_team", ""), odds_event.get("home_team", "")) != matchup_key(
+            event.get("away_abbreviation") or event.get("away_team", ""),
+            event.get("home_abbreviation") or event.get("home_team", ""),
+        ):
+            continue
+        for book in odds_event.get("bookmakers", []):
+            if str(book.get("key", "")).lower() != market_lines.get("market_bookmaker"):
+                continue
+            for market in book.get("markets", []):
+                if market.get("key") != "totals":
+                    continue
+                for outcome in market.get("outcomes", []):
+                    name = str(outcome.get("name", "")).lower()
+                    if (name in {"over", "under"} and market_lines.get("fd_main") is not None
+                            and _number(outcome.get("point")) == market_lines["fd_main"]):
+                        prices[f"{name}_price"] = _number(outcome.get("price"))
+    return prices
+
+
 def preserve_started_games(
     games: list[dict],
     previous_games: list[dict],
@@ -551,6 +574,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "matchup": f"{away} @ {home}",
             "ensemble_projection": projected,
             "model_projection": _number(prediction.get("projection")),
+            "model_win_probability": _number(prediction.get("model_win_probability")),
             "projection_source": "matchup_ability" if ability_available else "upstream_model",
             "away_projection": adjusted_away,
             "home_projection": adjusted_home,
@@ -563,6 +587,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
             "away_qb_verification": away_injury.get("qb_verification"),
             "home_qb_verification": home_injury.get("qb_verification"),
             **market_lines,
+            **main_line_prices(event, market_lines, odds_events),
             "first_observed_total": first_total,
             "wind_mph": weather.get("wind_mph"),
             "temperature_f": weather.get("temperature_f"),
@@ -673,7 +698,7 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
 
 
 def table_rows(games: list[dict]) -> str:
-    header = "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |"
+    header = "| ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |"
     align = "|---|---|---:|---:|---:|---:|---|"
     lines = [header, align]
     for game in sorted(games, key=kickoff_sort_key):
@@ -682,25 +707,54 @@ def table_rows(games: list[dict]) -> str:
         lines.append(
             f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
             f"{_format_number(game['buy_down_over'])} | {_format_number(game['adjusted_projection'])} | "
-            f"{edge} | {game['decision']} |"
+            f"{edge} | {decision_label(game)} |"
         )
     return "\n".join(lines)
 
 
 def full_slate_table(games: list[dict]) -> str:
-    header = "| Time (ET) | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision | Guardrail / Notes |"
+    header = "| ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier | Notes |"
     align = "|---|---|---:|---:|---:|---:|---|---|"
     lines = [header, align]
     for game in sorted(games, key=kickoff_sort_key):
         time = format_kickoff_et(game.get("kickoff"))
         edge = "N/A" if game["edge"] is None else f"{game['edge']:.2f}"
-        notes = "; ".join(slate_reasons(game)).replace("|", "/")
+        notes = compact_reason(game)
         lines.append(
             f"| {time} | {game['matchup']} | {_format_number(game['fd_main'])} | "
             f"{_format_number(game['buy_down_over'])} | {_format_number(game['adjusted_projection'])} | "
-            f"{edge} | {game['decision']} | {notes} |"
+            f"{edge} | {decision_label(game)} | {notes} |"
         )
     return "\n".join(lines)
+
+
+def decision_label(game: dict) -> str:
+    score = _number(game.get("composite_score"))
+    return f"{game['decision']} ({score:.1f})" if score is not None else game["decision"]
+
+
+def confidence_key(game: dict) -> tuple:
+    score = _number(game.get("composite_score"))
+    return (score if score is not None else
+            {"TOP PRIORITY": 75, "STRONG LEAN": 65, "LEAN": 58}.get(game.get("decision"), 0),
+            _number(game.get("edge")) or 0.0)
+
+
+def compact_reason(game: dict) -> str:
+    flags = set(game.get("flags") or [])
+    if "GAME_LOCK" in flags:
+        return "Already started; retained solely for historical tracking"
+    if "DATA_MISSING" in flags:
+        return "Missing projection or market; no actionable recommendation"
+    components = game.get("composite_components") or {}
+    if not components:
+        return "Historical context unavailable; original projection remains recorded"
+    if max(components.values()) == min(components.values()):
+        return "Balanced signals; available context provides no clear advantage"
+    labels = {"edge": "Edge", "probability": "Probability", "matchup": "Matchup", "market": "Market"}
+    strongest = max(components, key=components.get)
+    weakest = min(components, key=components.get)
+    return f"{labels[strongest]} supports scoring; {labels[weakest].lower()} limits confidence"
 
 
 def slate_reasons(game: dict) -> list[str]:
@@ -712,16 +766,7 @@ def slate_reasons(game: dict) -> list[str]:
         reasons.append(f"{action}: projected {projection:.1f} vs {line:.1f} line")
     elif "DATA_MISSING" in flags:
         reasons.append("Passed: projection or market line unavailable")
-    explanations = {
-        "GAME_LOCK": "Game already started",
-        "ANTI_STEAM": "Market total fell at least 1.5 points",
-        "BLOWOUT": "Large spread raises run-clock risk",
-        "BLOCKED_GRINDER": "Both teams play slowly and allow few points",
-        "BLOCKED_RUN_CLOCK": "Underdog starting QB out against a top-10 scoring defense",
-        "QB_PRESSURE": "Backup QB faces a high-pressure defense",
-        "RED_ZONE": "Both offenses struggle in the red zone",
-        "HIGH_WIND": "High wind reduces confidence",
-    }
+    explanations = {"GAME_LOCK": "Game already started"}
     reasons.extend(text for flag, text in explanations.items() if flag in flags)
     roof = str(game.get("roof_status") or "").upper()
     if roof in {"DOME", "DOMED", "INDOOR", "CLOSED"}:
@@ -781,10 +826,7 @@ def build_parlays(games: list[dict]) -> list[list[dict]]:
     if len(eligible) < 2:
         return []
     eligible.sort(
-        key=lambda g: (
-            0 if g["decision"] == "TOP PRIORITY" else 1,
-            -(g["edge"] if g["edge"] is not None else -999),
-        )
+        key=confidence_key, reverse=True,
     )
     parlays = []
     remaining = eligible
@@ -801,7 +843,7 @@ def write_outputs(games: list[dict], audit: dict) -> None:
     results = Path("results")
     results.mkdir(parents=True, exist_ok=True)
 
-    plain = sorted(games, key=lambda g: (g["edge"] if g["edge"] is not None else -999), reverse=True)
+    plain = sorted(games, key=confidence_key, reverse=True)
     individuals = actionable_straight_bets(games)
     priority = [g for g in plain if g["decision"] in ("TOP PRIORITY", "STRONG LEAN")]
     parlays = build_parlays(games)
@@ -810,7 +852,7 @@ def write_outputs(games: list[dict], audit: dict) -> None:
     confidence_ranks = {
         id(game): rank
         for rank, game in enumerate(
-            sorted(individuals, key=lambda g: (g["edge"] if g["edge"] is not None else -999), reverse=True),
+            sorted(individuals, key=confidence_key, reverse=True),
             1,
         )
     }
@@ -819,9 +861,12 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         "",
         f"**Season:** {audit['season']}  |  **Week:** {audit['week']}  |  **Updated:** {audit['generated_at']}",
         "",
+        "ET = kickoff Eastern; FD = FD Main; Buy-3 = hypothetical Buy-Down Over; Ensemble = Ensemble Proj; Tier = Decision (Composite Score).",
+        "PLAY tiers: TOP PRIORITY >=75, STRONG LEAN >=65, LEAN >=58; otherwise PASS. Score is not a win percentage.",
+        "",
         "## 1. Best Individual Straight Bets to Play Today",
         "",
-        "| Time (ET) | Rank | Matchup | FD Main | Buy-Down Over | Ensemble Proj | Edge | Decision |",
+        "| ET | Rank | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |",
         "|---|---:|---|---:|---:|---:|---:|---|",
     ]
     for game in individuals:
@@ -830,7 +875,7 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         lines.append(
             f"| {time} | #{confidence_ranks[id(game)]} | {game['matchup']} | {_format_number(game['fd_main'])} | "
             f"{_format_number(game['buy_down_over'])} | {_format_number(game['adjusted_projection'])} | "
-            f"{edge_text} | {game['decision']} |"
+            f"{edge_text} | {decision_label(game)} |"
         )
     if not individuals:
         lines.append("| - | - | No actionable overs | N/A | N/A | N/A | N/A | PASS |")
@@ -857,15 +902,19 @@ def write_outputs(games: list[dict], audit: dict) -> None:
             f"odds {'; '.join(audit.get('sample_odds_matchups', [])) or 'none'}; "
             f"prediction keys {', '.join(audit.get('sample_prediction_keys', [])) or 'none'}"
         )
+    if audit.get("scoring_source") == "recorded_snapshot":
+        lines.append("- Saved live-input snapshot rescored without refreshing feeds; Updated remains the original input timestamp.")
     lines += [
         "- FanDuel is preferred when available; other US bookmakers supply fallback market lines.",
         "- 3-point buy-down Overs are hypothetical alternate lines, not verified sportsbook offers.",
         "- Started games are retained in the ledger and excluded from actionable tables.",
-        "- Context is applied after the market blend and before the existing +5.00 edge cap; see per-game notes and JSON for uncapped adjustments.",
+        "- Projection formulas, market blend, contextual adjustments and +5.00 edge cap are unchanged; detailed evidence remains in JSON.",
         "- Form: last 5 games (65%) over season (35%); games in >=18 mph wind, heavy snow, or downpour are excluded from both windows.",
         "- Upcoming outdoor weather: forecast wind >=15 mph (-2.0 to -3.5) and precipitation probability >=60% (-1.5 to -2.5); indoor games receive no weather deduction.",
         "- Indoor dome boost: +1.5 to +2.5 for two top-15 passing (or >=64 plays/game) offenses on turf; defensive attrition: +2.0 to +3.5 for a >=7.5 Y/A offense vs. >=2 missing starting CB/S or edge rushers.",
-        "- BLOCKED_GRINDER and BLOCKED_RUN_CLOCK force PASS, including when the elite-offense blowout exception otherwise applies. Unknown inputs are not favorable evidence.",
+        "- Composite weights: edge 35%, model probability 25%, explosiveness/pace/division/script 25%, movement/weather/value 15%; risk factors never veto a game.",
+        "- Probability uses a supplied model probability or an uncalibrated normal-total estimate with 14-point standard deviation. Missing scoring factors are neutral and logged.",
+        "- Main-line odds value and vig use verified main prices only, never invented buy-down prices. Missing critical projection/line inputs and started-game locks remain non-actionable.",
         "",
     ]
 
