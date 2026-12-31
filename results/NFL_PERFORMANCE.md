@@ -26,8 +26,8 @@ Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS
 |---|---:|---:|---:|---:|---:|
 | TOP PRIORITY | 0 | 0 | 0 | 2 | — |
 | PLAY | 0 | 0 | 0 | 0 | — |
-| STRONG LEAN | 0 | 0 | 0 | 1 | — |
-| LEAN | 0 | 0 | 0 | 2 | — |
+| STRONG LEAN | 0 | 0 | 0 | 3 | — |
+| LEAN | 0 | 0 | 0 | 4 | — |
 
 ## Week 13–14 Historical
 
@@ -66,5 +66,7 @@ Week 14 and later use the final published pre-kickoff decision; pre-kickoff PASS
 |---|---:|---:|---:|---:|---:|
 | TOP PRIORITY | 6 | 2 | 0 | 2 | 75.0% |
 | PLAY | 1 | 0 | 0 | 0 | 100.0% |
-| STRONG LEAN | 8 | 5 | 0 | 1 | 61.5% |
-| LEAN | 3 | 2 | 0 | 2 | 60.0% |
+| STRONG LEAN | 8 | 5 | 0 | 3 | 61.5% |
+| LEAN | 3 | 2 | 0 | 4 | 60.0% |
+
+**Pending verification:** 1 pick(s) have no matching completed ESPN score.
