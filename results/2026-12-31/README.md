@@ -1,6 +1,6 @@
 # Latest NFL slate
 
-**Season:** 2026  |  **Week:** 17  |  **Updated:** 2026-12-31T18:30:22+00:00
+**Season:** 2026  |  **Week:** 17  |  **Updated:** 2026-12-31T19:32:18+00:00
 
 ET = kickoff Eastern; FD = FD Main; Buy-3 = hypothetical Buy-Down Over; Ensemble = Ensemble Proj; Tier = Decision (Composite Score).
 PLAY tiers: TOP PRIORITY >=75, STRONG LEAN >=65, LEAN >=58; otherwise PASS. Score is not a win percentage.
@@ -9,27 +9,25 @@ PLAY tiers: TOP PRIORITY >=75, STRONG LEAN >=65, LEAN >=58; otherwise PASS. Scor
 
 | ET | Rank | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |
 |---|---:|---|---:|---:|---:|---:|---|
-| Thu 8:15 PM | #5 | BAL @ CIN | 51.5 | 48.5 | 52.1 | 3.63 | STRONG LEAN (66.4) |
-| Sat 4:30 PM | #9 | WAS @ JAX | 43.5 | 40.5 | 44.1 | 3.59 | LEAN (61.1) |
-| Sun 1:00 PM | #3 | MIN @ NYJ | 38.5 | 35.5 | 40.3 | 4.83 | STRONG LEAN (73.6) |
-| Sun 1:00 PM | #7 | NO @ ATL | 44.5 | 41.5 | 44.7 | 3.24 | STRONG LEAN (65.1) |
-| Sun 1:00 PM | #4 | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN (70.5) |
-| Sun 1:00 PM | #2 | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY (75.7) |
+| Thu 8:15 PM | #5 | BAL @ CIN | 51.5 | 48.5 | 52.1 | 3.63 | STRONG LEAN (65.7) |
+| Sat 4:30 PM | #9 | WAS @ JAX | 43.5 | 40.5 | 44.1 | 3.59 | LEAN (60.1) |
+| Sun 1:00 PM | #3 | MIN @ NYJ | 38.5 | 35.5 | 40.3 | 4.83 | STRONG LEAN (73.5) |
+| Sun 1:00 PM | #8 | NO @ ATL | 44.5 | 41.5 | 44.7 | 3.24 | LEAN (64.0) |
+| Sun 1:00 PM | #4 | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN (69.8) |
+| Sun 1:00 PM | #2 | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY (75.6) |
 | Sun 4:25 PM | #1 | DET @ CHI | 50.5 | 47.5 | 52.5 | 5.00 | TOP PRIORITY (77.3) |
-| Sun 4:25 PM | #8 | PHI @ SF | 40.5 | 37.5 | 42.5 | 5.00 | LEAN (64.8) |
-| Sun 8:20 PM | #6 | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | STRONG LEAN (65.5) |
+| Sun 4:25 PM | #7 | PHI @ SF | 40.5 | 37.5 | 42.5 | 5.00 | LEAN (64.3) |
+| Sun 8:20 PM | #6 | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | LEAN (64.4) |
 
 ## 2. TOP PRIORITY and STRONG LEAN
 
 | ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |
 |---|---|---:|---:|---:|---:|---|
-| Thu 8:15 PM | BAL @ CIN | 51.5 | 48.5 | 52.1 | 3.63 | STRONG LEAN (66.4) |
-| Sun 1:00 PM | MIN @ NYJ | 38.5 | 35.5 | 40.3 | 4.83 | STRONG LEAN (73.6) |
-| Sun 1:00 PM | NO @ ATL | 44.5 | 41.5 | 44.7 | 3.24 | STRONG LEAN (65.1) |
-| Sun 1:00 PM | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN (70.5) |
-| Sun 1:00 PM | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY (75.7) |
+| Thu 8:15 PM | BAL @ CIN | 51.5 | 48.5 | 52.1 | 3.63 | STRONG LEAN (65.7) |
+| Sun 1:00 PM | MIN @ NYJ | 38.5 | 35.5 | 40.3 | 4.83 | STRONG LEAN (73.5) |
+| Sun 1:00 PM | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN (69.8) |
+| Sun 1:00 PM | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY (75.6) |
 | Sun 4:25 PM | DET @ CHI | 50.5 | 47.5 | 52.5 | 5.00 | TOP PRIORITY (77.3) |
-| Sun 8:20 PM | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | STRONG LEAN (65.5) |
 
 ## Live odds audit
 
@@ -42,7 +40,6 @@ PLAY tiers: TOP PRIORITY >=75, STRONG LEAN >=65, LEAN >=58; otherwise PASS. Scor
 - Sample bookmaker keys: betmgm, betonlineag, betrivers, betus, bovada, circasports, draftkings, fanatics
 - Matched games: 16
 - Odds API message: None
-- Saved live-input snapshot rescored without refreshing feeds; Updated remains the original input timestamp.
 - FanDuel is preferred when available; other US bookmakers supply fallback market lines.
 - 3-point buy-down Overs are hypothetical alternate lines, not verified sportsbook offers.
 - Started games are retained in the ledger and excluded from actionable tables.
@@ -60,48 +57,43 @@ PLAY tiers: TOP PRIORITY >=75, STRONG LEAN >=65, LEAN >=58; otherwise PASS. Scor
 
 | ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |
 |---|---|---:|---:|---:|---:|---|
-| Sun 1:00 PM | MIN @ NYJ | 38.5 | 35.5 | 40.3 | 4.83 | STRONG LEAN (73.6) |
-| Sun 1:00 PM | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY (75.7) |
+| Sun 1:00 PM | MIN @ NYJ | 38.5 | 35.5 | 40.3 | 4.83 | STRONG LEAN (73.5) |
+| Sun 1:00 PM | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY (75.6) |
 | Sun 4:25 PM | DET @ CHI | 50.5 | 47.5 | 52.5 | 5.00 | TOP PRIORITY (77.3) |
 
 ### Parlay #2
 
 | ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |
 |---|---|---:|---:|---:|---:|---|
-| Thu 8:15 PM | BAL @ CIN | 51.5 | 48.5 | 52.1 | 3.63 | STRONG LEAN (66.4) |
-| Sun 1:00 PM | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN (70.5) |
-
-### Parlay #3
-
-| ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |
-|---|---|---:|---:|---:|---:|---|
-| Sun 1:00 PM | NO @ ATL | 44.5 | 41.5 | 44.7 | 3.24 | STRONG LEAN (65.1) |
-| Sun 8:20 PM | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | STRONG LEAN (65.5) |
+| Thu 8:15 PM | BAL @ CIN | 51.5 | 48.5 | 52.1 | 3.63 | STRONG LEAN (65.7) |
+| Sun 1:00 PM | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN (69.8) |
 
 ## 4. Secondary LEANS
 
 | ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |
 |---|---|---:|---:|---:|---:|---|
-| Sat 4:30 PM | WAS @ JAX | 43.5 | 40.5 | 44.1 | 3.59 | LEAN (61.1) |
-| Sun 4:25 PM | PHI @ SF | 40.5 | 37.5 | 42.5 | 5.00 | LEAN (64.8) |
+| Sat 4:30 PM | WAS @ JAX | 43.5 | 40.5 | 44.1 | 3.59 | LEAN (60.1) |
+| Sun 1:00 PM | NO @ ATL | 44.5 | 41.5 | 44.7 | 3.24 | LEAN (64.0) |
+| Sun 4:25 PM | PHI @ SF | 40.5 | 37.5 | 42.5 | 5.00 | LEAN (64.3) |
+| Sun 8:20 PM | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | LEAN (64.4) |
 
 ## Full Week Slate Breakdown
 
 | ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier | Notes |
 |---|---|---:|---:|---:|---:|---|---|
-| Thu 8:15 PM | BAL @ CIN | 51.5 | 48.5 | 52.1 | 3.63 | STRONG LEAN (66.4) | Edge supports scoring; matchup limits confidence |
-| Sat 4:30 PM | WAS @ JAX | 43.5 | 40.5 | 44.1 | 3.59 | LEAN (61.1) | Edge supports scoring; matchup limits confidence |
-| Sat 8:00 PM | KC @ LAC | 43.5 | 40.5 | 41.5 | 0.97 | PASS (48.7) | Edge supports scoring; matchup limits confidence |
-| Sun 1:00 PM | BUF @ MIA | 43.5 | 40.5 | 43.1 | 2.61 | PASS (54.9) | Edge supports scoring; matchup limits confidence |
-| Sun 1:00 PM | IND @ CLE | 40.5 | 37.5 | 38.6 | 1.09 | PASS (51.1) | Edge supports scoring; matchup limits confidence |
-| Sun 1:00 PM | LA @ TB | 40.5 | 37.5 | 38.5 | 1.04 | PASS (51.5) | Edge supports scoring; matchup limits confidence |
-| Sun 1:00 PM | MIN @ NYJ | 38.5 | 35.5 | 40.3 | 4.83 | STRONG LEAN (73.6) | Edge supports scoring; matchup limits confidence |
-| Sun 1:00 PM | NO @ ATL | 44.5 | 41.5 | 44.7 | 3.24 | STRONG LEAN (65.1) | Edge supports scoring; matchup limits confidence |
-| Sun 1:00 PM | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN (70.5) | Edge supports scoring; market limits confidence |
-| Sun 1:00 PM | PIT @ TEN | 38.5 | 35.5 | 34.5 | -1.01 | PASS (41.2) | Market supports scoring; matchup limits confidence |
-| Sun 1:00 PM | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY (75.7) | Edge supports scoring; matchup limits confidence |
-| Sun 4:05 PM | LV @ ARI | 46.5 | 43.5 | 44.2 | 0.73 | PASS (50.5) | Edge supports scoring; matchup limits confidence |
+| Thu 8:15 PM | BAL @ CIN | 51.5 | 48.5 | 52.1 | 3.63 | STRONG LEAN (65.7) | Edge supports scoring; matchup limits confidence |
+| Sat 4:30 PM | WAS @ JAX | 43.5 | 40.5 | 44.1 | 3.59 | LEAN (60.1) | Edge supports scoring; matchup limits confidence |
+| Sat 8:00 PM | KC @ LAC | 43.5 | 40.5 | 41.5 | 0.97 | PASS (46.6) | Edge supports scoring; matchup limits confidence |
+| Sun 1:00 PM | BUF @ MIA | 43.5 | 40.5 | 43.1 | 2.61 | PASS (53.3) | Edge supports scoring; matchup limits confidence |
+| Sun 1:00 PM | IND @ CLE | 40.5 | 37.5 | 38.6 | 1.09 | PASS (48.9) | Edge supports scoring; matchup limits confidence |
+| Sun 1:00 PM | LA @ TB | 40.5 | 37.5 | 38.5 | 1.04 | PASS (49.6) | Edge supports scoring; matchup limits confidence |
+| Sun 1:00 PM | MIN @ NYJ | 38.5 | 35.5 | 40.3 | 4.83 | STRONG LEAN (73.5) | Edge supports scoring; matchup limits confidence |
+| Sun 1:00 PM | NO @ ATL | 44.5 | 41.5 | 44.7 | 3.24 | LEAN (64.0) | Edge supports scoring; market limits confidence |
+| Sun 1:00 PM | NYG @ DAL | 53.5 | 50.5 | 54.3 | 3.78 | STRONG LEAN (69.8) | Edge supports scoring; market limits confidence |
+| Sun 1:00 PM | PIT @ TEN | 38.5 | 35.5 | 34.5 | -1.01 | PASS (38.5) | Probability supports scoring; market limits confidence |
+| Sun 1:00 PM | SEA @ CAR | 45.5 | 42.5 | 47.5 | 5.00 | TOP PRIORITY (75.6) | Edge supports scoring; market limits confidence |
+| Sun 4:05 PM | LV @ ARI | 46.5 | 43.5 | 44.2 | 0.73 | PASS (48.4) | Edge supports scoring; market limits confidence |
 | Sun 4:25 PM | DET @ CHI | 50.5 | 47.5 | 52.5 | 5.00 | TOP PRIORITY (77.3) | Edge supports scoring; market limits confidence |
-| Sun 4:25 PM | PHI @ SF | 40.5 | 37.5 | 42.5 | 5.00 | LEAN (64.8) | Edge supports scoring; matchup limits confidence |
-| Sun 8:20 PM | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | STRONG LEAN (65.5) | Edge supports scoring; matchup limits confidence |
-| Mon 8:15 PM | HOU @ GB | 41.5 | 38.5 | 40.7 | 2.16 | PASS (56.7) | Edge supports scoring; market limits confidence |
+| Sun 4:25 PM | PHI @ SF | 40.5 | 37.5 | 42.5 | 5.00 | LEAN (64.3) | Edge supports scoring; matchup limits confidence |
+| Sun 8:20 PM | DEN @ NE | 38.5 | 35.5 | 38.8 | 3.34 | LEAN (64.4) | Edge supports scoring; market limits confidence |
+| Mon 8:15 PM | HOU @ GB | 41.5 | 38.5 | 40.7 | 2.16 | PASS (55.3) | Edge supports scoring; market limits confidence |
