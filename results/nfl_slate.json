@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 17,
-  "generated_at": "2026-12-31T00:00:40+00:00",
+  "generated_at": "2026-12-31T03:43:02+00:00",
   "games": [
     {
       "game_id": "401873156",
@@ -48,8 +48,8 @@
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
       "first_observed_total": 51.5,
-      "wind_mph": 2.5,
-      "temperature_f": 34.0,
+      "wind_mph": 3.8,
+      "temperature_f": 32.9,
       "precipitation_mm": 0.0,
       "roof_status": "outdoors",
       "away_starting_qb_status": "INJURED RESERVE",
@@ -746,7 +746,7 @@
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
-      "precip_probability": 8,
+      "precip_probability": 6,
       "surface": "grass",
       "away_ppg": 18.8,
       "home_ppg": 19.866666666666667,
@@ -1203,7 +1203,7 @@
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
-      "precip_probability": 0,
+      "precip_probability": 3,
       "surface": "fieldturf",
       "away_ppg": 23.466666666666665,
       "home_ppg": 18.066666666666666,
@@ -1886,7 +1886,7 @@
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
-      "precip_probability": 1,
+      "precip_probability": 0,
       "surface": "fieldturf",
       "away_ppg": 19.2,
       "home_ppg": 22.333333333333332,
@@ -2117,7 +2117,7 @@
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
-      "precip_probability": 67,
+      "precip_probability": 72,
       "surface": "matrixturf",
       "away_ppg": 21.6,
       "home_ppg": 28.8,
@@ -2802,7 +2802,7 @@
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
-      "precip_probability": 5,
+      "precip_probability": 4,
       "surface": "grass",
       "away_ppg": 27.866666666666667,
       "home_ppg": 27.066666666666666,
@@ -3029,7 +3029,7 @@
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
-      "precip_probability": 87,
+      "precip_probability": 88,
       "surface": "grass",
       "away_ppg": 18.266666666666666,
       "home_ppg": 29.066666666666666,
@@ -3112,10 +3112,10 @@
         "venue": "OUTDOOR",
         "weather": {
           "wind": 0.0,
-          "precipitation": -2.175
+          "precipitation": -2.2
         },
         "dome_boost": 0.0,
-        "weather_penalty": -2.175,
+        "weather_penalty": -2.2,
         "teams": {
           "away": {
             "form_adjustment": 2.036666666666669,
@@ -3186,14 +3186,14 @@
             ]
           }
         },
-        "total": -3.138333333333331,
+        "total": -3.1633333333333313,
         "tags": [
           "[PENALTY: Precipitation -2.2]"
         ],
         "missing_inputs": []
       },
-      "contextual_adjustment": -3.138333333333331,
-      "projection_cap_effect": -0.28332444125620526,
+      "contextual_adjustment": -3.1633333333333313,
+      "projection_cap_effect": -0.2583244412561996,
       "edge": 5.0,
       "favorite_offense_ppg": 29.066666666666666,
       "elite_blowout_override": true,
@@ -3264,7 +3264,7 @@
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
-      "precip_probability": 1,
+      "precip_probability": 0,
       "surface": "fieldturf",
       "away_ppg": 23.8,
       "home_ppg": 20.933333333333334,
@@ -3472,8 +3472,8 @@
       },
       "away_qb_verification": null,
       "home_qb_verification": null,
-      "fd_main": 42.5,
-      "buy_down_over": 39.5,
+      "fd_main": 41.5,
+      "buy_down_over": 38.5,
       "spread": -3.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
@@ -3491,7 +3491,7 @@
       "opponent_top10_pressure": false,
       "away_bottom10_rz": false,
       "home_bottom10_rz": false,
-      "precip_probability": 29,
+      "precip_probability": 45,
       "surface": "grass",
       "away_ppg": 22.733333333333334,
       "home_ppg": 23.733333333333334,
@@ -3569,7 +3569,7 @@
       "chase_script_boost": 3.0,
       "chase_script_favorite": "home",
       "effective_style_adjustment": 0.0,
-      "adjusted_projection": 41.803241000941334,
+      "adjusted_projection": 41.053241000941334,
       "contextual_adjustments": {
         "venue": "OUTDOOR",
         "weather": {
@@ -3656,10 +3656,11 @@
       },
       "contextual_adjustment": -4.216666666666664,
       "projection_cap_effect": 0.0,
-      "edge": 2.303241000941334,
+      "edge": 2.553241000941334,
       "favorite_offense_ppg": 23.733333333333334,
       "elite_blowout_override": false,
       "flags": [
+        "ANTI_STEAM",
         "HIGH_WIND"
       ],
       "missing_inputs": [],
@@ -3954,7 +3955,7 @@
         "opponent_top10_pressure": false,
         "away_bottom10_rz": false,
         "home_bottom10_rz": false,
-        "precip_probability": 5,
+        "precip_probability": 4,
         "surface": "grass",
         "away_ppg": 27.866666666666667,
         "home_ppg": 27.066666666666666,
@@ -4181,7 +4182,7 @@
         "opponent_top10_pressure": false,
         "away_bottom10_rz": false,
         "home_bottom10_rz": false,
-        "precip_probability": 67,
+        "precip_probability": 72,
         "surface": "matrixturf",
         "away_ppg": 21.6,
         "home_ppg": 28.8,
@@ -4394,6 +4395,6 @@
       "was@jax",
       "kc@lac"
     ],
-    "generated_at": "2026-12-31T00:00:40+00:00"
+    "generated_at": "2026-12-31T03:43:02+00:00"
   }
 }
