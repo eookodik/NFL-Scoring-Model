@@ -1236,6 +1236,133 @@ def test_slate_detection_uses_collected_schedule_when_espn_unavailable(tmp_path,
     assert rows[0]["first_observed_total"] == 42.0
 
 
+@pytest.mark.parametrize(
+    ("month", "scoreboard", "expected_season", "expected_week"),
+    [
+        (1, None, 2026, 18),
+        (2, None, 2026, 22),
+        (1, {"season": {"year": 2027}, "week": {"number": 1}, "events": []}, 2026, 18),
+        (1, {"season": {"year": 2026}, "week": {"number": 1}, "events": []}, 2026, 18),
+        (1, {"season": {"year": 2026, "type": 3}, "week": {"number": 1},
+             "events": [{"id": "wild-card"}]}, 2026, 19),
+        (2, {"season": {"year": 2026, "type": 3}, "week": {"number": 4},
+             "events": [{"id": "super-bowl"}]}, 2026, 22),
+        (3, None, 2027, 1),
+        (12, None, 2027, 1),
+    ],
+)
+def test_season_rollover_without_schedule(
+    tmp_path, monkeypatch, month, scoreboard, expected_season, expected_week,
+):
+    monkeypatch.chdir(tmp_path)
+    now = datetime(2027, month, 1, 17, tzinfo=timezone.utc)
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+    monkeypatch.setattr(live_inputs, "datetime", FrozenDatetime)
+    monkeypatch.setattr(live_inputs, "http_json", lambda _: scoreboard)
+    assert live_inputs.detect_season() == expected_season
+    season, week, _ = live_inputs.detect_current_slate()
+    assert (season, week) == (expected_season, expected_week)
+
+
+@pytest.mark.parametrize(
+    ("now", "expected_week"),
+    [
+        (datetime(2027, 1, 1, 17, tzinfo=timezone.utc), 18),
+        (datetime(2027, 1, 8, 17, tzinfo=timezone.utc), 19),
+        (datetime(2027, 2, 1, 17, tzinfo=timezone.utc), 22),
+    ],
+)
+@pytest.mark.parametrize("scoreboard", [None, {"season": {"year": 2027}, "events": []}])
+def test_empty_scoreboard_uses_previous_season_schedule(
+    tmp_path, monkeypatch, now, expected_week, scoreboard,
+):
+    monkeypatch.chdir(tmp_path)
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+    monkeypatch.setattr(live_inputs, "datetime", FrozenDatetime)
+    monkeypatch.setattr(live_inputs, "http_json", lambda _: scoreboard)
+    Path("data/raw").mkdir(parents=True)
+    pd.DataFrame([
+        {"game_id": str(week), "game_type": game_type, "week": week,
+         "gameday": gameday, "gametime": "13:00", "away_team": "KC", "home_team": "DEN"}
+        for week, game_type, gameday in [
+            (18, "REG", "2027-01-03"), (19, "WC", "2027-01-10"), (22, "SB", "2027-02-07"),
+        ]
+    ]).to_csv("data/raw/schedule_2026.csv", index=False)
+    season, week, events = live_inputs.detect_current_slate()
+    assert (season, week) == (2026, expected_week)
+    assert len(events) == 1
+    assert events[0]["game_id"] == str(expected_week)
+    assert events[0]["source"] == "schedule"
+    assert production.load_week_matchup_keys(season, week) == {"kc@den"}
+
+
+@pytest.mark.parametrize("schedule_week", [1, 18, 22])
+@pytest.mark.parametrize("has_predictions", [False, True])
+def test_zero_espn_events_publish_live_odds_despite_stale_schedule(
+    tmp_path, monkeypatch, schedule_week, has_predictions,
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["production.py"])
+    now = datetime(2027, 1, 1, 17, tzinfo=timezone.utc)
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+    for module in (live_inputs, production, guardrails):
+        monkeypatch.setattr(module, "datetime", FrozenDatetime)
+    monkeypatch.setattr(live_inputs, "http_json", lambda _: {"season": {"year": 2027}, "events": []})
+    Path("data/raw").mkdir(parents=True)
+    pd.DataFrame([{
+        "week": schedule_week, "game_type": "REG", "away_team": "CHI", "home_team": "BUF",
+    }]).to_csv("data/raw/schedule_2026.csv", index=False)
+    # Simulate a schedule with no valid events for the detected slate.
+    monkeypatch.setattr(production, "detect_current_slate", lambda: (2026, 18, []))
+    predictions = pd.DataFrame([{
+        "away_team": "KC", "home_team": "DEN", "projection": 48.0,
+    }]) if has_predictions else pd.DataFrame()
+    monkeypatch.setattr(production, "load_predictions", lambda *_: predictions)
+    event = {
+        "id": "live-odds", "away_team": "Kansas City Chiefs", "home_team": "Denver Broncos",
+        "commence_time": "2027-01-03T18:00:00Z",
+        "bookmakers": [{"key": "fanduel", "markets": [
+            {"key": "totals", "outcomes": [{"name": "Over", "point": 44.5}]},
+            {"key": "spreads", "outcomes": [{"name": "Denver Broncos", "point": -3.0}]},
+        ]}],
+    }
+    monkeypatch.setattr(production, "pull_fanduel_odds", lambda: ([event, event], {
+        "odds_api_status": "OK", "odds_api_status_code": 200, "odds_events_returned": 2,
+        "odds_key_detected": "present", "odds_sample_bookmaker_keys": ["fanduel"],
+    }))
+    monkeypatch.setattr(production, "pull_injuries", lambda: {})
+    monkeypatch.setattr(production, "pull_weather", lambda _: {})
+    production.main()
+    output = json.loads(Path("results/nfl_slate.json").read_text())
+    assert (output["season"], output["week"]) == (2026, 18)
+    assert len(output["games"]) == 1
+    game = output["games"][0]
+    assert game["game_id"] == "live-odds"
+    assert game["matchup"] == "KC @ DEN"
+    assert game["fd_main"] == 44.5
+    assert game["model_projection"] == (48.0 if has_predictions else None)
+    if not has_predictions:
+        assert game["decision"] == "PASS" and "DATA_MISSING" in game["flags"]
+    report = Path("results/README.md").read_text()
+    assert "- ESPN events: 0" in report
+    assert "- Matched games: 1" in report
+
+
 def test_week_15_generated_predictions_match_live_slate(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     now = datetime(2026, 12, 19, 17, 41, 27, tzinfo=timezone.utc)
@@ -1338,11 +1465,12 @@ def test_production_exits_after_writing_an_unusable_slate(
     assert Path("results/README.md").exists()
 
 
-def test_missing_predictions_still_produce_a_pass_slate(tmp_path, monkeypatch):
+@pytest.mark.parametrize("source", ["espn", "schedule"])
+def test_missing_predictions_still_produce_a_pass_slate(tmp_path, monkeypatch, source):
     monkeypatch.chdir(tmp_path)
     events = [{"game_id": "1", "away_team": "Chicago Bears", "home_team": "Buffalo Bills",
                "away_abbreviation": "CHI", "home_abbreviation": "BUF",
-               "kickoff": "2099-12-20T18:00:00Z"}]
+               "kickoff": "2099-12-20T18:00:00Z", "source": source}]
     monkeypatch.setattr(production, "detect_current_slate", lambda: (2026, 15, events))
     monkeypatch.setattr(production, "pull_fanduel_odds", lambda: ([], {}))
     monkeypatch.setattr(production, "pull_injuries", lambda: {})

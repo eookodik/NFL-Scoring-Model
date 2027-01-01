@@ -1,9 +1,42 @@
 import os
 import subprocess
 import textwrap
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+
+from scripts import live_inputs
+
+
+@pytest.mark.parametrize("step_name", ["Detect season", "Detect current slate"])
+@pytest.mark.parametrize(("month", "week"), [(1, 18), (2, 22)])
+def test_workflow_detection_keeps_previous_season(
+    tmp_path, monkeypatch, capsys, step_name, month, week,
+):
+    workflow = Path(".github/workflows/collect.yml").read_text()
+    step = workflow.split(f"      - name: {step_name}\n", 1)[1].split("\n      - ", 1)[0]
+    script = textwrap.dedent(step.split("        run: |\n", 1)[1])
+    python = script.split('<<\'PY\' >> "$GITHUB_OUTPUT"\n', 1)[1].rsplit("\nPY", 1)[0]
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("REQUESTED_CUTOFF", raising=False)
+    now = datetime(2027, month, 1, 17, tzinfo=timezone.utc)
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+    monkeypatch.setattr(live_inputs, "datetime", FrozenDatetime)
+    monkeypatch.setattr(live_inputs, "http_json", lambda _: {
+        "season": {"year": 2027}, "week": {"number": 1}, "events": [],
+    })
+    exec(python, {})
+    output = capsys.readouterr().out.splitlines()
+    assert "season=2026" in output
+    if step_name == "Detect current slate":
+        assert f"week={week}" in output
+        assert f"cutoff={week - 1}" in output
 
 
 @pytest.mark.parametrize(
