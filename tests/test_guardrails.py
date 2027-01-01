@@ -1086,7 +1086,9 @@ def test_friday_and_saturday_odds_games_match_active_espn_window(
         (datetime(2026, 3, 8, 7, tzinfo=timezone.utc), "20260306-20260315"),
     ],
 )
-def test_scoreboard_date_window_uses_eastern_calendar(monkeypatch, now, expected):
+def test_scoreboard_date_window_uses_eastern_calendar(tmp_path, monkeypatch, now, expected):
+    monkeypatch.chdir(tmp_path)
+
     class FrozenDatetime(datetime):
         @classmethod
         def now(cls, tz=None):
