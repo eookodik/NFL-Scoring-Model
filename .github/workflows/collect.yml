@@ -37,8 +37,8 @@ jobs:
         id: season
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
-          from scripts.live_inputs import detect_current_slate
-          season, _, _ = detect_current_slate()
+          from scripts.live_inputs import detect_season
+          season = detect_season()
           print(f"season={season}")
           PY
       - name: Run collection

@@ -263,7 +263,10 @@ def load_week_matchup_keys(season: int, week: int) -> set[str] | None:
     if not path.exists():
         return None
     schedule = pd.read_csv(path)
-    active = schedule[schedule["week"].eq(week) & schedule["game_type"].eq("REG")]
+    active = schedule[
+        schedule["week"].eq(week)
+        & schedule["game_type"].isin(["REG", "WC", "DIV", "CON", "SB", "POST"])
+    ]
     return {matchup_key(row.away_team, row.home_team) for row in active.itertuples()}
 
 
@@ -441,6 +444,7 @@ def include_upcoming_odds_games(
             continue
         merged.append({
             "game_id": event.get("id") or f"odds:{key}:{event['commence_time']}",
+            "source": "odds",
             "kickoff": event["commence_time"],
             "away_team": event["away_team"],
             "home_team": event["home_team"],
@@ -458,13 +462,14 @@ def build_slate(season: int, week: int) -> tuple[list[dict], dict]:
 
     predictions = load_predictions(season, week)
     odds_events, odds_diagnostics = pull_fanduel_odds()
-    espn_events = sum(event.get("source") != "schedule" for event in events)
-    schedule_events = len(events) - espn_events
+    espn_events = sum(event.get("source") not in {"schedule", "odds"} for event in events)
+    schedule_events = sum(event.get("source") == "schedule" for event in events)
     original_events = len(events)
     active_keys = load_week_matchup_keys(season, week)
+    odds_active_keys = active_keys if espn_events else None
     now = datetime.now(timezone.utc)
-    events = include_upcoming_odds_games(events, odds_events, now, active_keys)
-    upcoming_odds_games = include_upcoming_odds_games([], odds_events, now, active_keys)
+    events = include_upcoming_odds_games(events, odds_events, now, odds_active_keys)
+    upcoming_odds_games = include_upcoming_odds_games([], odds_events, now, odds_active_keys)
     prediction_rows = predictions.to_dict("records")
     # Keep upcoming Odds games visible even when the model week lacks a prediction.
     prediction_rows.extend(

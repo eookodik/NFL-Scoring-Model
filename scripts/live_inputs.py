@@ -6,7 +6,7 @@ import json
 import os
 import re
 import warnings
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
@@ -84,6 +84,11 @@ def http_json_with_status(url: str, timeout: int = 20) -> tuple[object, int]:
         return json.loads(response.read().decode("utf-8")), status_code
 
 
+def detect_season(today: date | None = None) -> int:
+    today = today or datetime.now(ZoneInfo("America/New_York")).date()
+    return today.year - 1 if today.month in [1, 2] else today.year
+
+
 def detect_current_slate() -> tuple[int, int, list[dict]]:
     today = datetime.now(ZoneInfo("America/New_York")).date()
     params = urlencode({
@@ -91,32 +96,37 @@ def detect_current_slate() -> tuple[int, int, list[dict]]:
     })
     try:
         data = http_json(f"{ESPN_SCOREBOARD}?{params}")
-    except Exception:
+    except Exception as exc:
+        warnings.warn(f"ESPN scoreboard unavailable: {exc}")
         data = None
+    season = detect_season(today)
+    week = 18 if today.month == 1 else 22 if today.month == 2 else 1
     if data:
-        season = int(data.get("season", {}).get("year") or datetime.now(timezone.utc).year)
-        week = int(data.get("week", {}).get("number") or 1)
-    else:
-        season = datetime.now(timezone.utc).year
-        week = 1
-        schedule = Path("data/raw/schedule_" + str(season) + ".csv")
-        if schedule.exists():
-            import pandas as pd
-            games = pd.read_csv(schedule)
-            today = datetime.now(timezone.utc).date()
-            games["gameday"] = pd.to_datetime(games["gameday"], errors="coerce").dt.date
-            future = games[games["gameday"].ge(today)]
-            if not future.empty:
-                week = int(future["week"].min())
-            elif "week" in games:
-                week = int(games["week"].max())
-    events = []
-    if not data:
+        reported_season = int(data.get("season", {}).get("year") or season)
+        if today.month not in [1, 2]:
+            season = reported_season
+        if reported_season == season:
+            reported_week = int(data.get("week", {}).get("number") or week)
+            if data.get("season", {}).get("type") == 3 and reported_week <= 4:
+                reported_week += 18
+            if today.month not in [1, 2] or reported_week >= 18:
+                week = reported_week
+    if not data or not data.get("events"):
         schedule = Path("data/raw/schedule_" + str(season) + ".csv")
         if schedule.exists():
             import pandas as pd
             games = pd.read_csv(schedule, dtype={"espn": "string"})
-            games = games[(games["week"].eq(week)) & (games["game_type"].eq("REG"))].copy()
+            games = games[games["game_type"].isin(["REG", "WC", "DIV", "CON", "SB", "POST"])].copy()
+            games["gameday"] = pd.to_datetime(games["gameday"], errors="coerce").dt.date
+            future = games[games["gameday"].ge(today)]
+            if not future.empty:
+                week = int(future["week"].min())
+            elif not games.empty:
+                week = int(games["week"].max())
+    events = []
+    if not data or not data.get("events"):
+        if schedule.exists():
+            games = games[games["week"].eq(week)].copy()
             for _, game in games.iterrows():
                 gameday = str(game.get("gameday") or "")
                 gametime = str(game.get("gametime") or "12:00")
