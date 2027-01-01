@@ -640,6 +640,14 @@ def test_parlay_tables_include_kickoff_and_sort_each_ticket_chronologically(tmp_
     })
 
     report = Path("results/README.md").read_text()
+    assert [line for line in report.splitlines() if line.startswith("## ")] == [
+        "## 1. Best Individual Straight Bets to Play Today",
+        "## 2. TOP PRIORITY and STRONG LEAN",
+        "## 3. Ranked zero-overlap parlays",
+        "## 4. Secondary LEANS",
+        "## Live odds audit",
+        "## Full Week Slate Breakdown",
+    ]
     parlay_section = report.split("## 3. Ranked zero-overlap parlays", 1)[1]
     assert "| ET | Matchup | FD | Buy-3 | Ensemble | Edge | Tier |" in parlay_section
     assert parlay_section.index("Sun 1:00 PM | EARLY") < parlay_section.index("Sun 8:20 PM | LATE")

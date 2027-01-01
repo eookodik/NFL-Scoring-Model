@@ -886,8 +886,15 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         lines.append("| - | - | No actionable overs | N/A | N/A | N/A | N/A | PASS |")
 
     lines += ["", "## 2. TOP PRIORITY and STRONG LEAN", "", table_rows(priority) if priority else "_No top-tier Overs._"]
+    lines += ["", "## 3. Ranked zero-overlap parlays", ""]
+    if not parlays:
+        lines += ["No valid remaining NFL parlays (fewer than 2 qualifying games).", ""]
+    for index, parlay in enumerate(parlays, 1):
+        lines += [f"### Parlay #{index}", "", table_rows(parlay), ""]
+
+    secondary = [g for g in plain if g["decision"] == "LEAN"]
+    lines += ["## 4. Secondary LEANS", "", table_rows(secondary) if secondary else "_No secondary LEANs._", ""]
     lines += [
-        "",
         "## Live odds audit",
         "",
         f"- Odds API status: {audit.get('odds_api_status', 'UNKNOWN')}",
@@ -923,14 +930,6 @@ def write_outputs(games: list[dict], audit: dict) -> None:
         "",
     ]
 
-    lines += ["## 3. Ranked zero-overlap parlays", ""]
-    if not parlays:
-        lines += ["No valid remaining NFL parlays (fewer than 2 qualifying games).", ""]
-    for index, parlay in enumerate(parlays, 1):
-        lines += [f"### Parlay #{index}", "", table_rows(parlay), ""]
-
-    secondary = [g for g in plain if g["decision"] == "LEAN"]
-    lines += ["## 4. Secondary LEANS", "", table_rows(secondary) if secondary else "_No secondary LEANs._", ""]
     lines += ["## Full Week Slate Breakdown", "", full_slate_table(games), ""]
     (results / "README.md").write_text("\n".join(lines), encoding="utf-8")
 
