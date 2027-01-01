@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 17,
-  "generated_at": "2027-01-01T17:34:37+00:00",
+  "generated_at": "2027-01-01T18:22:50+00:00",
   "games": [
     {
       "game_id": "401873156",
@@ -300,8 +300,8 @@
       "spread": -6.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
-      "over_price": -115.0,
-      "under_price": -105.0,
+      "over_price": -110.0,
+      "under_price": -110.0,
       "first_observed_total": 45.5,
       "wind_mph": 5.4,
       "temperature_f": 61.0,
@@ -387,12 +387,12 @@
       "home_points_allowed": 17.133333333333333,
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
-      "composite_score": 60.12752342459748,
+      "composite_score": 60.28553331034417,
       "composite_components": {
         "edge": 85.92402991186454,
         "probability": 75.31407374372478,
         "matchup": 25.390771511137963,
-        "market": 32.519344278194716
+        "market": 33.57274351650604
       },
       "composite_weights": {
         "edge": 0.35,
@@ -512,7 +512,7 @@
       "matchup": "KC @ LAC",
       "ensemble_projection": 41.8263484237358,
       "model_projection": 47.78769245717402,
-      "model_win_probability": 0.5275031179231918,
+      "model_win_probability": 0.5203920826518857,
       "projection_source": "matchup_ability",
       "away_projection": 29.164180305200617,
       "home_projection": 12.662168118535183,
@@ -544,13 +544,13 @@
       },
       "away_qb_verification": null,
       "home_qb_verification": null,
-      "fd_main": 43.5,
-      "buy_down_over": 40.5,
+      "fd_main": 44.5,
+      "buy_down_over": 41.5,
       "spread": 7.5,
       "market_bookmaker": "fanduel",
       "spread_bookmaker": "fanduel",
-      "over_price": -115.0,
-      "under_price": -105.0,
+      "over_price": -104.0,
+      "under_price": -116.0,
       "first_observed_total": 43.5,
       "wind_mph": null,
       "temperature_f": null,
@@ -636,12 +636,12 @@
       "home_points_allowed": 26.0,
       "home_missing_starting_dbs": null,
       "home_missing_front_seven": null,
-      "composite_score": 46.616804762332066,
+      "composite_score": 46.36122791210033,
       "composite_components": {
-        "edge": 59.65927102962162,
-        "probability": 56.87577948079796,
-        "matchup": 24.45177848115263,
-        "market": 36.02780274317906
+        "edge": 57.15927102962162,
+        "probability": 55.098020662971436,
+        "matchup": 24.61054864244295,
+        "market": 42.85560483586117
       },
       "composite_weights": {
         "edge": 0.35,
@@ -654,13 +654,13 @@
         "model_win_probability"
       ],
       "division_matchup": true,
-      "script_penalty": 11.484375,
+      "script_penalty": 11.325604838709678,
       "reason_tags": [],
       "qb_deduction": 0,
       "chase_script_boost": 0.0,
       "chase_script_favorite": null,
       "effective_style_adjustment": -0.5223266696384506,
-      "adjusted_projection": 41.46592710296216,
+      "adjusted_projection": 42.21592710296216,
       "contextual_adjustments": {
         "venue": "INDOOR",
         "weather": {
@@ -745,7 +745,7 @@
       },
       "contextual_adjustment": -1.0933333333333337,
       "projection_cap_effect": 0.0,
-      "edge": 0.9659271029621621,
+      "edge": 0.7159271029621621,
       "favorite_offense_ppg": 23.866666666666667,
       "elite_blowout_override": false,
       "flags": [],
@@ -5053,6 +5053,6 @@
       "was@jax",
       "kc@lac"
     ],
-    "generated_at": "2027-01-01T17:34:37+00:00"
+    "generated_at": "2027-01-01T18:22:50+00:00"
   }
 }
